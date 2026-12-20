@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zhou & Abigail</title>
+<meta name="description" content="Tenemos el honor de invitarte a nuestra boda.">
+<meta property="og:title" content="Zhou & Abigail">
+<meta property="og:description" content="Tenemos el honor de invitarte a nuestra boda. Toca para abrir la invitación.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f3efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&family=Libre+Baskerville:ital@0;1&family=Lobster+Two:ital,wght@1,400;1,700&family=Montserrat:wght@400;500&family=Pinyon+Script&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — todo lo que cambia de la invitación está aquí.
+   Los valores marcados con "PENDIENTE" son de ejemplo.
+   ===================================================================== */
+const CONFIG = {
+  novios: { el: 'Zhou', apellidoEl: 'Qun Min', ella: 'Abigail', apellidoElla: 'Helen Saire' },
+
+  // PENDIENTE: confirmar el DÍA. La hora (4:00 p.m.) y la zona horaria de Bolivia (-04:00) ya son las reales.
+  fecha: '2027-01-17T16:00',
+  zonaHoraria: '-04:00',
+  duracionHoras: 9,
+
+  // Lugares. Si mapsUrl queda vacío se busca la dirección en Google Maps.
+  // Iconos disponibles: iglesia, copas.
+  eventos: [
+    { titulo: 'Ceremonia religiosa', hora: '4:00 p.m.', icono: 'iglesia',
+      direccion: 'Av. Viedman 605', ciudad: 'Santa Cruz, Bolivia', mapsUrl: '' },
+    { titulo: 'Recepción', hora: '7:00 p.m.', icono: 'copas',
+      direccion: 'Zona Norte, Av. Prolongación Beni', ciudad: 'Santa Cruz, Bolivia', mapsUrl: '' }
+  ],
+
+  // Correo de contacto: lo usan "Confirmar aquí" (si no hay formulario) y "Escríbenos".
+  contacto: { correo: 'zhouabiqunsaire@gmail.com' },
+
+  /* FOTOS — guarda los archivos en la carpeta "fotos" y escribe aquí su ruta.
+     En la galería solo se muestran las fotos que tengan ruta. */
+  fotos: {
+    portada: 'fotos/novios-nupcial.jpg',     // dentro del sobre abierto (foto principal)
+    novios: ['fotos/novios-atardecer.jpg'],  // galería "Nosotros" (1 a 3 fotos)
+    confirmacion: 'assets/foto-arco.jpg'
+  },
+
+  frase: { texto: 'Andábamos sin buscarnos, pero sabiendo que andábamos para encontrarnos.', autor: 'Julio Cortázar' },
+  frase2: 'El amor escribió nuestra historia, y queremos que seas parte de este hermoso capítulo.',
+
+  // Iconos disponibles: arco, copas, brindis, cena, fiesta, cafe.
+  // Agrega más momentos cuando tengan hora, ej. { hora: '9:00 pm', titulo: 'Cena', icono: 'cena' }
+  itinerario: [
+    { hora: '4:00 pm', titulo: 'Ceremonia religiosa', icono: 'arco' },
+    { hora: '7:00 pm', titulo: 'Recepción',           icono: 'copas' }
+  ],
+
+  vestimenta: {
+    tipo: 'Dress code',
+    detalle: 'Camisa, corbata y vestido de gala',
+    nota: 'Por favor, evita usar cualquier tono de blanco, marfil o crema, ya que es el color reservado para la novia.',
+    ideasUrl: ''            // opcional: tablero con ideas
+  },
+
+  // Confirmación de pases con Google Forms.
+  confirmacion: {
+    formularioUrl: '',      // PENDIENTE: enlace del formulario de Google
+    campoNombre: '',        // opcional: id del campo "nombre" (ej. entry.123456) para prellenarlo
+    campoPases: '',         // opcional: id del campo "pases"
+    fechaLimite: '2027-01-10'
+  },
+
+  // Versículo (va dividido en dos partes y completo al final).
+  versiculo: {
+    parte1: ['Love is patient and kind;', 'it is not jealous or boastful;', 'it is not arrogant or rude.', 'Love does not insist on its own way;', 'it is not irritable or resentful;'],
+    parte2: ['it does not rejoice at wrongdoing,', 'but rejoices with the truth.', 'Love bears all things, believes all things,', 'hopes all things, endures all things.', 'Love never ends.'],
+    cita: '1 Corinthians 13:4-8'
+  },
+
+  // Carpeta de Google Drive donde los invitados suben sus fotos.
+  drive: { url: '' },       // PENDIENTE
+
+  regalos: {
+    mostrar: true,
+    mensaje: '¡Ayúdanos a escribir el próximo capítulo de nuestra historia con tu contribución para nuestra luna de miel!',
+    cuenta: []              // opcional: líneas de texto, ej. ['Banco …', 'Cuenta …', 'Titular …']
+  },
+
+  soloAdultos: false,
+
+  // Canción (ruta a un mp3 dentro de esta carpeta). Vacío = sin reproductor.
+  musica: { src: '', titulo: 'Dale play para escuchar nuestra canción' }
+};
+</script>
+
+<style>
+:root{
+  --verde:#873a33; --verde-osc:#6b2a25; --oro:#c6a45c; --oro-claro:#ecd08a;
+  --tinta:#161512; --tinta-suave:#57534a;
+  --caps:'Cormorant Garamond',Georgia,serif;
+  --texto:'Libre Baskerville',Georgia,serif;
+  --num:'Playfair Display',Georgia,serif;
+  --script:'Oliver Blush','Great Vibes',cursive;
+  --pluma:'Oliver Blush','Pinyon Script',cursive;
+  --sans:'Montserrat',system-ui,sans-serif;
+}
+@font-face{font-family:'Oliver Blush';src:url(assets/OliverBlush.ttf) format('truetype');font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--texto);font-size:15px;color:var(--tinta);background:#e9e4d9;line-height:1.55;overflow-x:hidden}
+body.cerrado{overflow:hidden;height:100svh}
+a{color:inherit}
+img{display:block;max-width:100%}
+.oculto{display:none!important}
+
+/* Fondo fijo: rosas */
+.fondo{position:fixed;inset:0;z-index:-1;background:#fbf7f3}
+.fondo i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.4s ease}
+.fondo i.on{opacity:.5}
+.fondo .f1{background-image:url(assets/fondo-peonia.jpg)}
+.fondo .f2{background-image:url(assets/fondo-peonia-2.jpg)}
+.lienzo{position:relative;max-width:520px;margin:0 auto;overflow:hidden}
+
+/* ---------- Portada (sobre cerrado) ---------- */
+#portada{position:fixed;inset:0;z-index:50;overflow:auto;background:linear-gradient(rgba(251,247,243,.5),rgba(251,247,243,.5)),#fbf7f3 url(assets/fondo-peonia.jpg) center/cover no-repeat;transition:opacity 1s ease,visibility 0s 1s}
+#portada::before{content:'';position:fixed;inset:0;background:rgba(246,243,236,.5)}
+#portada.fuera{opacity:0;visibility:hidden;pointer-events:none}
+.portada-in{position:relative;min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:120px 0 120px;text-align:center;overflow:hidden}
+.sup{font-family:var(--num);text-transform:uppercase;letter-spacing:.14em;font-size:1.25rem}
+.mini{font-family:var(--num);text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;line-height:1.7}
+.sobre{position:relative;display:block;width:94%;aspect-ratio:998/655;perspective:1200px;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 14px 16px rgba(40,40,20,.32))}
+.sobre>*{position:absolute;inset:0;width:100%;height:100%}
+.s-dentro{opacity:0;transition:opacity .2s .3s;background:rgba(24,30,12,.55);clip-path:polygon(0 0,100% 0,100% 19%,50% 64.1%,0 19%)}
+.s-carta{inset:6% 5% 6%!important;width:auto!important;height:auto!important;background:#fdfcfa;display:grid;place-items:center;font-family:var(--script);font-size:clamp(2.2rem,11vw,3.4rem);color:var(--verde-osc);box-shadow:0 0 8px rgba(0,0,0,.2);transition:transform 1.1s cubic-bezier(.3,.7,.2,1) .9s}
+.s-carta{z-index:2}.s-frente{z-index:3}.s-solapa{z-index:4}.s-sello{z-index:5}
+.s-frente{clip-path:polygon(0 19%,50% 64.1%,100% 19%,100% 100%,0 100%)}
+.s-solapa{clip-path:polygon(0 0,100% 0,100% 19%,50% 64.1%,0 19%);transform-origin:50% 0;transition:transform .9s cubic-bezier(.5,0,.3,1) .3s,filter .9s .3s,z-index 0s .75s}
+.s-solapa img{width:100%;height:100%}
+.mono{position:absolute;left:0;right:0;top:7%;display:flex;flex-direction:column;align-items:center;color:var(--oro-claro);transition:opacity .3s}
+.mono-l{display:flex;align-items:center;gap:.42em;font-family:var(--num);font-size:clamp(2.6rem,13.5vw,4.2rem);line-height:1}
+.mono-l i{display:block;width:1px;height:1.3em;background:currentColor;opacity:.85}
+.mono-f{margin-top:.8em;font-family:var(--num);letter-spacing:.16em;font-size:clamp(.72rem,3.4vw,1rem);border-top:1px solid currentColor;padding:.5em .9em 0}
+.s-sello{inset:auto!important;left:50%!important;top:66%!important;width:19%!important;height:auto!important;transform:translate(-50%,-50%);transition:transform .5s ease,opacity .5s ease;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.sobre:not(.abierto) .s-sello{animation:toque 2.4s ease-in-out infinite}
+@keyframes toque{0%,60%,100%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-50%) scale(1.09)}}
+.sobre.abierto .s-sello{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+.sobre.abierto .mono{opacity:0}
+.sobre.abierto .s-dentro{opacity:1}
+.sobre.abierto .s-solapa{transform:rotateX(180deg);filter:brightness(.72);z-index:1}
+.sobre.abierto .s-carta{transform:translateY(-64%)}
+.pases{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:6px}
+.pases img{width:62px}
+.pases b{font-family:var(--num);font-weight:500;font-size:2.4rem;line-height:1;min-width:1.55em;padding:.14em .3em .2em;border:1.5px solid var(--verde);border-radius:14px;background:rgba(255,255,255,.6)}
+.para{font-family:var(--script);font-size:1.9rem;line-height:1.1}
+
+/* ---------- Piezas decorativas ---------- */
+.hoja{position:absolute;width:30%;max-width:150px;pointer-events:none;z-index:3;filter:drop-shadow(0 8px 8px rgba(0,0,0,.28))}
+.hoja img,.plato img{width:100%}
+.hoja img{animation:mecer 8s ease-in-out infinite alternate;transform-origin:60% 70%}
+@keyframes mecer{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+.plato{position:absolute;width:21%;max-width:110px;z-index:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.placa{position:relative;display:block;width:37%;max-width:190px;aspect-ratio:303/566;text-decoration:none;z-index:4;filter:drop-shadow(0 6px 7px rgba(0,0,0,.3))}
+.placa img{width:100%;height:100%}
+.placa span{position:absolute;left:0;right:0;top:9%;height:40%;display:grid;place-items:center;text-align:center;color:#f4efe2;font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spacing:.12em;font-size:clamp(.66rem,3.1vw,.9rem);line-height:1.75}
+.papel.marfil{border-image-source:url(assets/papel-marfil.png)}
+.papel.marfil::before{background:#f6efe0}
+.verso{z-index:1;padding:12px 2px 14px}
+.verso p{font-style:italic;font-size:.8rem;line-height:1.95;text-wrap:balance}
+.verso p b{font-family:var(--script);font-style:normal;font-weight:400;font-size:2em;line-height:.6;color:var(--verde);margin-right:.08em}
+.verso p:first-child b:first-child{font-size:2.7em}
+.verso .cita-b{margin-top:14px;padding-top:12px;font-style:normal;font-family:var(--num);font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--tinta-suave);background:linear-gradient(var(--oro),var(--oro)) top center/46px 1px no-repeat}
+
+/* ---------- Papel rasgado y paneles ---------- */
+.papel{position:relative;z-index:2;text-align:center;border:22px solid transparent;border-image:url(assets/papel.png) 62 fill/22px/0 stretch;padding:16px 10px;filter:drop-shadow(0 8px 9px rgba(40,35,20,.22))}
+.papel::before{content:'';position:absolute;inset:-11px;background:#fcfcfa;z-index:-1}
+.panel{position:relative;z-index:2;background:var(--verde);color:#f6f2e8;padding:36px 26px;text-align:center;box-shadow:0 10px 18px rgba(40,35,20,.25)}
+
+section{position:relative;padding:36px 5%}
+h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:1.45rem;line-height:1.25}
+.btn{display:inline-block;margin-top:18px;padding:.6em 1.6em;border:1px solid currentColor;border-radius:10px;font-family:var(--texto);font-size:.95rem;text-underline-offset:4px;transition:transform .15s ease}
+.btn:active{transform:scale(.96)}
+
+/* ---------- Marcos reservados para fotos ---------- */
+.foto{position:relative;background:#fff;padding:9px 9px 34px;box-shadow:0 10px 18px rgba(40,35,20,.28);z-index:2}
+.foto .marco{position:relative;width:100%;aspect-ratio:4/5;background:#ddd7c9 center/cover no-repeat;overflow:hidden}
+.foto .marco.vacio{display:grid;place-items:center;background:#e4dfd3;outline:1px solid var(--oro);outline-offset:-9px}
+.foto .marco.vacio span{font-family:var(--sans);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:#7b7566;text-align:center;line-height:2;padding:0 14px}
+.foto .marco.vacio span b{display:block;font-family:var(--pluma);font-weight:400;font-size:1.7rem;letter-spacing:0;text-transform:none;color:var(--verde-osc);line-height:1.1;margin-bottom:6px}
+
+/* ---------- Secciones ---------- */
+.heroe{padding:46px 3% 30px;text-align:center}
+.nombres{font-family:var(--caps);font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1.5rem,7.4vw,2.5rem);line-height:1.1;display:flex;justify-content:center;align-items:baseline;gap:.3em;white-space:nowrap;padding-top:.4em}
+.nombres em{font-family:var(--pluma);font-style:normal;text-transform:none;font-size:2em;line-height:.55;letter-spacing:0;margin-right:-.02em}
+.sobre-ab{position:relative;width:100%;margin:22px auto 0;aspect-ratio:1016/1350;filter:drop-shadow(0 14px 16px rgba(40,40,20,.32))}
+.sobre-ab>img,.sobre-ab .forro{position:absolute;inset:0;width:100%;height:100%}
+.sobre-ab .forro{background:center/cover no-repeat;-webkit-mask:url(assets/forro_mask.png) center/100% 100% no-repeat;mask:url(assets/forro_mask.png) center/100% 100% no-repeat}
+.sobre-ab .frente{z-index:3;pointer-events:none}
+.sobre-ab .tarjeta{position:absolute;left:8%;right:8%;top:31%;height:50%;padding:8px 4px 0;z-index:2}
+.tarjeta h2{font-size:clamp(1rem,5vw,1.5rem);white-space:nowrap}
+.tarjeta p{margin-top:8px;font-size:clamp(.72rem,3.4vw,.95rem)}
+.tarjeta .btn{margin-top:12px;font-family:var(--sans);font-size:clamp(.8rem,3.6vw,.95rem);padding:.5em 1.3em}
+.reproductor{margin:-4% auto 0;width:86%;font-family:var(--sans)}
+.barra{height:3px;background:rgba(135,58,51,.3);margin:16px 6px;border-radius:2px;position:relative}
+.barra i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--verde);border-radius:2px}
+.play{width:54px;height:54px;border-radius:50%;border:0;background:var(--verde);color:#fff;font-size:1.1rem;cursor:pointer}
+
+.invita{padding-top:60px;padding-bottom:70px}
+.invita .papel{width:84%;padding:30px 0 34px}
+.cita{font-size:.92rem}
+.bend{display:block;margin-top:22px;font-family:var(--num);text-transform:uppercase;font-size:.7rem;letter-spacing:.04em;line-height:2.3}
+.novios{font-family:var(--script);font-size:clamp(2.2rem,10.4vw,3.4rem);line-height:1.15;margin:16px 0 20px;white-space:nowrap}
+.novios span{display:block}
+.novios small{display:block;font-size:.6em;line-height:1.1}
+.invita .hoja{top:8px;right:14%;width:26%}
+.invita .placa{position:absolute;right:2%;bottom:-36px;width:31%}
+.invita .verso{width:74%;margin:-18px 0 0 -2%;rotate:-2.5deg}
+.verso-fin .verso{width:90%;margin:0 auto;rotate:1.2deg;padding:22px 6px 24px}
+.verso-fin .verso p{font-size:.9rem}
+
+.galeria{padding-top:10px;padding-bottom:50px}
+.galeria h2{text-align:center;margin-bottom:26px;font-size:1.7rem;letter-spacing:.1em}
+.galeria .fila{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:start}
+.galeria .foto:nth-child(1){grid-column:1/3;width:74%;margin:0 auto;rotate:-1.5deg}
+.galeria .foto:nth-child(2){rotate:2.5deg;margin-top:-6%}
+.galeria .foto:nth-child(3){rotate:-2deg;margin-top:6%}
+.galeria .plato{right:2%;top:30%}
+
+.fecha .papel{width:86%;padding:26px 6px 26px}
+.dia{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;margin-top:26px;font-family:var(--num)}
+.dia small{font-size:.95rem;letter-spacing:.08em;text-transform:uppercase;border-block:1px solid var(--tinta);padding:.7em 0}
+.dia div{line-height:1}
+.dia div span{display:block;font-size:.95rem;letter-spacing:.26em;text-transform:uppercase;margin-bottom:4px}
+.dia div b{font-weight:400;font-size:4.4rem}
+.gran{margin-top:26px;font-family:var(--pluma);font-size:2.3rem;line-height:1;color:var(--tinta-suave)}
+.mes{font-family:var(--caps);text-transform:uppercase;font-size:1.9rem;letter-spacing:.02em;line-height:1.2}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:12px;margin-top:18px;font-family:var(--num);font-size:.78rem}
+.cal i{font-style:normal;font-family:var(--sans);font-size:.66rem;letter-spacing:.04em}
+.cal span{position:relative;height:28px;display:grid;place-items:center}
+.cal .hoy::before{content:'';position:absolute;width:38px;height:38px;top:-5px;left:50%;margin-left:-19px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 34S5 25 5 14.5C5 9 9 6 13 6c3 0 5.5 1.6 7 4 1.5-2.4 4-4 7-4 4 0 8 3 8 8.5C35 25 20 34 20 34z' fill='none' stroke='%23161512' stroke-width='.9'/%3E%3C/svg%3E") center/contain no-repeat}
+
+.lugar{padding-top:70px}
+.lugar .hoja{left:2%;top:4px;width:24%;rotate:-20deg}
+.lugar .plato{right:3%;bottom:10px;z-index:3}
+.lugar .papel{width:90%;margin:0 auto;padding:30px 8px 30px}
+.sello-suelto{position:absolute;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));z-index:3}
+.lugar .sello-suelto{right:4%;top:-50px;width:74px}
+.eventos{display:grid;margin-top:8px}
+.evento{padding:22px 4px 6px}
+.evento+.evento{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 14'%3E%3Cpath d='M0 7h66M94 7h66' stroke='%23c6a45c' stroke-width='.8'/%3E%3Cpath d='M80 1.5c2.6 3.4 2.6 7.6 0 11-2.6-3.4-2.6-7.6 0-11zM73 7c3-2 6-2 7 0-1 2-4 2-7 0zM87 7c-3-2-6-2-7 0 1 2 4 2 7 0z' fill='%23c6a45c'/%3E%3C/svg%3E") top center/160px 14px no-repeat;margin-top:18px;padding-top:34px}
+.ico{display:block;width:74px;height:64px;margin:0 auto 6px;fill:none;stroke:var(--verde);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ico path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s cubic-bezier(.6,.1,.2,1) .35s}
+.vis .ico path,.ico.vis path{stroke-dashoffset:0}
+.evento small{display:block;font-family:var(--num);font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:var(--tinta-suave)}
+.evento time{display:block;font-family:var(--caps);font-style:italic;font-weight:500;font-size:2.5rem;line-height:1.1;color:var(--verde)}
+.evento p{font-family:var(--caps);font-style:italic;font-size:1.25rem;line-height:1.3}
+.evento p span{display:block;font-size:.8em;color:var(--tinta-suave)}
+.evento .btn{margin-top:14px;font-size:.85rem}
+
+.itin{padding-top:56px;padding-bottom:56px}
+.itin .panel{width:74%;margin-left:auto;padding:38px 10px 46px}
+.itin h2{font-size:2.1rem;letter-spacing:.01em}
+.linea{position:relative;margin-top:30px;display:grid;row-gap:30px}
+.linea::before{content:'';position:absolute;left:50%;top:-8px;bottom:-8px;width:2px;margin-left:-1px;background:#f6f2e8}
+.paso{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:10px}
+.paso img{height:52px;justify-self:end}
+.paso .pt{width:15px;height:15px;border-radius:50%;justify-self:center;position:relative;z-index:1;background:var(--verde);border:4px solid #f6f2e8}
+.paso div{text-align:left;font-family:var(--num);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;line-height:1.7}
+.paso div small{display:block;font-size:.72rem;text-transform:none;letter-spacing:.26em}
+.paso:nth-child(even) img{order:3;justify-self:start}
+.paso:nth-child(even) div{order:1;text-align:right}
+.paso:nth-child(even) .pt{order:2}
+.itin .verso{width:84%;margin:16px 0 0 1%;rotate:-2.5deg}
+.itin .plato{right:3%;bottom:26px;z-index:3}
+
+.faltan{text-align:center;padding-top:40px}
+.faltan h2{font-size:3rem;letter-spacing:.12em}
+.reloj{display:flex;justify-content:center;gap:4px;font-family:var(--caps)}
+.reloj div{min-width:64px}
+.reloj b{display:block;font-weight:500;font-size:clamp(3rem,15vw,4.6rem);line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.reloj small{font-family:var(--texto);font-size:.66rem;letter-spacing:.04em;text-transform:uppercase}
+.reloj u{text-decoration:none;font-size:clamp(2.6rem,13vw,4rem);line-height:1.05}
+
+.vest{padding-bottom:80px}
+.vest .panel{width:66%;padding:34px 20px 40px}
+.vest .panel h2{font-size:1.55rem}
+.vest .panel p{margin-top:14px;font-size:.9rem}
+.vest .panel .ico{width:92px;stroke:#f6f2e8;margin-bottom:10px}
+.vest .panel .det{margin-top:8px;font-family:var(--caps);font-style:italic;font-size:1.35rem;line-height:1.3}
+.contacto{margin-top:18px;font-size:.82rem}
+.contacto a{display:inline-block;margin-top:4px;font-family:var(--sans);font-size:.8rem;letter-spacing:.04em;color:var(--verde);text-underline-offset:4px;word-break:break-all}
+.vest .fila{position:relative;margin-top:-22px;min-height:230px}
+.vest .fila .placa{position:absolute;left:20%;top:0}
+.vest .papel{width:50%;margin-left:auto;top:18px;font-size:.92rem;padding:12px 0;z-index:3}
+.vest .hoja{right:6%;top:74px;width:24%}
+
+.regalo .panel{width:88%}
+.regalo .panel img{width:62px;margin:0 auto 16px}
+.regalo .panel p{font-size:.95rem}
+.regalo .panel p+p{margin-top:16px}
+.regalo .cuenta{width:76%;margin:34px 0 0 auto;font-family:var(--num);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;line-height:2}
+.regalo .cuenta h2{margin-bottom:10px}
+
+.subir{padding-top:70px}
+.subir .papel{width:90%;margin:0 auto;padding:22px 8px 26px}
+.subir p{margin-top:10px;font-size:.92rem}
+.subir .hoja{right:4%;bottom:-20px;width:24%}
+.subir .sello-suelto{left:50%;top:-58px;margin-left:-42px;width:84px}
+
+.lema{padding-top:50px}
+.lema .panel{width:82%;margin:0 auto;font-family:var(--script);font-size:1.9rem;line-height:1.55;padding:40px 22px}
+
+.rsvp{padding:30px 3% 20px}
+.final{padding-bottom:120px}
+.final .papel{width:86%;margin-left:auto;padding:22px 0}
+.final h3{font-family:var(--script);font-weight:400;font-size:2.1rem}
+.final p{margin-top:12px;font-size:.88rem}
+.final .te{font-family:var(--script);font-size:clamp(2rem,10vw,2.9rem);margin-top:14px;line-height:1.2;white-space:nowrap}
+.final .hoja{left:3%;bottom:30px;width:32%}
+
+/* ---------- Aparición al hacer scroll ---------- */
+:root{--suave:cubic-bezier(.16,1,.3,1)}
+.rev{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1.1s ease,transform 1.3s var(--suave),filter 1.1s ease}
+.rev.izq{transform:translateX(-48px) rotate(-2deg)}
+.rev.der{transform:translateX(48px) rotate(2deg)}
+.rev.zoom{transform:scale(.82)}
+.foto.rev{transform:translateY(60px) rotate(-7deg) scale(.92)}
+.rev.vis{opacity:1;transform:none;filter:none}
+.rev.d1{transition-delay:.15s}.rev.d2{transition-delay:.3s}.rev.d3{transition-delay:.45s}
+/* Las piezas con sombra propia no usan blur (se ve sucio sobre drop-shadow) */
+.hoja.rev,.plato.rev,.placa.rev{filter:drop-shadow(0 8px 8px rgba(0,0,0,.28))}
+
+/* Escritura a mano: los nombres se "dibujan" de izquierda a derecha */
+.escribe{clip-path:inset(-20% 100% -20% 0);transition:clip-path 2.4s cubic-bezier(.55,.1,.3,1) .25s}
+.vis .escribe,.escribe.vis{clip-path:inset(-20% -5% -20% 0)}
+.novios .escribe:nth-of-type(2){transition-delay:1.1s}
+.novios small{opacity:0;transform:scale(.4);transition:opacity .8s ease .9s,transform 1s var(--suave) .9s;display:block}
+.vis .novios small{opacity:1;transform:none}
+
+/* Fotos: zoom lento tipo Ken Burns una vez visibles */
+.marco>i{position:absolute;inset:0;background:inherit;background-size:cover;background-position:center}
+.vis .marco>i{animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09) translate(-1.5%,-1%)}}
+
+/* Itinerario: la línea se dibuja y los pasos aparecen uno a uno */
+.linea::before{transform:scaleY(0);transform-origin:top;transition:transform 1.8s var(--suave) .3s}
+.vis .linea::before{transform:none}
+.paso{opacity:0;transform:translateY(16px);transition:opacity .8s ease,transform .9s var(--suave);transition-delay:calc(.5s + var(--i,0) * .35s)}
+.vis .paso{opacity:1;transform:none}
+.paso .pt{transform:scale(0);transition:transform .6s cubic-bezier(.3,1.6,.5,1);transition-delay:inherit}
+.vis .paso .pt{transform:none}
+
+/* Cuenta regresiva: el número cae al cambiar */
+.reloj b.tic{animation:tic .55s var(--suave)}
+@keyframes tic{from{opacity:.2;transform:translateY(-.35em)}to{opacity:1;transform:none}}
+
+/* Botones: brillo que cruza al pasar */
+.btn{position:relative;overflow:hidden;text-decoration:none}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s ease}
+.btn:hover::after,.vis .btn::after{transform:translateX(120%)}
+.btn:hover{transform:translateY(-2px)}
+
+/* Sello de la portada */
+.sobre:hover .s-sello{filter:drop-shadow(0 5px 8px rgba(0,0,0,.45)) brightness(1.08)}
+
+/* Pétalos al abrir el sobre */
+.petalos{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.petalo{position:absolute;top:-6vh;width:var(--t,14px);height:calc(var(--t,14px) * 1.25);opacity:.92;animation:cae var(--d,7s) linear var(--r,0s) forwards}
+.petalo::after{content:'';position:absolute;inset:0;border-radius:80% 0 80% 0;background:radial-gradient(circle at 30% 30%,var(--c2),var(--c1));box-shadow:0 2px 3px rgba(60,20,15,.18);animation:gira var(--g,1.6s) ease-in-out infinite alternate}
+@keyframes cae{0%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(var(--x1),28vh,0) rotate(140deg)}50%{transform:translate3d(var(--x2),56vh,0) rotate(260deg)}75%{transform:translate3d(var(--x1),84vh,0) rotate(400deg);opacity:.9}100%{transform:translate3d(var(--x2),112vh,0) rotate(520deg);opacity:0}}
+@keyframes gira{from{transform:rotateY(0) scaleX(1)}to{transform:rotateY(70deg) scaleX(.5)}}
+
+#aviso{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);z-index:70;background:#222;color:#fff;font:14px var(--sans);padding:10px 16px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;max-width:88vw;text-align:center}
+#aviso.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Fuente Oliver Blush ---------- */
+.lema .panel{font-family:'Great Vibes',cursive}
+.gran{font-family:'Pinyon Script',cursive}
+.novios{font-size:clamp(1.9rem,9.2vw,3rem);line-height:1.25}
+.novios span{display:block;white-space:nowrap}
+.novios small{font-family:var(--caps);font-size:.42em;color:var(--oro)}
+.nombres{font-family:var(--script);text-transform:none;letter-spacing:0;font-size:clamp(2.5rem,12.5vw,3.8rem);line-height:1.2;gap:.22em;padding-top:.1em}
+.nombres em{font:inherit;line-height:inherit;margin:0;color:inherit}
+.nombres,.novios{color:var(--verde)}
+.nombres{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.final .te,.final h3,.para{font-family:var(--script)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
+  .rev{opacity:1;transform:none;filter:none}
+  .escribe{clip-path:none}
+  .paso,.paso .pt,.linea::before,.novios small{opacity:1;transform:none}
+  .ico path{stroke-dashoffset:0}
+  .petalos{display:none}
+}
+</style>
+</head>
+<body class="cerrado">
+<div class="fondo"><i class="f1 on"></i><i class="f2"></i></div>
+
+<!-- ============ PORTADA: sobre cerrado ============ -->
+<div id="portada">
+  <div class="portada-in">
+    <div class="hoja" style="left:5%;top:10px;rotate:8deg"><img src="assets/hoja.png" alt=""></div>
+    <button class="sobre" id="sobre" aria-label="Abrir la invitación">
+      <img src="assets/sobre_cerrado.png" alt="">
+      <span class="s-dentro"></span>
+      <span class="s-carta" data-t="iniciales"></span>
+      <img class="s-frente" src="assets/sobre_cerrado.png" alt="">
+      <span class="s-solapa">
+        <img src="assets/sobre_cerrado.png" alt="">
+        <span class="mono">
+          <span class="mono-l"><span data-t="inicialEl"></span><i></i><span data-t="inicialElla"></span></span>
+          <span class="mono-f" data-t="fechaCorta"></span>
+        </span>
+      </span>
+      <img class="s-sello" src="assets/sello.png" alt="">
+    </button>
+    <p class="mini">Toca el sello para abrir<br>la invitación</p>
+    <div class="pases oculto" id="pases">
+      <p class="para oculto" id="para"></p>
+      <img src="assets/i-invitados.png" alt="">
+      <p class="mini">Hemos reservado</p>
+      <b id="numPases"></b>
+      <p class="mini" id="txtPases">pases para ti</p>
+    </div>
+    <div class="hoja" style="right:4%;bottom:6px;rotate:175deg"><img src="assets/hoja.png" alt=""></div>
+  </div>
+</div>
+
+<!-- ============ INVITACIÓN ============ -->
+<main class="lienzo">
+
+  <section class="heroe">
+    <h1 class="nombres rev escribe"><span><em data-t="inicialEl"></em><span data-t="restoEl"></span></span><span>&amp;</span><span><em data-t="inicialElla"></em><span data-t="restoElla"></span></span></h1>
+    <div class="sobre-ab rev zoom" data-sobre="portada"></div>
+    <div class="papel reproductor rev oculto" id="reproductor">
+      <p data-t="musica.titulo"></p>
+      <div class="barra"><i id="progreso"></i></div>
+      <button class="play" id="play" aria-label="Reproducir canción">▶</button>
+      <audio id="audio" preload="none" loop></audio>
+    </div>
+  </section>
+
+  <section class="invita">
+    <div class="hoja rev der d2"><img src="assets/hoja.png" alt=""></div>
+    <div class="papel rev izq">
+      <p class="cita">“<span data-t="frase.texto"></span>”<br>- <span data-t="frase.autor"></span></p>
+      <span class="bend">Con la bendición de Dios y nuestros padres<br>nosotros:</span>
+      <p class="novios"><span class="escribe" data-t="nombreEl"></span><small>&amp;</small><span class="escribe" data-t="nombreElla"></span></p>
+      <p style="font-size:.9rem">Tenemos el honor de invitarte a nuestra boda.</p>
+    </div>
+    <div class="papel marfil verso rev izq d2" data-verso="parte1"></div>
+    <a class="placa rev zoom d3" id="calendario" target="_blank" rel="noopener">
+      <img src="assets/placa.png" alt=""><span>Añádelo<br>a tu<br>calendario</span>
+    </a>
+  </section>
+
+  <section class="galeria">
+    <h2 class="rev">Nosotros</h2>
+    <div class="fila" id="galeria"></div>
+    <div class="plato rev zoom d2"><img src="assets/plato.png" alt=""></div>
+  </section>
+
+  <section class="fecha">
+    <div class="papel rev">
+      <p class="cita">“<span data-t="frase2"></span>”</p>
+      <div class="dia"><small data-t="diaSemana"></small><div><span data-t="mes"></span><b data-t="dia"></b></div><small data-t="anio"></small></div>
+      <p class="gran">El gran día</p>
+      <p class="mes"><span data-t="mes"></span> <span data-t="anio"></span></p>
+      <div class="cal" id="cal"></div>
+    </div>
+  </section>
+
+  <section class="lugar">
+    <div class="papel rev">
+      <img class="sello-suelto" src="assets/sello.png" alt="">
+      <h2>Ceremonia y recepción</h2>
+      <div class="eventos" id="eventos"></div>
+    </div>
+    <div class="hoja rev izq d2"><img src="assets/hoja.png" alt=""></div>
+    <div class="plato rev zoom d3"><img src="assets/plato.png" alt=""></div>
+  </section>
+
+  <section class="itin">
+    <div class="panel rev der">
+      <h2>Itinerario</h2>
+      <div class="linea" id="linea"></div>
+    </div>
+    <div class="papel marfil verso rev izq d1" data-verso="parte2"></div>
+    <div class="plato rev zoom d2"><img src="assets/plato.png" alt=""></div>
+  </section>
+
+  <section class="faltan rev">
+    <h2>Faltan</h2>
+    <div class="reloj">
+      <div><b id="cd">0</b><small>Días</small></div><u>:</u>
+      <div><b id="ch">00</b><small>Horas</small></div><u>:</u>
+      <div><b id="cm">00</b><small>Minutos</small></div><u>:</u>
+      <div><b id="cs">00</b><small>Segundos</small></div>
+    </div>
+  </section>
+
+  <section class="vest">
+    <div class="hoja rev der d2"><img src="assets/hoja.png" alt=""></div>
+    <div class="panel rev izq">
+      <svg class="ico" viewBox="0 0 92 64" aria-hidden="true"><path pathLength="1" d="M17 4v8M27 4v8M17 12c-1 5-4 7-4 11l5 4-10 33h28L26 27l5-4c0-4-3-6-4-11M17 12h10M13 27h18M56 6l-8 5v49h36V11l-8-5M56 6l10 18 10-18M66 24v36M48 32h10M74 32h10M62 6h8"/></svg>
+      <h2 data-t="vestimenta.tipo"></h2>
+      <p class="det" data-t="vestimenta.detalle"></p>
+      <div id="ideas"><p>Les dejamos algunas ideas aquí:</p><a class="btn" id="ideasLink" target="_blank" rel="noopener">Ver aquí</a></div>
+    </div>
+    <div class="fila">
+      <div class="placa rev zoom d1"><img src="assets/placa.png" alt=""><span>Código<br>de<br>vestimenta</span></div>
+      <div class="papel rev der d2"><p data-t="vestimenta.nota"></p></div>
+    </div>
+  </section>
+
+  <section class="regalo" id="regalo">
+    <div class="panel rev">
+      <img src="assets/i-regalo.png" alt="">
+      <p>¿Quieres ser parte de nuestra historia de amor?</p>
+      <p data-t="regalos.mensaje"></p>
+    </div>
+    <div class="papel cuenta rev der d1 oculto" id="cuenta"><h2>Transferencia</h2></div>
+  </section>
+
+  <section class="subir">
+    <div class="papel rev">
+      <img class="sello-suelto" src="assets/sello.png" alt="">
+      <h2 style="margin-top:14px">Comparte tus fotos</h2>
+      <p>Queremos ver la boda a través de tus ojos. Sube aquí las fotos y videos que tomes ese día.</p>
+      <a class="btn" id="drive" target="_blank" rel="noopener">Subir fotos</a>
+    </div>
+    <div class="hoja rev der d2" style="rotate:160deg"><img src="assets/hoja.png" alt=""></div>
+  </section>
+
+  <section class="lema">
+    <div class="panel rev">La vida no sería igual sin familia a la que llamar amigos, y amigos a los que llamar familia.</div>
+  </section>
+
+  <section class="rsvp">
+    <div class="sobre-ab rev zoom" data-sobre="confirmacion">
+      <div class="papel tarjeta">
+        <h2>Confirmar asistencia</h2>
+        <p>Agradecemos que confirmes<br><span id="rsvpPases"></span> antes del <span data-t="limite"></span></p>
+        <a class="btn" id="form" target="_blank" rel="noopener">Confirmar aquí</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="verso-fin">
+    <div class="papel marfil verso rev zoom" data-verso="todo"></div>
+  </section>
+
+  <section class="final">
+    <div class="papel rev der">
+      <div id="adultos">
+        <h3>Solo adultos</h3>
+        <p>Queremos que esta noche sea para celebrar y bailar sin prisas. Por eso hemos decidido que esta celebración sea solo para adultos.</p>
+        <p>Gracias por su comprensión.</p>
+      </div>
+      <p class="te escribe">¡Te esperamos!</p>
+      <p class="contacto">¿Tienes dudas? Escríbenos<br><a id="correo"></a></p>
+    </div>
+    <div class="hoja rev izq d2" style="rotate:-150deg"><img src="assets/hoja.png" alt=""></div>
+  </section>
+</main>
+
+<div id="aviso" role="status"></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const q = new URLSearchParams(location.search);
+  const C = CONFIG;
+
+  let tAviso;
+  function aviso(txt) { const a = $('#aviso'); a.textContent = txt; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 2400); }
+
+  /* ---------- Fecha ---------- */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const [Y, M, D, h, mi] = C.fecha.match(/\d+/g).map(Number);
+  const instante = new Date(`${C.fecha}:00${C.zonaHoraria}`);
+  const p2 = n => String(n).padStart(2, '0');
+  const lim = C.confirmacion.fechaLimite.match(/\d+/g).map(Number);
+
+  /* ---------- Invitado (enlace personalizado: ?n=Nombre&p=2) ---------- */
+  const invitado = (q.get('n') || '').trim().slice(0, 60);
+  const pases = Math.max(0, Math.min(20, parseInt(q.get('p'), 10) || 0));
+
+  /* ---------- Textos ---------- */
+  const T = {
+    inicialEl: C.novios.el[0], inicialElla: C.novios.ella[0],
+    restoEl: C.novios.el.slice(1), restoElla: C.novios.ella.slice(1),
+    iniciales: `${C.novios.el[0]} & ${C.novios.ella[0]}`,
+    nombreEl: `${C.novios.el} ${C.novios.apellidoEl}`.trim(), nombreElla: `${C.novios.ella} ${C.novios.apellidoElla}`.trim(),
+    fechaCorta: `${p2(D)}.${p2(M)}.${Y}`,
+    diaSemana: DIAS[new Date(Y, M - 1, D).getDay()], mes: MESES[M - 1], dia: D, anio: Y,
+    hora: `${h % 12 || 12}:${p2(mi)} ${h < 12 ? 'a.m.' : 'p.m.'}`,
+    limite: `${p2(lim[2])} de ${MESES[lim[1] - 1]}`
+  };
+  const leer = ruta => ruta in T ? T[ruta] : ruta.split('.').reduce((o, k) => o?.[k], C);
+  $$('[data-t]').forEach(e => e.textContent = leer(e.dataset.t) ?? '');
+  document.title = `${C.novios.el} & ${C.novios.ella}`;
+
+  if (pases) {
+    $('#pases').classList.remove('oculto');
+    $('#numPases').textContent = pases;
+    $('#txtPases').textContent = pases === 1 ? 'pase para ti' : 'pases para ti';
+  }
+  if (invitado) { $('#pases').classList.remove('oculto'); const p = $('#para'); p.textContent = invitado; p.classList.remove('oculto'); if (!pases) $$('#pases > :not(#para)').forEach(e => e.classList.add('oculto')); }
+  $('#rsvpPases').textContent = pases ? (pases === 1 ? 'tu pase' : `tus ${pases} pases`) : 'tu asistencia';
+
+  /* ---------- Marcos de fotos ---------- */
+  const marco = (ruta, txt, pista) => ruta
+    ? `<div class="marco" style="background-image:url('${encodeURI(ruta)}')"><i></i></div>`
+    : `<div class="marco vacio"><span><b>${txt}</b>espacio reservado<br>${pista}</span></div>`;
+  const conFoto = C.fotos.novios.filter(Boolean);
+  $('#galeria').innerHTML = (conFoto.length ? conFoto : ['']).map((f, i) =>
+    `<div class="foto rev ${i ? 'd' + i : ''}">${marco(f, 'Foto de los novios', `fotos/novios-${i + 1}.jpg`)}</div>`).join('');
+
+  /* ---------- Ceremonia y recepción ---------- */
+  const ICONOS = {
+    iglesia: '<svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M32 3v10M27.5 7.5h9M32 13 17 29v29h30V29L32 13ZM17 36l-7 6v16M47 36l7 6v16M6 58h52M27 58V47a5 5 0 0 1 10 0v11M29 28h6M32 25v7"/></svg>',
+    copas: '<svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M13 15l12-3 4 13a6.5 6.5 0 0 1-12.5 3.4L13 15ZM22.7 31l4.7 18M21.5 50.5l12-3M51 15l-12-3-4 13a6.5 6.5 0 0 0 12.5 3.4L51 15ZM41.3 31l-4.7 18M42.5 50.5l-12-3M14.5 21l12.5-3.2M49.5 21L37 17.8M32 3v5M25 5.5l2.5 4M39 5.5l-2.5 4M32 38c-1.6-2.4-5-1.2-4 1.4.8 2 4 4 4 4s3.2-2 4-4c1-2.6-2.4-3.8-4-1.4Z"/></svg>'
+  };
+  const mapa = ev => ev.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${ev.direccion}, ${ev.ciudad}`);
+  C.eventos.forEach(ev => {
+    const d = document.createElement('div'); d.className = 'evento';
+    d.innerHTML = `${ICONOS[ev.icono] || ''}<small></small><time></time><p><b></b><span></span></p><a class="btn" target="_blank" rel="noopener">Ver ubicación</a>`;
+    $('small', d).textContent = ev.titulo; $('time', d).textContent = ev.hora;
+    $('b', d).textContent = ev.direccion; $('span', d).textContent = ev.ciudad;
+    $('a', d).href = mapa(ev);
+    $('#eventos').append(d);
+  });
+
+  /* ---------- Sobres abiertos (la foto va dentro del sobre) ---------- */
+  $$('[data-sobre]').forEach(el => {
+    const foto = C.fotos[el.dataset.sobre];
+    el.insertAdjacentHTML('afterbegin', `<img src="assets/sobre_abierto.png" alt="">` +
+      (foto ? `<div class="forro" style="background-image:url('${encodeURI(foto)}')"></div>` : ''));
+    el.insertAdjacentHTML('beforeend', `<img class="frente" src="assets/sobre_frente.png" alt="">`);
+  });
+
+  /* ---------- Fondo: alterna las dos fotos al avanzar ---------- */
+  (() => {
+    const capas = $$('.fondo i'); let act = 0;
+    const ver = () => { const k = Math.floor(scrollY / (innerHeight * 1.5)) % capas.length; if (k !== act) { act = k; capas.forEach((c, i) => c.classList.toggle('on', i === k)); } };
+    addEventListener('scroll', ver, { passive: true }); ver();
+  })();
+
+  /* ---------- Versículo ---------- */
+  $$('[data-verso]').forEach(el => {
+    const v = C.versiculo, k = el.dataset.verso;
+    const lineas = k === 'todo' ? [...v.parte1, ...v.parte2] : v[k];
+    lineas.forEach(t => { const p = document.createElement('p'); const m = t.match(/^(Love)(.*)$/); if (m) { const b = document.createElement('b'); b.textContent = m[1]; p.append(b, m[2]); } else p.textContent = t; el.append(p); });
+    if (k !== 'parte1') { const c = document.createElement('p'); c.className = 'cita-b'; c.textContent = v.cita; el.append(c); }
+  });
+
+  /* ---------- Calendario del mes ---------- */
+  const cal = $('#cal');
+  ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'].forEach(d => cal.insertAdjacentHTML('beforeend', `<i>${d}</i>`));
+  const hueco = (new Date(Y, M - 1, 1).getDay() + 6) % 7, total = new Date(Y, M, 0).getDate();
+  for (let i = 0; i < hueco; i++) cal.insertAdjacentHTML('beforeend', '<span></span>');
+  for (let d = 1; d <= total; d++) cal.insertAdjacentHTML('beforeend', `<span${d === D ? ' class="hoy"' : ''}>${d}</span>`);
+
+  /* ---------- Itinerario ---------- */
+  const linea = $('#linea');
+  C.itinerario.forEach((p, i) => {
+    const fila = document.createElement('div'); fila.className = 'paso'; fila.style.setProperty('--i', i);
+    fila.innerHTML = `<img src="assets/i-${encodeURIComponent(p.icono)}.png" alt=""><span class="pt"></span><div><small></small><span class="tit"></span></div>`;
+    $('small', fila).textContent = p.hora; $('.tit', fila).textContent = p.titulo;
+    linea.append(fila);
+  });
+
+  /* ---------- Enlaces ---------- */
+  const enlace = (id, url, falta) => { const a = $(id); if (url) a.href = url; else { a.href = '#'; a.removeAttribute('target'); a.onclick = e => { e.preventDefault(); aviso(falta); }; } };
+
+  const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const [ev1] = C.eventos;
+  const detalles = C.eventos.map(e => `${e.titulo}: ${e.hora} — ${e.direccion}, ${e.ciudad}`).join('\n');
+  enlace('#calendario', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`Boda de ${C.novios.el} & ${C.novios.ella}`) +
+    `&dates=${utc(instante)}/${utc(new Date(+instante + C.duracionHoras * 36e5))}&location=` + encodeURIComponent(`${ev1.direccion}, ${ev1.ciudad}`) +
+    '&details=' + encodeURIComponent(detalles));
+
+  /* ---------- Correo ---------- */
+  const correo = C.contacto.correo;
+  const mailto = (asunto, cuerpo) => `mailto:${correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  const nombresBoda = `${C.novios.el} & ${C.novios.ella}`;
+  if (correo) {
+    const a = $('#correo'); a.textContent = correo; a.href = mailto(`Boda ${nombresBoda}`, '¡Hola! ');
+  } else $('.contacto').classList.add('oculto');
+
+  let form = C.confirmacion.formularioUrl;
+  if (form) {
+    const u = new URL(form);
+    if (C.confirmacion.campoNombre && invitado) u.searchParams.set(C.confirmacion.campoNombre, invitado);
+    if (C.confirmacion.campoPases && pases) u.searchParams.set(C.confirmacion.campoPases, pases);
+    form = u.toString();
+  } else if (correo) {
+    // Sin formulario: se confirma por correo con el mensaje ya redactado.
+    form = mailto(`Confirmo asistencia — Boda ${nombresBoda}`,
+      `¡Hola ${nombresBoda}!\n\nConfirmo mi asistencia a su boda.\n\n` +
+      `Nombre: ${invitado || ''}\nNúmero de pases: ${pases || ''}\n\n¡Nos vemos!`);
+  }
+  enlace('#form', form, 'Falta el enlace del formulario de Google');
+  if (form.startsWith('mailto:')) $('#form').removeAttribute('target');
+  enlace('#drive', C.drive.url, 'Falta el enlace de la carpeta de Drive');
+  if (C.vestimenta.ideasUrl) enlace('#ideasLink', C.vestimenta.ideasUrl); else $('#ideas').classList.add('oculto');
+
+  if (!C.regalos.mostrar) $('#regalo').classList.add('oculto');
+  if (C.regalos.cuenta.length) { const c = $('#cuenta'); c.classList.remove('oculto'); C.regalos.cuenta.forEach(l => { const p = document.createElement('p'); p.textContent = l; c.append(p); }); }
+  if (!C.soloAdultos) $('#adultos').classList.add('oculto');
+
+  /* ---------- Cuenta regresiva ---------- */
+  const pon = (id, v) => {
+    const b = $(id); v = String(v);
+    if (b.textContent === v) return;
+    b.textContent = v; b.classList.remove('tic'); void b.offsetWidth; b.classList.add('tic');
+  };
+  function tic() {
+    let s = Math.max(0, Math.floor((instante - Date.now()) / 1000));
+    pon('#cd', Math.floor(s / 86400)); s %= 86400;
+    pon('#ch', p2(Math.floor(s / 3600))); s %= 3600;
+    pon('#cm', p2(Math.floor(s / 60)));
+    pon('#cs', p2(s % 60));
+  }
+  tic(); setInterval(tic, 1000);
+
+  /* ---------- Aparición al hacer scroll ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { threshold: .12 });
+
+  /* ---------- Música ---------- */
+  const audio = $('#audio'), play = $('#play');
+  if (C.musica.src) {
+    $('#reproductor').classList.remove('oculto'); audio.src = C.musica.src;
+    play.onclick = () => { audio.paused ? audio.play() : audio.pause(); };
+    audio.onplay = audio.onpause = () => play.textContent = audio.paused ? '▶' : '❚❚';
+    audio.ontimeupdate = () => $('#progreso').style.width = (audio.currentTime / (audio.duration || 1) * 100) + '%';
+  }
+
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* ---------- Pétalos al abrir ---------- */
+  function petalos(n = 34) {
+    if (quieto) return;
+    const capa = document.createElement('div'); capa.className = 'petalos'; capa.setAttribute('aria-hidden', 'true');
+    const tonos = [['#873a33', '#c0574d'], ['#b8473e', '#e58c80'], ['#d98c84', '#f6cfc8'], ['#c6a45c', '#ecd08a']];
+    const al = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'); p.className = 'petalo';
+      const [c1, c2] = tonos[i % 7 === 0 ? 3 : Math.floor(Math.random() * 3)];
+      Object.entries({ '--c1': c1, '--c2': c2, '--t': al(10, 20) + 'px', '--d': al(5.5, 9) + 's', '--r': al(0, 1.8) + 's',
+        '--g': al(1, 2) + 's', '--x1': al(-60, 60) + 'px', '--x2': al(-90, 90) + 'px' }).forEach(([k, v]) => p.style.setProperty(k, v));
+      p.style.left = al(-5, 100) + '%';
+      capa.append(p);
+    }
+    document.body.append(capa);
+    setTimeout(() => capa.remove(), 11500);
+  }
+
+  /* ---------- Parallax suave de hojas, platos y sellos ---------- */
+  if (!quieto) {
+    const piezas = $$('main .hoja, main .plato, main .sello-suelto').map((el, i) => ({ el, f: [.06, -.05, .09][i % 3], y: 0 }));
+    let pend = false;
+    const mover = () => {
+      pend = false;
+      const mitad = innerHeight / 2;
+      piezas.forEach(pz => {
+        const r = pz.el.getBoundingClientRect(), centro = r.top - pz.y + r.height / 2;
+        if (centro < -300 || centro > innerHeight + 300) return;
+        pz.y = (centro - mitad) * pz.f;
+        pz.el.style.translate = `0 ${pz.y.toFixed(1)}px`;
+      });
+    };
+    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(mover); } }, { passive: true });
+  }
+
+  /* ---------- Abrir el sobre ---------- */
+  const sobre = $('#sobre');
+  function abrir() {
+    if (sobre.classList.contains('abierto')) return;
+    sobre.classList.add('abierto');
+    if (C.musica.src) audio.play().catch(() => {});
+    const lento = !quieto && !q.has('abierta');
+    if (lento) setTimeout(() => petalos(), 900);
+    setTimeout(() => {
+      $('#portada').classList.add('fuera');
+      document.body.classList.remove('cerrado');
+      scrollTo(0, 0);
+      $$('.rev').forEach(e => io.observe(e));
+    }, lento ? 2100 : 0);
+  }
+  sobre.addEventListener('click', abrir);
+  if (q.has('abierta')) { $('#portada').style.transition = 'none'; abrir(); }
+})();
+</script>
+</body>
+</html>
