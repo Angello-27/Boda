@@ -30,9 +30,9 @@ const CONFIG = {
   // Iconos disponibles: iglesia, copas.
   eventos: [
     { titulo: 'Ceremonia religiosa', hora: '4:00 p.m.', icono: 'iglesia',
-      direccion: 'Av. Viedman 605', ciudad: 'Santa Cruz, Bolivia', mapsUrl: '' },
+      nombre: 'Templo Chino MBI', direccion: 'Av. Viedma 605', ciudad: 'Santa Cruz, Bolivia', mapsUrl: 'https://maps.app.goo.gl/HhmMzoCe8H38WZ997' },
     { titulo: 'Recepción', hora: '7:00 p.m.', icono: 'copas',
-      direccion: 'Zona Norte, Av. Prolongación Beni', ciudad: 'Santa Cruz, Bolivia', mapsUrl: '' }
+      nombre: 'Salón de eventos Ciudad Jardín Norte', direccion: 'Zona Norte, Av. Prolongación Beni', ciudad: 'Santa Cruz, Bolivia', mapsUrl: 'https://maps.app.goo.gl/wDQChYRv5tQZ4sNs9' }
   ],
 
   // Correo de contacto: lo usan "Confirmar aquí" (si no hay formulario) y "Escríbenos".
@@ -262,6 +262,8 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
 .evento time{display:block;font-family:var(--caps);font-style:italic;font-weight:500;font-size:2.5rem;line-height:1.1;color:var(--verde)}
 .evento p{font-family:var(--caps);font-style:italic;font-size:1.25rem;line-height:1.3}
 .evento p span{display:block;font-size:.8em;color:var(--tinta-suave)}
+.evento p .dir:empty{display:none}
+.evento p .ciu{font-size:.72em}
 .evento .btn{margin-top:14px;font-size:.85rem}
 
 .itin{padding-top:56px;padding-bottom:56px}
@@ -643,12 +645,12 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
     iglesia: '<svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M32 3v10M27.5 7.5h9M32 13 17 29v29h30V29L32 13ZM17 36l-7 6v16M47 36l7 6v16M6 58h52M27 58V47a5 5 0 0 1 10 0v11M29 28h6M32 25v7"/></svg>',
     copas: '<svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><path pathLength="1" d="M13 15l12-3 4 13a6.5 6.5 0 0 1-12.5 3.4L13 15ZM22.7 31l4.7 18M21.5 50.5l12-3M51 15l-12-3-4 13a6.5 6.5 0 0 0 12.5 3.4L51 15ZM41.3 31l-4.7 18M42.5 50.5l-12-3M14.5 21l12.5-3.2M49.5 21L37 17.8M32 3v5M25 5.5l2.5 4M39 5.5l-2.5 4M32 38c-1.6-2.4-5-1.2-4 1.4.8 2 4 4 4 4s3.2-2 4-4c1-2.6-2.4-3.8-4-1.4Z"/></svg>'
   };
-  const mapa = ev => ev.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${ev.direccion}, ${ev.ciudad}`);
+  const mapa = ev => ev.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${ev.nombre || ''} ${ev.direccion}, ${ev.ciudad}`);
   C.eventos.forEach(ev => {
     const d = document.createElement('div'); d.className = 'evento';
-    d.innerHTML = `${ICONOS[ev.icono] || ''}<small></small><time></time><p><b></b><span></span></p><a class="btn" target="_blank" rel="noopener">Ver ubicación</a>`;
+    d.innerHTML = `${ICONOS[ev.icono] || ''}<small></small><time></time><p><b></b><span class="dir"></span><span class="ciu"></span></p><a class="btn" target="_blank" rel="noopener">Ver ubicación</a>`;
     $('small', d).textContent = ev.titulo; $('time', d).textContent = ev.hora;
-    $('b', d).textContent = ev.direccion; $('span', d).textContent = ev.ciudad;
+    $('b', d).textContent = ev.nombre || ev.direccion; $('.dir', d).textContent = ev.nombre ? ev.direccion : ''; $('.ciu', d).textContent = ev.ciudad;
     $('a', d).href = mapa(ev);
     $('#eventos').append(d);
   });
@@ -696,9 +698,9 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
 
   const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const [ev1] = C.eventos;
-  const detalles = C.eventos.map(e => `${e.titulo}: ${e.hora} — ${e.direccion}, ${e.ciudad}`).join('\n');
+  const detalles = C.eventos.map(e => `${e.titulo}: ${e.hora} — ${e.nombre ? e.nombre + ', ' : ''}${e.direccion}, ${e.ciudad}${e.mapsUrl ? '\n' + e.mapsUrl : ''}`).join('\n');
   enlace('#calendario', 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`Boda de ${C.novios.el} & ${C.novios.ella}`) +
-    `&dates=${utc(instante)}/${utc(new Date(+instante + C.duracionHoras * 36e5))}&location=` + encodeURIComponent(`${ev1.direccion}, ${ev1.ciudad}`) +
+    `&dates=${utc(instante)}/${utc(new Date(+instante + C.duracionHoras * 36e5))}&location=` + encodeURIComponent(`${ev1.nombre ? ev1.nombre + ', ' : ''}${ev1.direccion}, ${ev1.ciudad}`) +
     '&details=' + encodeURIComponent(detalles));
 
   /* ---------- Correo ---------- */
