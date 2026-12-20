@@ -41,19 +41,23 @@ const CONFIG = {
   /* FOTOS — guarda los archivos en la carpeta "fotos" y escribe aquí su ruta.
      En la galería solo se muestran las fotos que tengan ruta. */
   fotos: {
-    portada: 'fotos/novios-nupcial.jpg',     // dentro del sobre abierto (foto principal)
-    novios: ['fotos/novios-atardecer.jpg'],  // galería "Nosotros" (1 a 3 fotos)
-    confirmacion: 'assets/foto-arco.jpg'
+    // Novios recortados (fondo transparente): salen del sobre abierto al inicio y al final.
+    sobre: 'fotos/novios-recorte.webp',
+    novios: ['fotos/novios-atardecer.jpg']   // galería "Nosotros" (1 a 3 fotos)
   },
 
   frase: { texto: 'Andábamos sin buscarnos, pero sabiendo que andábamos para encontrarnos.', autor: 'Julio Cortázar' },
   frase2: 'El amor escribió nuestra historia, y queremos que seas parte de este hermoso capítulo.',
 
   // Iconos disponibles: arco, copas, brindis, cena, fiesta, cafe.
-  // Agrega más momentos cuando tengan hora, ej. { hora: '9:00 pm', titulo: 'Cena', icono: 'cena' }
+  // PENDIENTE: confirmar las horas desde el brindis en adelante.
   itinerario: [
-    { hora: '4:00 pm', titulo: 'Ceremonia religiosa', icono: 'arco' },
-    { hora: '7:00 pm', titulo: 'Recepción',           icono: 'copas' }
+    { hora: '4:00 pm',  titulo: 'Ceremonia religiosa', icono: 'arco' },
+    { hora: '7:00 pm',  titulo: 'Recepción y cóctel',  icono: 'copas' },
+    { hora: '8:00 pm',  titulo: 'Brindis',             icono: 'brindis' },
+    { hora: '9:00 pm',  titulo: 'Cena',                icono: 'cena' },
+    { hora: '10:30 pm', titulo: 'Fiesta',              icono: 'fiesta' },
+    { hora: '2:00 am',  titulo: 'Fin de la fiesta',    icono: 'cafe' }
   ],
 
   vestimenta: {
@@ -84,6 +88,7 @@ const CONFIG = {
   regalos: {
     mostrar: true,
     mensaje: '¡Ayúdanos a escribir el próximo capítulo de nuestra historia con tu contribución para nuestra luna de miel!',
+    qr: 'fotos/qr-regalo.png', // solo el código QR (sin datos de la cuenta). Vacío = no se muestra.
     cuenta: []              // opcional: líneas de texto, ej. ['Banco …', 'Cuenta …', 'Titular …']
   },
 
@@ -194,9 +199,11 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
 .nombres em{font-family:var(--pluma);font-style:normal;text-transform:none;font-size:2em;line-height:.55;letter-spacing:0;margin-right:-.02em}
 .sobre-ab{position:relative;width:100%;margin:22px auto 0;aspect-ratio:1016/1350;filter:drop-shadow(0 14px 16px rgba(40,40,20,.32))}
 .sobre-ab>img,.sobre-ab .forro{position:absolute;inset:0;width:100%;height:100%}
-.sobre-ab .forro{background:center/cover no-repeat;-webkit-mask:url(assets/forro_mask.png) center/100% 100% no-repeat;mask:url(assets/forro_mask.png) center/100% 100% no-repeat}
+.sobre-ab .forro{background:linear-gradient(rgba(250,242,234,.78),rgba(243,226,216,.7)),url(assets/fondo-peonia.jpg) center/cover;-webkit-mask:url(assets/forro_mask.png) center/100% 100% no-repeat;mask:url(assets/forro_mask.png) center/100% 100% no-repeat}
 .sobre-ab .frente{z-index:3;pointer-events:none}
-.sobre-ab .tarjeta{position:absolute;left:8%;right:8%;top:31%;height:50%;padding:8px 4px 0;z-index:2}
+.sobre-ab .sale{position:absolute;inset:7% auto auto 14%;width:72%;height:auto;z-index:2;opacity:0;transform:translateY(42%) scale(.9);transform-origin:50% 100%;filter:drop-shadow(0 8px 12px rgba(60,25,15,.28));transition:transform 2s var(--suave) .6s,opacity 1.2s ease .6s}
+.sobre-ab.vis .sale{opacity:1;transform:none}
+.rsvp .tarjeta{position:relative;width:84%;margin:-16% auto 0;padding:18px 6px 24px;z-index:4}
 .tarjeta h2{font-size:clamp(1rem,5vw,1.5rem);white-space:nowrap}
 .tarjeta p{margin-top:8px;font-size:clamp(.72rem,3.4vw,.95rem)}
 .tarjeta .btn{margin-top:12px;font-family:var(--sans);font-size:clamp(.8rem,3.6vw,.95rem);padding:.5em 1.3em}
@@ -298,6 +305,11 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
 .regalo .panel img{width:62px;margin:0 auto 16px}
 .regalo .panel p{font-size:.95rem}
 .regalo .panel p+p{margin-top:16px}
+.regalo .qr{width:78%;margin:34px auto 0;padding:22px 8px 26px}
+.regalo .qr h2{font-size:1.3rem}
+.regalo .qr p{margin-top:6px;font-size:.85rem;color:var(--tinta-suave)}
+.qr-marco{width:min(76%,240px);margin:16px auto 0;padding:10px;background:#fff;border:1px solid var(--oro);box-shadow:0 4px 10px rgba(40,35,20,.15)}
+.qr-marco img{width:100%;image-rendering:pixelated}
 .regalo .cuenta{width:76%;margin:34px 0 0 auto;font-family:var(--num);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;line-height:2}
 .regalo .cuenta h2{margin-bottom:10px}
 
@@ -433,7 +445,7 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
 
   <section class="heroe">
     <h1 class="nombres rev escribe"><span><em data-t="inicialEl"></em><span data-t="restoEl"></span></span><span>&amp;</span><span><em data-t="inicialElla"></em><span data-t="restoElla"></span></span></h1>
-    <div class="sobre-ab rev zoom" data-sobre="portada"></div>
+    <div class="sobre-ab rev zoom" data-sobre></div>
     <div class="papel reproductor rev oculto" id="reproductor">
       <p data-t="musica.titulo"></p>
       <div class="barra"><i id="progreso"></i></div>
@@ -521,6 +533,12 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
       <p>¿Quieres ser parte de nuestra historia de amor?</p>
       <p data-t="regalos.mensaje"></p>
     </div>
+    <div class="papel qr rev zoom d1 oculto" id="qr">
+      <h2>Código QR</h2>
+      <p>Escanéalo desde la app de tu banco</p>
+      <div class="qr-marco"><img id="qrImg" alt="Código QR para regalos"></div>
+      <a class="btn" id="qrDescarga" download="qr-regalo-boda.png">Descargar QR</a>
+    </div>
     <div class="papel cuenta rev der d1 oculto" id="cuenta"><h2>Transferencia</h2></div>
   </section>
 
@@ -539,12 +557,11 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
   </section>
 
   <section class="rsvp">
-    <div class="sobre-ab rev zoom" data-sobre="confirmacion">
-      <div class="papel tarjeta">
-        <h2>Confirmar asistencia</h2>
-        <p>Agradecemos que confirmes<br><span id="rsvpPases"></span> antes del <span data-t="limite"></span></p>
-        <a class="btn" id="form" target="_blank" rel="noopener">Confirmar aquí</a>
-      </div>
+    <div class="sobre-ab rev zoom" data-sobre></div>
+    <div class="papel tarjeta rev d1">
+      <h2>Confirmar asistencia</h2>
+      <p>Agradecemos que confirmes<br><span id="rsvpPases"></span> antes del <span data-t="limite"></span></p>
+      <a class="btn" id="form" target="_blank" rel="noopener">Confirmar aquí</a>
     </div>
   </section>
 
@@ -636,12 +653,11 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
     $('#eventos').append(d);
   });
 
-  /* ---------- Sobres abiertos (la foto va dentro del sobre) ---------- */
+  /* ---------- Sobres abiertos: los novios salen del sobre ---------- */
   $$('[data-sobre]').forEach(el => {
-    const foto = C.fotos[el.dataset.sobre];
-    el.insertAdjacentHTML('afterbegin', `<img src="assets/sobre_abierto.png" alt="">` +
-      (foto ? `<div class="forro" style="background-image:url('${encodeURI(foto)}')"></div>` : ''));
-    el.insertAdjacentHTML('beforeend', `<img class="frente" src="assets/sobre_frente.png" alt="">`);
+    el.innerHTML = `<img src="assets/sobre_abierto.png" alt=""><div class="forro"></div>` +
+      (C.fotos.sobre ? `<img class="sale" src="${encodeURI(C.fotos.sobre)}" alt="${C.novios.el} y ${C.novios.ella}">` : '') +
+      `<img class="frente" src="assets/sobre_frente.png" alt="">`;
   });
 
   /* ---------- Fondo: alterna las dos fotos al avanzar ---------- */
@@ -711,6 +727,10 @@ h2{font-family:var(--caps);font-weight:500;text-transform:uppercase;letter-spaci
   if (C.vestimenta.ideasUrl) enlace('#ideasLink', C.vestimenta.ideasUrl); else $('#ideas').classList.add('oculto');
 
   if (!C.regalos.mostrar) $('#regalo').classList.add('oculto');
+  if (C.regalos.qr) {
+    $('#qr').classList.remove('oculto');
+    $('#qrImg').src = C.regalos.qr; $('#qrDescarga').href = C.regalos.qr;
+  }
   if (C.regalos.cuenta.length) { const c = $('#cuenta'); c.classList.remove('oculto'); C.regalos.cuenta.forEach(l => { const p = document.createElement('p'); p.textContent = l; c.append(p); }); }
   if (!C.soloAdultos) $('#adultos').classList.add('oculto');
 
