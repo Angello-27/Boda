@@ -74,8 +74,8 @@
     ]
   },
   "frase": {
-    "texto": "Andábamos sin buscarnos, pero sabiendo que andábamos para encontrarnos.",
-    "autor": "Julio Cortázar"
+    "texto": "Te quiero no por quien eres, sino por quien soy cuando estoy contigo.",
+    "autor": "Gabriel García Márquez"
   },
   "frase2": "El amor escribió nuestra historia, y queremos que seas parte de este hermoso capítulo.",
   "ciruelo": "La flor del ciruelo es la primera en abrir, aún en pleno invierno. En la tradición china simboliza la esperanza, la constancia y un amor que florece a pesar de todo.",
@@ -136,38 +136,22 @@
   },
   "frasesChinas": [
     {
+      "hanzi": "当我看着你，我看到了我的余生就在眼前",
+      "pinyin": "Dāng wǒ kànzhe nǐ, wǒ kàndàole wǒ de yúshēng jiù zài yǎnqián",
+      "es": "Cuando te miro, veo el resto de mi vida delante de mis ojos."
+    },
+    {
       "hanzi": "执子之手，与子偕老",
       "pinyin": "Zhí zǐ zhī shǒu, yǔ zǐ xié lǎo",
-      "es": "Tomar tu mano y envejecer contigo.",
+      "es": "Tomaré tu mano y envejeceré contigo.",
       "fuente": "Libro de los Cantares"
     },
     {
-      "hanzi": "天作之合",
-      "pinyin": "Tiān zuò zhī hé",
-      "es": "Una unión hecha por el cielo."
-    },
-    {
-      "hanzi": "心心相印",
-      "pinyin": "Xīn xīn xiāng yìn",
-      "es": "Dos corazones que se reflejan uno en el otro."
-    },
-    {
-      "hanzi": "在天愿作比翼鸟，在地愿为连理枝",
-      "pinyin": "Zài tiān yuàn zuò bǐ yì niǎo, zài dì yuàn wéi lián lǐ zhī",
-      "es": "En el cielo, ser dos aves que vuelan ala con ala; en la tierra, dos ramas que crecen entrelazadas.",
-      "fuente": "Bai Juyi"
-    },
-    {
-      "hanzi": "永结同心",
-      "pinyin": "Yǒng jié tóng xīn",
-      "es": "Unidos para siempre en un solo corazón."
-    },
-    {
-      "hanzi": "百年好合",
-      "pinyin": "Bǎi nián hǎo hé",
-      "es": "Cien años de feliz unión."
+      "hanzi": "我所见之处，都让我想起你的爱",
+      "pinyin": "Wǒ suǒ jiàn zhī chù, dōu ràng wǒ xiǎngqǐ nǐ de ài",
+      "es": "Dondequiera que miro, todo me recuerda tu amor."
     }
-    ],
+  ],
   "traducciones": {
     "_nota": "Textos de boda.json en chino simplificado. Solo va lo que cambia; los arreglos se completan por posición ({} = igual que en español). Direcciones y nombres de lugares quedan en español para el taxi o el GPS.",
     "zh": {
@@ -176,8 +160,8 @@
         { "titulo": "婚宴", "hora": "晚上7:00", "ciudad": "玻利维亚 圣克鲁斯" }
       ],
       "frase": {
-        "texto": "我们不曾刻意寻找彼此，却知道一路走来，就是为了相遇。",
-        "autor": "胡利奥·科塔萨尔"
+        "texto": "我爱你，不是因为你是谁，而是因为和你在一起时，我是谁。",
+        "autor": "加夫列尔·加西亚·马尔克斯"
       },
       "frase2": "爱写下了我们的故事，我们希望您成为这美好篇章的一部分。",
       "ciruelo": "梅花是最早绽放的花，即使在寒冬中也傲然盛开。在中国传统中，它象征着希望、坚贞，以及历经风雪依然绽放的爱。",
@@ -200,11 +184,8 @@
       "lema": "有亲如朋友的家人，有亲如家人的朋友，人生才如此完整。",
       "musica": { "titulo": "点击播放，聆听我们的歌" },
       "frasesChinas": [
+        {},
         { "fuente": "《诗经》" },
-        {},
-        {},
-        { "fuente": "白居易" },
-        {},
         {}
       ]
     }
