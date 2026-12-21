@@ -62,7 +62,9 @@
     "sobre": "fotos/novios-recorte.webp",
     "carta": { "src": "fotos/historia-1.webp", "enfoque": "50% 30%" },
     "novios": [
-      "fotos/novios-atardecer.jpg"
+      "fotos/novios-palmeras.webp",
+      "fotos/novios-arco.webp",
+      "fotos/novios-atardecer.webp"
     ],
     "historia": [
       { "src": "fotos/historia-1.webp", "pie": "Donde todo empezó" },

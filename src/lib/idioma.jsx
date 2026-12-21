@@ -2,6 +2,7 @@
    t (textos fijos), C (boda.json ya traducido), fecha, calendario y whatsappUrl. */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { TEXTOS } from './textos';
+import Bandera from '../components/Banderas';
 import { idiomaInicial, guardarIdioma, datosEn, fechaEn, calendarioEn, whatsappEn } from './boda';
 
 const Contexto = createContext(null);
@@ -37,14 +38,14 @@ export function Rico({ texto, href }) {
   });
 }
 
-/* Selector Español / 中文 (en la portada). */
+/* Selector Español / 中文 (en la portada), cada uno con su bandera (Bolivia y China). */
 export function SelectorIdioma({ className = '' }) {
   const { idioma, cambiar, t } = useIdioma();
   return (
     <div className={`idiomas ${className}`} role="group" aria-label={t.eligeIdioma}>
       {Object.entries(TEXTOS).map(([id, x]) => (
         <button key={id} type="button" lang={x.lang} className={idioma === id ? 'elegido' : ''}
-          aria-pressed={idioma === id} onClick={() => cambiar(id)}>{x.nombreIdioma}</button>
+          aria-pressed={idioma === id} onClick={() => cambiar(id)}><Bandera idioma={id} />{x.nombreIdioma}</button>
       ))}
     </div>
   );
