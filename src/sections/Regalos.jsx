@@ -11,7 +11,6 @@ export default function Regalos() {
       <div className="dos">
         <div className="panel rev">
           <img src="/assets/i-regalo.png" alt="" />
-          <p>¿Quieres ser parte de nuestra historia de amor?</p>
           <p>{r.mensaje}</p>
         </div>
         <div className="regalo-col">
