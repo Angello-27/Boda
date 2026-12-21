@@ -42,7 +42,7 @@ export default function Navegacion({ secciones }) {
           <Icono nombre="menu" className="nav-ico" /><span>Menú</span>
         </button>
       </nav>
-      <Modal abierto={menu} alCerrar={() => setMenu(false)} titulo="Ir a…">
+      <Modal abierto={menu} alCerrar={() => setMenu(false)} titulo="Ir a…" className="hoja">
         <div className="menu-lista">{conMenu.map(s => boton(s, true))}</div>
       </Modal>
     </>

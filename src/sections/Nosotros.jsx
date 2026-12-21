@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import C from '../lib/boda';
+import C, { nombres } from '../lib/boda';
 import Marco from '../components/Marco';
 import Modal from '../components/Modal';
-import { Flor } from '../components/Ciruelo';
 
 export default function Nosotros() {
   const fotos = C.fotos.novios.filter(Boolean);
@@ -18,13 +17,15 @@ export default function Nosotros() {
       </div>
       {C.ciruelo && (
         <div className="papel ciruelo-nota rev">
-          <Flor className="nota-flor" titulo="Flor del ciruelo" />
           <h3>La flor del ciruelo <span lang="zh-Hans">梅花</span></h3>
           <p>{C.ciruelo}</p>
         </div>
       )}
-      <Modal abierto={!!grande} alCerrar={() => setGrande(null)} titulo="Nosotros" ancho>
-        <img className="foto-grande" src={'/' + grande} alt="Foto de los novios" />
+      <Modal abierto={!!grande} alCerrar={() => setGrande(null)} titulo="Nosotros" className="visor-modal">
+        <figure className="visor">
+          <img className="foto-grande" src={'/' + grande} alt="Foto de los novios" />
+          <figcaption aria-hidden="true">{nombres.pareja}</figcaption>
+        </figure>
       </Modal>
     </section>
   );

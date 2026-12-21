@@ -2,6 +2,7 @@
 import C from '../lib/boda';
 import Inicio from './Inicio';
 import Nosotros from './Nosotros';
+import Historia from './Historia';
 import Fecha from './Fecha';
 import Lugares from './Lugares';
 import Itinerario from './Itinerario';
@@ -14,6 +15,7 @@ import Cierre from './Cierre';
 export const REGISTRO = [
   { id: 'inicio', etiqueta: 'Inicio', principal: true, Componente: Inicio },
   { id: 'nosotros', etiqueta: 'Nosotros', principal: false, Componente: Nosotros },
+  { id: 'historia', etiqueta: 'Historia', principal: false, Componente: Historia },
   { id: 'fecha', etiqueta: 'Fecha', principal: false, Componente: Fecha },
   { id: 'lugares', etiqueta: 'Lugares', principal: true, Componente: Lugares },
   { id: 'itinerario', etiqueta: 'Horario', principal: true, Componente: Itinerario },

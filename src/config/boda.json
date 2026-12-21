@@ -16,6 +16,7 @@
   "secciones": [
     "inicio",
     "nosotros",
+    "historia",
     "fecha",
     "lugares",
     "itinerario",
@@ -37,7 +38,7 @@
       "mapsUrl": "https://maps.app.goo.gl/HhmMzoCe8H38WZ997",
       "lat": -17.78886,
       "lng": -63.17108,
-      "fotos": []
+      "fotos": ["fotos/ceremonia-1.webp", "fotos/ceremonia-2.webp", "fotos/ceremonia-3.webp"]
     },
     {
       "id": "recepcion",
@@ -50,16 +51,24 @@
       "mapsUrl": "https://maps.app.goo.gl/wDQChYRv5tQZ4sNs9",
       "lat": -17.7125,
       "lng": -63.1517,
-      "fotos": []
+      "fotos": ["fotos/recepcion-1.webp", "fotos/recepcion-2.webp", "fotos/recepcion-3.webp"]
     }
   ],
   "contacto": {
+    "whatsapp": "+591 78154729",
     "correo": "zhouabiqunsaire@gmail.com"
   },
   "fotos": {
     "sobre": "fotos/novios-recorte.webp",
+    "carta": { "src": "fotos/historia-1.webp", "enfoque": "50% 30%" },
     "novios": [
       "fotos/novios-atardecer.jpg"
+    ],
+    "historia": [
+      { "src": "fotos/historia-1.webp", "pie": "Donde todo empezó" },
+      { "src": "fotos/historia-2.webp", "pie": "Nuestras noches" },
+      { "src": "fotos/historia-3.webp", "pie": "Tú y yo", "enfoque": "50% 46%", "zoom": 1.05 },
+      { "src": "fotos/historia-4.webp", "pie": "Siempre juntos", "enfoque": "58% 54%", "zoom": 2.7 }
     ]
   },
   "frase": {
@@ -107,28 +116,8 @@
     "ideasUrl": ""
   },
   "confirmacion": {
-    "formularioUrl": "",
-    "campoNombre": "",
-    "campoPases": "",
+    "scriptUrl": "",
     "fechaLimite": "2027-01-10"
-  },
-  "versiculo": {
-    "parte1": [
-      "El amor es sufrido, es benigno;",
-      "el amor no tiene envidia,",
-      "el amor no es jactancioso,",
-      "no se envanece; no hace nada indebido,",
-      "no busca lo suyo, no se irrita,",
-      "no guarda rencor;"
-    ],
-    "parte2": [
-      "no se goza de la injusticia,",
-      "mas se goza de la verdad.",
-      "Todo lo sufre, todo lo cree,",
-      "todo lo espera, todo lo soporta.",
-      "El amor nunca deja de ser."
-    ],
-    "cita": "1 Corintios 13:4-8"
   },
   "drive": {
     "url": ""

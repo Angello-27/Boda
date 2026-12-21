@@ -126,8 +126,7 @@ h2 {
 .rama-foto { height: auto; filter: drop-shadow(0 6px 8px rgba(90, 20, 25, .22)); }
 .rama-foto.deco { transform-origin: 100% 0; }
 .rama-foto.espejo { scale: -1 1; }
-.flor { display: block; overflow: visible; }
-.sello-suelto { position: absolute; z-index: 3; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
+.sello-suelto { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
 
 /* ---------- Sello de cera con iniciales grabadas ---------- */
 .sello { display: block; container-type: inline-size; }
@@ -142,7 +141,6 @@ h2 {
   /* grabado: luz abajo a la derecha, sombra arriba a la izquierda */
   text-shadow: .6cqw .7cqw .4cqw rgba(255, 236, 180, .85), -.5cqw -.5cqw .5cqw rgba(80, 52, 8, .55);
 }
-.sello-ini .sello-flor { width: 15cqw; height: 15cqw; flex: none; filter: drop-shadow(.4cqw .5cqw .3cqw rgba(90, 60, 10, .45)); }
 .sello-ini i { font-style: italic; font-size: .6em; }
 .placa { position: relative; display: block; width: 37%; max-width: 190px; aspect-ratio: 303/566; text-decoration: none; z-index: 4; filter: drop-shadow(0 6px 7px rgba(0, 0, 0, .3)); }
 .placa img { width: 100%; height: 100%; }
@@ -150,10 +148,6 @@ h2 {
 a.placa:hover { transform: translateY(-3px); }
 
 /* ---------- Versículo ---------- */
-.verso { z-index: 1; padding: 12px 4px 14px; }
-.verso p { font-style: italic; font-size: 1.05rem; line-height: 1.8; text-wrap: balance; }
-.verso p b { font-family: var(--fuente-titulo); font-style: normal; font-weight: 400; font-size: 1.7em; line-height: .6; color: var(--vino); }
-.verso .cita-b { margin-top: 14px; padding-top: 12px; font-style: normal; font-weight: 600; font-size: .9rem; letter-spacing: .2em; text-transform: uppercase; color: var(--tinta-suave); background: linear-gradient(var(--oro), var(--oro)) top center/46px 1px no-repeat; }
 
 /* ---------- Fotos con marco blanco ---------- */
 .foto { position: relative; display: block; width: 100%; border: 0; background: #fff; padding: 9px 9px 34px; box-shadow: 0 10px 18px rgba(40, 35, 20, .28); z-index: 2; }
@@ -216,13 +210,11 @@ a.placa:hover { transform: translateY(-3px); }
 }
 .aviso.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- Ramas grandes fijas en las esquinas (solo PC) ----------
-   Arriba a la izquierda la rama roja fotográfica (volteada); abajo a la izquierda, una rama dibujada
-   más pequeña. La derecha ya la ocupa el fondo a tinta. */
+/* ---------- Rama grande fija en la esquina (solo PC) ----------
+   Arriba a la izquierda la rama roja fotográfica (volteada). La derecha ya la ocupa el fondo a tinta. */
 .ramas-esquinas { display: none; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .ramas-esquinas .esq { position: absolute; }
 .ramas-esquinas .esq-sup { left: -20px; top: calc(var(--nav-sup) - 6px); height: auto; scale: -1 1; transform-origin: 50% 0; animation: mecer 11s ease-in-out infinite alternate; }
-.ramas-esquinas .esq-inf { left: -30px; bottom: -10px; opacity: .85; transform: rotate(-4deg); }
 
 /* ---------- Menos movimiento ---------- */
 @media (prefers-reduced-motion: reduce) {

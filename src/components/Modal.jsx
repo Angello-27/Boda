@@ -1,7 +1,9 @@
-/* Ventana dentro de la invitación (formulario, fotos en grande) para que el invitado no salga de la página. */
+/* Ventana dentro de la invitación (formulario, fotos en grande) para que el invitado no salga de la página.
+   Se dibuja en <body> para no heredar estilos de donde se abre (p. ej. la tarjeta que sale del sobre). */
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
-export default function Modal({ abierto, alCerrar, titulo, ancho, children }) {
+export default function Modal({ abierto, alCerrar, titulo, ancho, className = '', children }) {
   const ref = useRef(null);
   useEffect(() => {
     const d = ref.current;
@@ -9,8 +11,8 @@ export default function Modal({ abierto, alCerrar, titulo, ancho, children }) {
     if (abierto && !d.open) d.showModal();
     if (!abierto && d.open) d.close();
   }, [abierto]);
-  return (
-    <dialog ref={ref} className={`modal ${ancho ? 'ancho' : ''}`} onClose={alCerrar}
+  return createPortal(
+    <dialog ref={ref} className={`modal ${ancho ? 'ancho' : ''} ${className}`} onClose={alCerrar}
       onClick={e => { if (e.target === ref.current) alCerrar(); }} aria-label={titulo}>
       <div className="modal-in">
         <header>
@@ -19,6 +21,7 @@ export default function Modal({ abierto, alCerrar, titulo, ancho, children }) {
         </header>
         <div className="modal-cuerpo">{abierto && children}</div>
       </div>
-    </dialog>
+    </dialog>,
+    document.body
   );
 }
