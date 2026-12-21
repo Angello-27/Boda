@@ -94,7 +94,7 @@ function ConHoja() {
   const [datos, setDatos] = useState(null);       // respuesta de la hoja: nombre, pases, estado, asistiran…
   const [abierto, setAbierto] = useState(false);
   const [gracias, setGracias] = useState(false);
-  const { t, fecha, whatsappUrl } = useIdioma();
+  const { C, t, fecha, whatsappUrl } = useIdioma();
   const T = t.confirmar;
 
   useEffect(() => { consultarInvitacion().then(r => r.ok && setDatos(r)).catch(() => {}); }, []);
@@ -121,7 +121,7 @@ function ConHoja() {
           </button>
         )}
       </div>
-      <Modal abierto={abierto} alCerrar={() => setAbierto(false)} titulo={T.titulo} className="rsvp-modal">
+      <Modal abierto={abierto} alCerrar={() => setAbierto(false)} titulo={T.titulo} adorno={C.tema.caracterSello} className="rsvp-modal">
         {gracias ? (
           <div className="rsvp-gracias">
             <p className="grande">{datos?.estado === 'Sí' ? T.teEsperamos : T.graciasAvisar}</p>
@@ -146,7 +146,7 @@ function Abierta() {
   const [datos, setDatos] = useState(() => { try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch { return null; } });
   const [abierto, setAbierto] = useState(false);
   const [gracias, setGracias] = useState(false);
-  const { t, fecha } = useIdioma();
+  const { C, t, fecha } = useIdioma();
   const T = t.confirmar;
   const guardar = r => {
     setDatos(r); setGracias(true);
@@ -165,7 +165,7 @@ function Abierta() {
           <Icono nombre="confirmar" className="btn-ico" />{datos ? T.cambiar : T.aqui}
         </button>
       </div>
-      <Modal abierto={abierto} alCerrar={() => setAbierto(false)} titulo={T.titulo} className="rsvp-modal">
+      <Modal abierto={abierto} alCerrar={() => setAbierto(false)} titulo={T.titulo} adorno={C.tema.caracterSello} className="rsvp-modal">
         {gracias ? (
           <div className="rsvp-gracias">
             <p className="grande">{datos?.estado === 'Sí' ? T.teEsperamos : T.graciasAvisar}</p>

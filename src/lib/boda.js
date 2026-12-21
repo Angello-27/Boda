@@ -76,6 +76,8 @@ export function guardarIdioma(idioma) {
   try { localStorage.setItem(GUARDADO_IDIOMA, idioma); } catch { /* sin almacenamiento */ }
 }
 export const verFuentes = q.has('fuentes');
+/* /subir: página para que los invitados suban sus fotos y videos (ver src/pages/SubirFotos.jsx). */
+export const verSubir = typeof location === 'object' && location.pathname.replace(/\/+$/, '') === '/subir';
 
 /* ---------- Enlaces ---------- */
 export const mapaUrl = ev => ev.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${ev.nombre || ''} ${ev.direccion}, ${ev.ciudad}`);
@@ -143,6 +145,20 @@ async function pedir(opciones) {
   return r.json();
 }
 export const consultarInvitacion = () => pedir();
+export const hayHoja = !!scriptUrl;
+
+/* Fotos de los invitados: van a una carpeta privada del Drive de los novios, a través del mismo Apps Script.
+   Solo con el código personal de la invitación; nadie ve lo que suben los demás. */
+export const consultarCodigo = cod => fetch(`${scriptUrl}?i=${encodeURIComponent(cod)}`).then(r => r.json());
+export const subirArchivo = ({ i, nombre, tipo, datos }) =>
+  fetch(scriptUrl, { method: 'POST', body: JSON.stringify({ accion: 'subir', i, nombre, tipo, datos }) })
+    .then(r => { if (!r.ok) throw new Error('red'); return r.json(); });
+
+/* «2027-01-16» → «16 de enero» / «1月16日». */
+export function diaTexto(iso, idioma) {
+  const [, m, d] = String(iso).match(/\d+/g).map(Number);
+  return idioma === 'zh' ? `${m}月${d}日` : `${d} de ${MESES.es[m - 1]}`;
+}
 export const enviarRespuesta = ({ asiste, pases, mensaje, nombre }) =>
   pedir({ method: 'POST', body: JSON.stringify(codigo ? { i: codigo, asiste, pases, mensaje } : { nombre, asiste, pases, mensaje }) });
 

@@ -105,6 +105,29 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 **Compartir con los novios:** botón **Compartir** → correo de cada novio → **Lector** (o **Editor** si van a agregar invitados).
 **No** la compartas con «Cualquier persona con el enlace»: tiene teléfonos.
 
+## F. Fotos y videos de los invitados
+
+El botón **Subir fotos** de la invitación abre la página `/subir`. Cada invitado entra con **su código** (el de su enlace
+personal; si llega sin él, la página se lo pide) y sube fotos y videos. Nadie ve lo que suben los demás.
+
+- Las fotos se achican en el teléfono antes de subirse (2400 px). Los videos pueden pesar **hasta 30 MB**
+  (de 20 a 40 segundos de celular); los más pesados se rechazan con un aviso.
+- Todo se guarda en la carpeta privada **Boda – Fotos de invitados** del Drive de la cuenta de la boda, con una
+  subcarpeta por invitación («Jorge López (K7P2Q)»). La pestaña **Fotos** de la hoja anota cada archivo: quién, cuándo y el enlace.
+- **Boda → Carpeta de fotos de los invitados** abre la carpeta (y la crea la primera vez).
+
+**Activarlo (una vez, después de pegar el script nuevo):**
+1. En la hoja: **Boda → Carpeta de fotos de los invitados**. Google pide permiso para usar Drive: acéptalo (igual que en la parte C).
+2. En Apps Script: **Implementar → Gestionar implementaciones** → lápiz → **Nueva versión** → **Implementar**.
+
+**Fechas** (arriba del script):
+- `FOTOS_DESDE = ''` → abierta ya (para probar). Para la boda, ciérrala hasta un día antes: `FOTOS_DESDE = '2027-01-16'`.
+  Antes de esa fecha la página dice «Podrás subir tus fotos desde el 16 de enero».
+- `FOTOS_HASTA` → último día para subir (vacío = sin cierre).
+- Después de cambiar fechas: **Nueva versión** de la implementación (como arriba).
+
+> Las fotos de prueba quedan en la carpeta y en la pestaña Fotos: bórralas antes de la boda.
+
 ## Problemas frecuentes
 
 | Qué pasa | Qué hacer |

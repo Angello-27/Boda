@@ -43,8 +43,25 @@ const es = {
     descargar: 'Descargar el código QR', transferencia: 'Transferencia'
   },
   fotos: {
-    titulo: 'Comparte tus fotos', texto: 'Queremos ver la boda a través de tus ojos. Sube aquí las fotos y los videos que tomes ese día.',
-    subir: 'Subir fotos', pronto: 'Pronto habilitaremos la carpeta para subir fotos'
+    titulo: 'Comparte tus fotos', texto: 'Queremos ver la boda a través de tus ojos. Sube aquí las fotos y los videos que tomes: solo nosotros los veremos.',
+    subir: 'Subir fotos', pronto: 'Muy pronto podrás subir tus fotos aquí'
+  },
+  subir: {
+    titulo: 'Comparte tus fotos', cargando: 'Cargando…',
+    hola: n => `¡Hola, ${n}!`,
+    intro: 'Sube las fotos y los videos que tomes. Solo los novios podrán verlos.',
+    elegir: 'Elegir fotos y videos', limite: mb => `Fotos de cualquier tamaño · videos de hasta ${mb} MB`,
+    espera: 'En espera', subiendo: 'Subiendo…', listo: 'Subido', reintentar: 'Reintentar', quitar: 'Quitar',
+    errores: {
+      tamano: mb => `Muy pesado: el máximo es ${mb} MB`, tipo: 'Solo se aceptan fotos y videos', red: 'No se pudo subir. Revisa tu conexión.',
+      limite: 'Llegaste al máximo de archivos para tu invitación', cerrado: 'Ya no se reciben fotos', codigo: 'Tu código ya no es válido'
+    },
+    subidas: n => (n === 1 ? 'Has subido 1 archivo. ¡Gracias por compartir!' : `Has subido ${n} archivos. ¡Gracias por compartir!`),
+    pendientes: (a, n) => `Subiendo ${a} de ${n}… no cierres esta página.`,
+    codigo: 'Escribe el código de tu invitación', codigoAyuda: 'Son las 5 letras y números del final del enlace que te enviamos por WhatsApp (…?i=K7P2Q).',
+    continuar: 'Continuar', noExiste: 'No encontramos ese código. Revísalo o abre el enlace de tu invitación.',
+    desde: d => `Podrás subir tus fotos desde el ${d}. ¡Te esperamos!`, cerrada: 'Ya no se reciben fotos. ¡Gracias por acompañarnos!',
+    sinHoja: 'Muy pronto podrás subir tus fotos aquí.', volver: 'Volver a la invitación'
   },
   confirmar: {
     titulo: 'Confirmar asistencia',
@@ -115,8 +132,25 @@ const zh = {
     descargar: '下载二维码', transferencia: '转账'
   },
   fotos: {
-    titulo: '分享您的照片', texto: '我们想透过您的眼睛看见这场婚礼。请在这里上传您当天拍摄的照片和视频。',
-    subir: '上传照片', pronto: '上传照片的文件夹即将开放'
+    titulo: '分享您的照片', texto: '我们想透过您的眼睛看见这场婚礼。请在这里上传您拍摄的照片和视频，只有我们能看到。',
+    subir: '上传照片', pronto: '很快就可以在这里上传照片'
+  },
+  subir: {
+    titulo: '分享您的照片', cargando: '加载中…',
+    hola: n => `${n}，您好！`,
+    intro: '请上传您拍摄的照片和视频，只有新人能看到。',
+    elegir: '选择照片和视频', limite: mb => `照片不限大小 · 视频最大${mb} MB`,
+    espera: '等待中', subiendo: '上传中…', listo: '已上传', reintentar: '重试', quitar: '移除',
+    errores: {
+      tamano: mb => `文件太大：最大${mb} MB`, tipo: '只能上传照片和视频', red: '上传失败，请检查网络。',
+      limite: '您的请柬已达到上传数量上限', cerrado: '已停止接收照片', codigo: '您的代码已失效'
+    },
+    subidas: n => `您已上传${n}个文件。感谢您的分享！`,
+    pendientes: (a, n) => `正在上传第${a}个，共${n}个……请不要关闭此页面。`,
+    codigo: '请输入您的请柬代码', codigoAyuda: '就是我们通过WhatsApp发给您的链接末尾的5个字母和数字（…?i=K7P2Q）。',
+    continuar: '继续', noExiste: '找不到这个代码。请检查，或打开您的请柬链接。',
+    desde: d => `${d}起即可上传照片。期待您的光临！`, cerrada: '已停止接收照片。感谢您的到来！',
+    sinHoja: '很快就可以在这里上传照片。', volver: '返回请柬'
   },
   confirmar: {
     titulo: '确认出席',

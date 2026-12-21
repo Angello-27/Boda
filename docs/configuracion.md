@@ -102,7 +102,7 @@ al confirmar manda lo que diga la hoja, no lo que venga escrito en el enlace. Ot
 - `fotos.carta`: foto de los novios que sale del sobre de la portada al abrirlo: `{ "src": "fotos/novios-atardecer.webp", "enfoque": "50% 0%" }`.
   `enfoque` (opcional) es el punto de la foto que queda a la vista (horizontal y vertical, en %); ponlo sobre las caras.
   Con `src` vacío se muestra un espacio reservado.
-- `drive.url`: carpeta de Google Drive para que los invitados suban sus fotos. Vacío = botón «Pronto».
+- **Fotos de los invitados**: el botón «Subir fotos» lleva a `/subir`, donde cada invitado sube fotos y videos con su código personal. Van a una carpeta privada del Drive de la boda; las fechas y el límite se configuran en el Apps Script (ver `docs/confirmaciones-y-hoja.md`, parte F).
 - `musica.src`: canción (p. ej. `"musica/cancion.mp3"` dentro de `public/`); `musica.titulo`: texto junto al botón. Vacío = sin música.
 - `soloAdultos`: `true` muestra el aviso de evento solo para adultos.
 
