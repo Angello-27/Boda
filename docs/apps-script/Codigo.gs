@@ -5,6 +5,8 @@
  * - La invitación consulta (GET) y envía (POST) la confirmación a esta aplicación web.
  * - Control de pases: nadie puede confirmar más personas que los pases de su invitación; el código del
  *   enlace (?i=K7P2Q) es lo que manda, no el número que venga escrito en el enlace.
+ * - Fotos de los invitados (página /subir): cada invitado sube con su código; los archivos van a una carpeta
+ *   privada de este Drive, una subcarpeta por invitación, y quedan anotados en la pestaña «Fotos».
  */
 
 // ===== Ajustes =====
@@ -13,8 +15,15 @@ const FECHA_LIMITE = '2027-01-10';           // último día para confirmar o ca
 const ZONA = 'America/La_Paz';
 const MAX_SIN_CODIGO = 4;                    // personas que puede confirmar quien abre la invitación sin enlace personal
 
+// ===== Fotos de los invitados =====
+const FOTOS_DESDE = '';           // primer día para subir ('' = ya abierta). Para la boda: '2027-01-16'
+const FOTOS_HASTA = '';           // último día para subir ('' = sin cierre), p. ej. '2027-02-17'
+const CARPETA_FOTOS = '';         // id de una carpeta de Drive; '' = la crea sola («Boda – Fotos de invitados»)
+const MAX_MB = 30;                // tamaño máximo por archivo (igual que en src/pages/SubirFotos.jsx)
+const MAX_ARCHIVOS = 300;         // archivos por invitación
+
 // ===== Nombres de pestañas y columnas (la fila 1 de «Invitados» debe tener estos encabezados; el orden es libre) =====
-const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', SIN_ENLACE = 'Sin enlace';
+const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', SIN_ENLACE = 'Sin enlace', FOTOS = 'Fotos';
 const COL = {
   invitacion: 'Invitación', pases: 'Pases', whatsapp: 'WhatsApp', estado: 'Estado', asistiran: 'Asistirán',
   mensaje: 'Mensaje', respondio: 'Respondió el', codigo: 'Código', enlace: 'Enlace'
@@ -28,6 +37,8 @@ function onOpen() {
     .addItem('Generar códigos y enlaces', 'generarEnlaces')
     .addItem('Actualizar resumen', 'actualizarResumen')
     .addItem('Dar formato a la hoja', 'darFormato')
+    .addSeparator()
+    .addItem('Carpeta de fotos de los invitados', 'verCarpetaFotos')
     .addToUi();
 }
 
@@ -111,11 +122,11 @@ function darFormato() {
 }
 
 // ---------- Aplicación web ----------
-/* GET ?i=CODIGO → datos de esa invitación y su respuesta actual. */
+/* GET ?i=CODIGO → datos de esa invitación, su respuesta actual y si puede subir fotos. */
 function doGet(e) {
   const r = buscar_(limpiar_(e && e.parameter && e.parameter.i));
   if (!r) return json_({ ok: false, error: 'codigo' });
-  return json_(Object.assign({ ok: true }, publico_(r)));
+  return json_(Object.assign({ ok: true }, publico_(r), { fotos: Object.assign(fotosEstado_(), { subidas: contarFotos_(r.codigo) }) }));
 }
 
 /* POST {i, asiste: true|false, pases, mensaje} → guarda la respuesta (la última es la que vale).
@@ -123,6 +134,7 @@ function doGet(e) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'datos' }); }
+  if (d.accion === 'subir') return subirFoto_(d);   // las fotos tienen sus propias fechas
   if (cerrado_()) return json_({ ok: false, error: 'cerrado' });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -178,6 +190,95 @@ function guardarSinEnlace_(d) {
   historial_().appendRow([ahora, '(sin enlace)', nombre, asiste ? 'Sí' : 'No', cant, '', mensaje]);
   actualizarResumen();
   return json_({ ok: true, nombre, estado: asiste ? 'Sí' : 'No', asistiran: cant, pases: MAX_SIN_CODIGO, mensaje, cerrado: false });
+}
+
+// ---------- Fotos de los invitados ----------
+/* POST {accion: 'subir', i, nombre, tipo, datos(base64)} → guarda el archivo en la subcarpeta de esa invitación. */
+function subirFoto_(d) {
+  const est = fotosEstado_();
+  if (!est.abierta) return json_({ ok: false, error: 'fotos-cerrado', desde: est.desde });
+  const r = buscar_(limpiar_(d.i));
+  if (!r) return json_({ ok: false, error: 'codigo' });
+  const tipo = texto_(d.tipo).toLowerCase();
+  if (!/^(image|video)\//.test(tipo)) return json_({ ok: false, error: 'tipo' });
+  let bytes;
+  try { bytes = Utilities.base64Decode(String(d.datos || '')); } catch (err) { return json_({ ok: false, error: 'datos' }); }
+  if (!bytes.length || bytes.length > MAX_MB * 1048576) return json_({ ok: false, error: 'tamano', max: MAX_MB });
+
+  // Solo lo corto va con candado (buscar o crear la carpeta y contar); la subida en sí, sin bloquear a los demás.
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  let carpeta, subidas;
+  try {
+    subidas = contarFotos_(r.codigo);
+    if (subidas >= MAX_ARCHIVOS) return json_({ ok: false, error: 'limite' });
+    carpeta = carpetaInvitacion_(r);
+  } finally {
+    lock.releaseLock();
+  }
+  const ahora = new Date();
+  const original = texto_(d.nombre).replace(/[\\/:*?"<>|]/g, '_').slice(-80) || 'archivo';
+  const nombre = `${Utilities.formatDate(ahora, ZONA, 'yyyyMMdd-HHmmss')} ${original}`;
+  const archivo = carpeta.createFile(Utilities.newBlob(bytes, tipo, nombre));
+  hojaFotos_().appendRow([ahora, r.codigo, r.nombre, nombre, tipo.indexOf('video') === 0 ? 'Video' : 'Foto',
+    Math.round(bytes.length / 104857.6) / 10, archivo.getUrl()]);
+  return json_({ ok: true, subidas: subidas + 1 });
+}
+
+/* ¿Se reciben fotos hoy? (fechas en hora de Bolivia) */
+function fotosEstado_() {
+  const hoy = Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd');
+  const antes = !!FOTOS_DESDE && hoy < FOTOS_DESDE;
+  const despues = !!FOTOS_HASTA && hoy > FOTOS_HASTA;
+  return { abierta: !antes && !despues, antes, desde: FOTOS_DESDE, hasta: FOTOS_HASTA };
+}
+
+/* Carpeta principal (privada, en el Drive de la cuenta de la boda). Se crea la primera vez y se recuerda. */
+function carpetaFotos_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = CARPETA_FOTOS || props.getProperty('carpetaFotos');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (err) { /* borrada: se crea otra */ } }
+  const carpeta = DriveApp.createFolder('Boda – Fotos de invitados');
+  props.setProperty('carpetaFotos', carpeta.getId());
+  return carpeta;
+}
+
+/* Una subcarpeta por invitación: «Jorge López (K7P2Q)». */
+function carpetaInvitacion_(r) {
+  const props = PropertiesService.getScriptProperties();
+  const clave = 'carpeta_' + r.codigo;
+  const id = props.getProperty(clave);
+  if (id) { try { return DriveApp.getFolderById(id); } catch (err) { /* borrada: se crea otra */ } }
+  const carpeta = carpetaFotos_().createFolder(`${r.nombre} (${r.codigo})`);
+  props.setProperty(clave, carpeta.getId());
+  return carpeta;
+}
+
+function hojaFotos_() {
+  const libro = SpreadsheetApp.getActive();
+  let sh = libro.getSheetByName(FOTOS);
+  if (!sh) {
+    sh = libro.insertSheet(FOTOS);
+    sh.appendRow(['Fecha', 'Código', 'Invitación', 'Archivo', 'Tipo', 'MB', 'Enlace']);
+    sh.getRange('A1:G1').setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function contarFotos_(codigo) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FOTOS);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  return sh.getRange(2, 2, sh.getLastRow() - 1, 1).getValues().filter(f => texto_(f[0]).toUpperCase() === codigo).length;
+}
+
+/* Menú Boda → Carpeta de fotos: la crea si hace falta y muestra el enlace (solo la ve la cuenta de la boda). */
+function verCarpetaFotos() {
+  const url = carpetaFotos_().getUrl();
+  const html = HtmlService.createHtmlOutput(
+    `<p style="font-family:Arial;font-size:14px">Las fotos y videos de los invitados se guardan aquí (privado, solo esta cuenta):</p>` +
+    `<p style="font-family:Arial;font-size:14px"><a href="${url}" target="_blank">Abrir la carpeta de fotos</a></p>`).setWidth(420).setHeight(140);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Fotos de los invitados');
 }
 
 // ---------- Resumen ----------

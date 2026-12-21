@@ -1,0 +1,61 @@
+/* ============ /subir: página para subir fotos y videos ============
+   Mismo fondo que la portada (ciruelo a tinta sobre crema) y una tarjeta de papel con el sello. */
+.subir-pag {
+  min-height: 100vh; min-height: 100dvh;
+  background: linear-gradient(rgba(251, 247, 243, .7), rgba(251, 247, 243, .8)), url('/assets/ciruelo-tinta.webp') right top/cover no-repeat fixed, var(--crema-fondo);
+}
+.subir-in { max-width: 520px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 5% calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.subir-pag .pareja { margin: 18px 0 64px; font-family: var(--fuente-titulo); font-size: 2.6rem; line-height: 1.2; color: var(--vino); }
+
+.subir-tarjeta { position: relative; width: 100%; padding: 58px 20px 26px; }
+.subir-tarjeta .sello-suelto { left: 50%; top: -48px; margin-left: -45px; width: 90px; }
+.subir-tarjeta h1 { font-weight: 600; font-size: 1.6rem; text-transform: uppercase; letter-spacing: .07em; line-height: 1.25; color: var(--vino-osc); }
+.subir-tarjeta .hola { margin-top: 12px; font-style: italic; font-weight: 600; font-size: 1.45rem; color: var(--vino); }
+.subir-tarjeta .intro { margin-top: 8px; font-size: 1.15rem; color: var(--tinta-suave); }
+.subir-tarjeta .estado { margin-top: 16px; font-size: 1.2rem; }
+.subir-tarjeta .estado.error { padding: 12px 14px; border-radius: 12px; background: #fbe9e9; color: #7a1f1f; font-size: 1.05rem; }
+
+/* Zona para elegir archivos: toda la caja es el botón */
+.zona { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 20px; padding: 26px 16px 22px; border: 2px dashed rgba(135, 58, 51, .4); border-radius: 18px; background: rgba(255, 255, 255, .7); cursor: pointer; transition: border-color .2s, background .2s; }
+.zona:hover, .zona:focus-within { border-color: var(--vino); background: #fff; }
+.zona input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.zona .ico { width: 52px; height: 52px; fill: none; stroke: var(--vino); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.zona b { display: inline-block; margin-top: 4px; padding: .5em 1.4em; border-radius: 12px; background: var(--vino); color: #fff; font-weight: 600; font-size: 1.15rem; }
+.zona small { font-size: .98rem; color: var(--tinta-suave); }
+
+.progreso { margin-top: 16px; font-weight: 600; font-size: 1.05rem; color: var(--vino-osc); }
+.progreso.hecho { color: #38761d; }
+
+/* Lista de archivos */
+.cola { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.item { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(107, 42, 37, .08); }
+.item > img, .vista-video { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--ciruelo-claro); }
+.vista-video { display: grid; place-items: center; }
+.vista-video .ico { width: 28px; height: 28px; fill: none; stroke: var(--vino); stroke-width: 1.6; }
+.item-txt { position: relative; flex: 1; min-width: 0; display: grid; }
+.item-nombre { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; font-size: 1rem; }
+.item small { font-size: .95rem; color: var(--tinta-suave); }
+.item.error small { color: #a02020; }
+.item.listo small { color: #38761d; }
+.item .ok { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #38761d; color: #fff; font-weight: 700; }
+.item-acc { display: flex; gap: 6px; }
+.item-acc button { min-height: 36px; padding: 4px 10px; border: 1.5px solid rgba(135, 58, 51, .4); border-radius: 10px; background: #fff; cursor: pointer; font: inherit; font-weight: 600; font-size: .95rem; color: var(--vino-osc); }
+/* Barra «indeterminada» mientras sube (fetch no informa el avance) */
+.barra-ind { position: relative; display: block; height: 4px; margin-top: 6px; overflow: hidden; border-radius: 4px; background: var(--ciruelo-claro); }
+.barra-ind::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 4px; background: var(--vino); animation: barra-ind 1.2s ease-in-out infinite; }
+@keyframes barra-ind { from { translate: -100% 0; } to { translate: 250% 0; } }
+
+/* Código cuando no vino en el enlace */
+.pedir-codigo { display: grid; gap: 10px; margin-top: 16px; text-align: left; }
+.pedir-codigo label { display: grid; gap: 8px; font-weight: 600; font-size: 1.15rem; color: var(--vino-osc); }
+.pedir-codigo input { min-height: 54px; padding: 10px 14px; border: 1.5px solid rgba(198, 164, 92, .6); border-radius: 14px; background: #fff; font: inherit; font-size: 1.5rem; letter-spacing: .25em; text-transform: uppercase; text-align: center; }
+.pedir-codigo input:focus { outline: none; border-color: var(--vino); box-shadow: 0 0 0 4px rgba(135, 58, 51, .12); }
+.pedir-codigo small { font-size: .98rem; color: var(--tinta-suave); }
+.pedir-codigo .btn { margin-top: 6px; width: 100%; }
+.pedir-codigo .btn:disabled { background: transparent; border: 1.5px dashed rgba(135, 58, 51, .35); color: rgba(107, 42, 37, .55); cursor: default; transform: none; }
+.pedir-codigo .btn:disabled::after { display: none; }
+.pedir-codigo input::placeholder { color: rgba(79, 69, 64, .28); }
+
+.subir-pag .volver { margin-top: 22px; }
+
+@media (prefers-reduced-motion: reduce) { .barra-ind::after { animation: none; width: 100%; opacity: .5; } }

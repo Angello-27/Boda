@@ -1,6 +1,6 @@
 /* La invitación completa en una sola página: portada con el sobre, secciones y menú fijo. */
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { abrirDirecto, verFuentes, nombres } from './lib/boda';
+import { abrirDirecto, verFuentes, verSubir, nombres } from './lib/boda';
 import { ProveedorIdioma, useIdioma } from './lib/idioma';
 import Portada from './components/Portada';
 import Navegacion, { irA } from './components/Navegacion';
@@ -11,6 +11,7 @@ import { RamaFoto } from './components/Ciruelo';
 import { seccionesActivas } from './sections';
 
 const Fuentes = lazy(() => import('./pages/Fuentes'));
+const SubirFotos = lazy(() => import('./pages/SubirFotos'));
 const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* Fondo fijo: la rama de ciruelo a tinta china y la rama roja con pétalos se alternan al avanzar,
@@ -149,6 +150,9 @@ function Invitacion() {
 export default function App() {
   if (verFuentes) {
     return <Suspense fallback={null}><Fuentes /></Suspense>;
+  }
+  if (verSubir) {
+    return <ProveedorIdioma><Suspense fallback={null}><SubirFotos /></Suspense></ProveedorIdioma>;
   }
   return <ProveedorIdioma><Invitacion /></ProveedorIdioma>;
 }
