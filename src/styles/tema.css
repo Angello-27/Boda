@@ -1,0 +1,35 @@
+/* ============ Tema: colores, fuentes y medidas ============
+   Dos familias: Oliver Blush (títulos a mano) y Cormorant Garamond (todo el texto).
+   El chino usa Noto Serif SC, que se descarga solo con los caracteres de las frases. */
+@font-face {
+  font-family: 'Oliver Blush';
+  src: url('/assets/OliverBlush.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  /* Acento vino (antes "verde") */
+  --vino: #873a33;
+  --vino-osc: #6b2a25;
+  --oro: #c6a45c;
+  --oro-claro: #ecd08a;
+  --oro-osc: #7a5a1c;
+  /* Flor del ciruelo */
+  --ciruelo: #e88aa0;
+  --ciruelo-claro: #f8dce2;
+  --ciruelo-osc: #b8475f;
+  --rojo: #a8262c;
+
+  --tinta: #1d1715;
+  --tinta-suave: #4f4540;
+  --crema: #f8f2ea;
+  --papel: #fdfbf8;
+
+  --fuente-titulo: 'Oliver Blush', cursive;
+  --fuente-texto: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --fuente-china: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+
+  --suave: cubic-bezier(.16, 1, .3, 1);
+  --nav-sup: 68px;
+  --nav-inf: 74px;
+}

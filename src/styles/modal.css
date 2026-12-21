@@ -1,0 +1,20 @@
+/* ============ Ventanas dentro de la invitación ============ */
+.modal {
+  margin: auto; padding: 0; border: 0; border-radius: 18px;
+  width: min(92vw, 520px); max-width: none; max-height: 90vh;
+  background: var(--papel); color: var(--tinta);
+  box-shadow: 0 20px 50px rgba(40, 10, 20, .4);
+}
+.modal.ancho { width: min(96vw, 880px); height: 90vh; height: 90dvh; }
+.modal::backdrop { background: rgba(45, 15, 22, .62); }
+.modal[open] { animation: modal-entra .35s var(--suave); }
+@keyframes modal-entra { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+.modal-in { display: flex; flex-direction: column; height: 100%; max-height: inherit; }
+.modal header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px 22px; border-bottom: 1px solid rgba(198, 164, 92, .5); background: var(--ciruelo-claro); }
+.modal header h2 { font-size: 1.3rem; }
+.cerrar { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 16px; border: 1.5px solid var(--vino); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 600; font-size: 1.1rem; color: var(--vino-osc); }
+.modal-cuerpo { flex: 1; overflow: auto; padding: 18px; -webkit-overflow-scrolling: touch; }
+.modal.ancho .modal-cuerpo { display: flex; flex-direction: column; padding: 0; }
+.formulario { flex: 1; width: 100%; min-height: 420px; border: 0; background: #fff; }
+.enlace-sec { display: block; padding: 14px; text-align: center; font-weight: 600; font-size: 1.1rem; color: var(--vino); text-underline-offset: 4px; border-top: 1px solid rgba(198, 164, 92, .4); }
+.modal.ancho .foto-grande { margin: auto; padding: 12px; max-height: 100%; }
