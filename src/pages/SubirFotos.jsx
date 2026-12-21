@@ -4,7 +4,8 @@
    - Las fotos se achican en el teléfono antes de subir (2400 px, JPG); los videos van tal cual, hasta MAX_MB.
    - Fechas: el Apps Script decide desde y hasta cuándo se reciben (FOTOS_DESDE / FOTOS_HASTA). */
 import { useEffect, useRef, useState } from 'react';
-import { invitado, nombres, hayHoja, consultarCodigo, subirArchivo, diaTexto } from '../lib/boda';
+import { invitado, nombres, hayHoja, consultarCodigo, subirArchivo, diaTexto, navegar } from '../lib/boda';
+import { useCancion } from '../components/Cancion';
 import { useIdioma, SelectorIdioma } from '../lib/idioma';
 import Sello from '../components/Sello';
 import Icono from '../components/Iconos';
@@ -75,7 +76,12 @@ export default function SubirFotos() {
   const [subidas, setSubidas] = useState(0);
   const activos = useRef(0);
 
-  useEffect(() => { document.title = `${T.titulo} · ${nombres.pareja}`; }, [T]);
+  const cancion = useCancion();
+  useEffect(() => {
+    const antes = document.title;
+    document.title = `${T.titulo} · ${nombres.pareja}`;
+    return () => { document.title = antes; };
+  }, [T]);
 
   // Validar el código con la hoja.
   useEffect(() => {
@@ -88,7 +94,7 @@ export default function SubirFotos() {
         setSubidas(r.fotos?.subidas || 0);
         const f = r.fotos;
         setEstado(!f || f.abierta ? 'lista' : f.antes ? 'antes' : 'cerrada');
-        const u = new URL(location.href); u.searchParams.set('i', codigo); history.replaceState(null, '', u);
+        const u = new URL(location.href); u.searchParams.set('i', codigo); history.replaceState(history.state, '', u);
       })
       .catch(() => setEstado('red'));
   }, [codigo]);
@@ -190,6 +196,12 @@ export default function SubirFotos() {
 
   return (
     <div className="subir-pag">
+      {cancion.hay && (
+        <button type="button" className={`musica-flotante ${cancion.sonando ? 'on' : ''}`} onClick={cancion.alternar}
+          aria-label={cancion.sonando ? t.inicio.pausar : t.inicio.reproducir} aria-pressed={cancion.sonando}>
+          <span aria-hidden="true">♪</span><i aria-hidden="true">{cancion.sonando ? '❚❚' : '▶'}</i>
+        </button>
+      )}
       <div className="subir-in">
         <SelectorIdioma />
         <p className="pareja">{nombres.pareja}</p>
@@ -198,7 +210,8 @@ export default function SubirFotos() {
           <h1>{T.titulo}</h1>
           {cuerpo}
         </div>
-        <a className="btn enlace volver" href={volver}>{T.volver}</a>
+        <a className="btn enlace volver" href={volver}
+          onClick={e => { e.preventDefault(); if (history.state?.interno) history.back(); else navegar(volver); }}>{T.volver}</a>
       </div>
     </div>
   );

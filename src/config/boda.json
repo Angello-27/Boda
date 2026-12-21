@@ -128,7 +128,10 @@
     "qr": "fotos/qr-regalo.png",
     "cuenta": []
   },
-  "lema": "La vida no sería igual sin familia a la que llamar amigos, y amigos a los que llamar familia.",
+  "versiculo": {
+    "texto": "4 El amor es paciente y bondadoso; no es envidioso ni jactancioso, no se envanece; 5 no hace nada impropio; no es egoísta ni se irrita; no es rencoroso; 6 no se alegra de la injusticia, sino que se une a la alegría de la verdad. 7 Todo lo sufre, todo lo cree, todo lo espera, todo lo soporta.",
+    "cita": "1 Corintios 13:4-7"
+  },
   "soloAdultos": false,
   "musica": {
     "src": "musica/hallelujah-violin.mp3",
@@ -181,7 +184,10 @@
       "regalos": {
         "mensaje": "您的到来就是给我们最珍贵的礼物。如果您还想送上一份心意，可以通过以下方式，我们将怀着感激之情珍惜您的祝福。"
       },
-      "lema": "有亲如朋友的家人，有亲如家人的朋友，人生才如此完整。",
+      "versiculo": {
+        "texto": "4 爱是恒久忍耐，又有恩慈；爱是不嫉妒；爱是不自夸，不张狂，5 不做害羞的事，不求自己的益处，不轻易发怒，不计算人的恶，6 不喜欢不义，只喜欢真理；7 凡事包容，凡事相信，凡事盼望，凡事忍耐。",
+        "cita": "《哥林多前书》13:4-7"
+      },
       "musica": { "titulo": "点击播放，聆听我们的歌" },
       "frasesChinas": [
         {},

@@ -1,24 +1,19 @@
-import { useRef, useState } from 'react';
 import { nombres } from '../lib/boda';
 import { useIdioma } from '../lib/idioma';
 import SobreAbierto from '../components/SobreAbierto';
 import { RamaFoto } from '../components/Ciruelo';
+import { useCancion } from '../components/Cancion';
 
 function Reproductor() {
-  const audio = useRef(null);
-  const [sonando, setSonando] = useState(false);
-  const [avance, setAvance] = useState(0);
+  const { hay, sonando, avance, alternar } = useCancion();
   const { C, t } = useIdioma();
-  if (!C.musica.src) return null;
+  if (!hay) return null;
   return (
     <div className="papel reproductor rev">
       <p>{C.musica.titulo}</p>
       <div className="barra"><i style={{ width: avance + '%' }} /></div>
-      <button className="play" onClick={() => (audio.current.paused ? audio.current.play() : audio.current.pause())}
+      <button className="play" onClick={alternar}
         aria-label={sonando ? t.inicio.pausar : t.inicio.reproducir}>{sonando ? '❚❚' : '▶'}</button>
-      <audio ref={audio} id="cancion" src={'/' + C.musica.src} preload="none" loop
-        onPlay={() => setSonando(true)} onPause={() => setSonando(false)}
-        onTimeUpdate={e => setAvance(e.target.currentTime / (e.target.duration || 1) * 100)} />
     </div>
   );
 }
