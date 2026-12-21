@@ -17,6 +17,9 @@ export default function Portada({ alAbrir, quieto }) {
   function abrir() {
     if (abierto) return;
     setAbierto(true);
+    // La canción empieza en este mismo toque: los navegadores (sobre todo Safari en iPhone) solo dejan sonar
+    // audio dentro del toque; si se pidiera al terminar la animación, quedaría bloqueada.
+    document.getElementById('cancion')?.play().catch(() => {});
     if (quieto) { alAbrir(); return; }
     setTimeout(() => setRafaga(true), 900);
     setTimeout(alAbrir, 3300);   // la foto queda a la vista algo más de un segundo antes del fundido
