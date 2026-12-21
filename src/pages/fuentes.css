@@ -1,0 +1,118 @@
+/* Estilos de la página de comparación de fuentes (?fuentes). */
+@font-face {
+  font-family: 'Oliver Blush';
+  src: url('/assets/OliverBlush.ttf') format('truetype');
+  font-display: swap;
+}
+
+.fz {
+  --fz-fondo: #fbf7f3;
+  --fz-acento: #873a33;
+  --fz-tinta: #3b2a26;
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 4rem;
+  background: var(--fz-fondo);
+  color: var(--fz-tinta);
+  box-sizing: border-box;
+}
+.fz *, .fz *::before, .fz *::after { box-sizing: border-box; }
+
+.fz-cabecera {
+  max-width: 46rem;
+  margin: 0 auto 2.5rem;
+  text-align: center;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.fz-titulo {
+  font-family: 'Oliver Blush', cursive;
+  font-weight: normal;
+  color: var(--fz-acento);
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  margin: 0 0 .5rem;
+}
+.fz code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: .85em;
+  background: rgba(135, 58, 51, .08);
+  padding: .1em .35em;
+  border-radius: 4px;
+}
+
+.fz-rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  max-width: 78rem;
+  margin: 0 auto;
+}
+@media (max-width: 900px) {
+  .fz-rejilla { grid-template-columns: 1fr; max-width: 34rem; }
+}
+
+.fz-tarjeta {
+  background: #fff;
+  border: 1px solid rgba(135, 58, 51, .18);
+  border-radius: 14px;
+  padding: 1.75rem 1.5rem 1.5rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  box-shadow: 0 6px 24px rgba(59, 42, 38, .06);
+}
+.fz-tarjeta.fz-actual { border: 2px solid var(--fz-acento); }
+.fz-tarjeta p { margin: 0 0 1rem; }
+
+.fz-etiqueta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .6rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(135, 58, 51, .15);
+  font-size: .95rem;
+}
+.fz-etiqueta span { font-weight: 600; color: var(--fz-acento); }
+.fz-en-uso {
+  font-style: normal;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: var(--fz-acento);
+  color: #fff;
+  padding: .15em .6em;
+  border-radius: 99px;
+}
+
+.fz-novios,
+.fz-sub {
+  font-family: 'Oliver Blush', cursive;
+  font-weight: normal;
+  color: var(--fz-acento);
+  text-align: center;
+}
+.fz-novios { font-size: clamp(2.2rem, 4vw, 2.8rem); margin: .25rem 0 .5rem; line-height: 1.2; }
+.fz-novios span { font-size: .7em; }
+.fz-sub { font-size: 1.7rem; margin: 1.5rem 0 .4rem; }
+.fz-invita { text-align: center; font-size: 1.25rem; font-style: italic; }
+
+.fz-cuenta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1.5rem 0 1rem;
+  padding: 1rem;
+  background: var(--fz-fondo);
+  border-radius: 10px;
+}
+.fz-numero {
+  font-size: clamp(3.5rem, 8vw, 4.5rem);
+  line-height: 1;
+  color: var(--fz-acento);
+  font-variant-numeric: lining-nums;
+}
+.fz-unidad { font-size: 1rem; letter-spacing: .05em; margin-top: .35rem; }
+
+.fz-nota { font-size: .95rem; font-style: italic; opacity: .8; margin: 0 !important; text-align: center; }

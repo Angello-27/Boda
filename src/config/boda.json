@@ -1,0 +1,182 @@
+{
+  "novios": {
+    "el": "Zhou",
+    "apellidoEl": "Qun Min",
+    "ella": "Abigail",
+    "apellidoElla": "Helen Saire"
+  },
+  "fecha": "2027-01-17T16:00",
+  "zonaHoraria": "-04:00",
+  "duracionHoras": 9,
+  "tema": {
+    "nombre": "ciruelo",
+    "fuenteTexto": "cormorant",
+    "caracterSello": "囍"
+  },
+  "secciones": [
+    "inicio",
+    "nosotros",
+    "fecha",
+    "lugares",
+    "itinerario",
+    "vestimenta",
+    "regalos",
+    "fotos",
+    "confirmar",
+    "cierre"
+  ],
+  "eventos": [
+    {
+      "id": "ceremonia",
+      "titulo": "Ceremonia religiosa",
+      "hora": "4:00 p.m.",
+      "icono": "iglesia",
+      "nombre": "Templo Chino MBI",
+      "direccion": "Av. Viedma 605",
+      "ciudad": "Santa Cruz, Bolivia",
+      "mapsUrl": "https://maps.app.goo.gl/HhmMzoCe8H38WZ997",
+      "lat": -17.78886,
+      "lng": -63.17108,
+      "fotos": []
+    },
+    {
+      "id": "recepcion",
+      "titulo": "Recepción",
+      "hora": "7:00 p.m.",
+      "icono": "copas",
+      "nombre": "Salón de eventos Ciudad Jardín Norte",
+      "direccion": "Zona Norte, Av. Prolongación Beni",
+      "ciudad": "Santa Cruz, Bolivia",
+      "mapsUrl": "https://maps.app.goo.gl/wDQChYRv5tQZ4sNs9",
+      "lat": -17.7125,
+      "lng": -63.1517,
+      "fotos": []
+    }
+  ],
+  "contacto": {
+    "correo": "zhouabiqunsaire@gmail.com"
+  },
+  "fotos": {
+    "sobre": "fotos/novios-recorte.webp",
+    "novios": [
+      "fotos/novios-atardecer.jpg"
+    ]
+  },
+  "frase": {
+    "texto": "Andábamos sin buscarnos, pero sabiendo que andábamos para encontrarnos.",
+    "autor": "Julio Cortázar"
+  },
+  "frase2": "El amor escribió nuestra historia, y queremos que seas parte de este hermoso capítulo.",
+  "ciruelo": "La flor del ciruelo es la primera en abrir, aún en pleno invierno. En la tradición china simboliza la esperanza, la constancia y un amor que florece a pesar de todo.",
+  "itinerario": [
+    {
+      "hora": "4:00 p.m.",
+      "titulo": "Ceremonia religiosa",
+      "icono": "arco"
+    },
+    {
+      "hora": "7:00 p.m.",
+      "titulo": "Recepción y cóctel",
+      "icono": "copas"
+    },
+    {
+      "hora": "8:00 p.m.",
+      "titulo": "Brindis",
+      "icono": "brindis"
+    },
+    {
+      "hora": "9:00 p.m.",
+      "titulo": "Cena",
+      "icono": "cena"
+    },
+    {
+      "hora": "10:30 p.m.",
+      "titulo": "Fiesta",
+      "icono": "fiesta"
+    },
+    {
+      "hora": "2:00 a.m.",
+      "titulo": "Fin de la fiesta",
+      "icono": "cafe"
+    }
+  ],
+  "vestimenta": {
+    "tipo": "Código de vestimenta",
+    "detalle": "Camisa, corbata y vestido de gala",
+    "nota": "Por favor, evita usar cualquier tono de blanco, marfil o crema, ya que es el color reservado para la novia.",
+    "ideasUrl": ""
+  },
+  "confirmacion": {
+    "formularioUrl": "",
+    "campoNombre": "",
+    "campoPases": "",
+    "fechaLimite": "2027-01-10"
+  },
+  "versiculo": {
+    "parte1": [
+      "El amor es sufrido, es benigno;",
+      "el amor no tiene envidia,",
+      "el amor no es jactancioso,",
+      "no se envanece; no hace nada indebido,",
+      "no busca lo suyo, no se irrita,",
+      "no guarda rencor;"
+    ],
+    "parte2": [
+      "no se goza de la injusticia,",
+      "mas se goza de la verdad.",
+      "Todo lo sufre, todo lo cree,",
+      "todo lo espera, todo lo soporta.",
+      "El amor nunca deja de ser."
+    ],
+    "cita": "1 Corintios 13:4-8"
+  },
+  "drive": {
+    "url": ""
+  },
+  "regalos": {
+    "mostrar": true,
+    "mensaje": "¡Ayúdanos a escribir el próximo capítulo de nuestra historia con tu contribución para nuestra luna de miel!",
+    "qr": "fotos/qr-regalo.png",
+    "cuenta": []
+  },
+  "lema": "La vida no sería igual sin familia a la que llamar amigos, y amigos a los que llamar familia.",
+  "soloAdultos": false,
+  "musica": {
+    "src": "",
+    "titulo": "Dale play para escuchar nuestra canción"
+  },
+  "frasesChinas": [
+    {
+      "hanzi": "执子之手，与子偕老",
+      "pinyin": "Zhí zǐ zhī shǒu, yǔ zǐ xié lǎo",
+      "es": "Tomar tu mano y envejecer contigo.",
+      "fuente": "Libro de los Cantares"
+    },
+    {
+      "hanzi": "天作之合",
+      "pinyin": "Tiān zuò zhī hé",
+      "es": "Una unión hecha por el cielo."
+    },
+    {
+      "hanzi": "心心相印",
+      "pinyin": "Xīn xīn xiāng yìn",
+      "es": "Dos corazones que se reflejan uno en el otro."
+    },
+    {
+      "hanzi": "在天愿作比翼鸟，在地愿为连理枝",
+      "pinyin": "Zài tiān yuàn zuò bǐ yì niǎo, zài dì yuàn wéi lián lǐ zhī",
+      "es": "En el cielo, ser dos aves que vuelan ala con ala; en la tierra, dos ramas que crecen entrelazadas.",
+      "fuente": "Bai Juyi"
+    },
+    {
+      "hanzi": "永结同心",
+      "pinyin": "Yǒng jié tóng xīn",
+      "es": "Unidos para siempre en un solo corazón."
+    },
+    {
+      "hanzi": "百年好合",
+      "pinyin": "Bǎi nián hǎo hé",
+      "es": "Cien años de feliz unión."
+    }
+  ]
+}

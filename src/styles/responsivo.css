@@ -1,0 +1,80 @@
+/* ============ Tamaños de pantalla ============
+   Móvil (≤699px): columna de 520px.  iPad (700–1079px): columna de 680px con todo más grande.
+   PC (≥1080px): lienzo de 1160px; los bloques .dos pasan a dos columnas y el resto se centra. */
+
+/* ---------- iPad ---------- */
+@media (min-width: 700px) {
+  body { font-size: 1.3rem; }
+  .lienzo { max-width: 680px; }
+  .portada-in { max-width: 600px; }
+  .sec { padding-left: 6%; padding-right: 6%; }
+  h2 { font-size: 1.85rem; }
+  .btn { font-size: 1.25rem; min-height: 54px; }
+  .nombres { font-size: 4.6rem; }
+  .novios { font-size: 3.3rem; }
+  .mapa { height: 420px; }
+  .rama.deco { max-width: 300px; }
+  .placa span { font-size: 1.1rem; }
+  .frase-china { max-width: 560px; }
+  .nav-inf { justify-content: center; }
+  .nav-inf button { flex: 0 1 120px; font-size: 1.02rem; }
+  .reloj-u > div { min-width: 90px; }
+  .reloj small { font-size: 1rem; }
+}
+
+/* ---------- PC ---------- */
+@media (min-width: 1080px) {
+  body { font-size: 1.25rem; }
+  .nav-sup { display: flex; }
+  .nav-inf { display: none; }
+  .aviso { bottom: 36px; }
+  .lienzo { max-width: 1160px; padding-top: var(--nav-sup); padding-bottom: 40px; }
+  .sec { padding: 60px 40px; scroll-margin-top: calc(var(--nav-sup) + 10px); }
+
+  /* Lo que no va en dos columnas se centra en una columna cómoda de leer */
+  .sec > :not(.dos):not(.deco):not(.lema), .bloque > .frase-china { max-width: 600px; margin-left: auto; margin-right: auto; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .dos > * { min-width: 0; }
+
+  /* Inicio: nombres y sobre a la izquierda, la invitación a la derecha */
+  .inicio { padding-top: 40px; }
+  .nombres { font-size: 4.8rem; }
+  .invita { padding-top: 40px; }
+
+  /* Fecha */
+  .fecha .faltan { margin-top: 0; }
+
+  /* Lugares: eventos a la izquierda, mapa pegado a la derecha */
+  .lugar-dos { align-items: start; }
+  .mapa-col { position: sticky; top: calc(var(--nav-sup) + 24px); align-self: start; }
+  .mapa-marco { margin-top: 0; }
+  .mapa { height: min(560px, calc(100vh - 260px)); }
+
+  /* Horario: panel y versículo lado a lado */
+  .itin .panel { width: 100%; }
+  .itin .verso { width: 90%; margin: 0 auto; }
+
+  /* Vestimenta */
+  .vest .panel { width: 90%; margin: 0 auto; }
+
+  /* Regalos */
+  .regalo .panel { width: 100%; padding: 50px 40px; }
+  .regalo .qr { margin-top: 0; }
+
+  /* Confirmar: sobre y tarjeta centrados */
+  .rsvp-in { max-width: 560px; margin: 0 auto; }
+
+  /* Cierre */
+  .lema .panel { width: 100%; max-width: 760px; font-size: 2.4rem; }
+  .cierre .dos { align-items: start; }
+  .final { padding-bottom: 60px; }
+
+  .frase-china { margin-top: 20px; margin-bottom: 40px; }
+}
+
+/* Ramas fijas en las esquinas solo cuando sobra margen a los lados del lienzo (no pasan detrás del texto) */
+@media (min-width: 1400px) {
+  .ramas-esquinas { display: block; }
+  .ramas-esquinas .esq-sup { width: min(300px, calc((100vw - 1160px) / 2 + 30px)); }
+  .ramas-esquinas .esq-inf { width: min(340px, calc((100vw - 1160px) / 2 + 60px)); }
+}
