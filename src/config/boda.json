@@ -168,5 +168,54 @@
       "pinyin": "Bǎi nián hǎo hé",
       "es": "Cien años de feliz unión."
     }
-  ]
+    ],
+  "traducciones": {
+    "_nota": "Textos de boda.json en chino simplificado. Solo va lo que cambia; los arreglos se completan por posición ({} = igual que en español). Direcciones y nombres de lugares quedan en español para el taxi o el GPS.",
+    "zh": {
+      "eventos": [
+        { "titulo": "宗教仪式", "hora": "下午4:00", "ciudad": "玻利维亚 圣克鲁斯" },
+        { "titulo": "婚宴", "hora": "晚上7:00", "ciudad": "玻利维亚 圣克鲁斯" }
+      ],
+      "fotos": {
+        "historia": [
+          { "pie": "一切开始的地方" },
+          { "pie": "我们的夜晚" },
+          { "pie": "你和我" },
+          { "pie": "永远在一起" }
+        ]
+      },
+      "frase": {
+        "texto": "我们不曾刻意寻找彼此，却知道一路走来，就是为了相遇。",
+        "autor": "胡利奥·科塔萨尔"
+      },
+      "frase2": "爱写下了我们的故事，我们希望您成为这美好篇章的一部分。",
+      "ciruelo": "梅花是最早绽放的花，即使在寒冬中也傲然盛开。在中国传统中，它象征着希望、坚贞，以及历经风雪依然绽放的爱。",
+      "itinerario": [
+        { "hora": "下午4:00", "titulo": "宗教仪式" },
+        { "hora": "晚上7:00", "titulo": "招待酒会" },
+        { "hora": "晚上8:00", "titulo": "祝酒" },
+        { "hora": "晚上9:00", "titulo": "晚宴" },
+        { "hora": "晚上10:30", "titulo": "派对" }
+      ],
+      "vestimenta": {
+        "tipo": "着装要求",
+        "detalle": "衬衫、领带与晚礼服",
+        "nota": "请避免穿着任何白色、象牙色或米色系的服装，这些颜色是留给新娘的。",
+        "evitar": [{ "nombre": "白色" }, { "nombre": "象牙色" }, { "nombre": "米色" }]
+      },
+      "regalos": {
+        "mensaje": "您的到来就是给我们最珍贵的礼物。如果您还想送上一份心意，可以通过以下方式，我们将怀着感激之情珍惜您的祝福。"
+      },
+      "lema": "有亲如朋友的家人，有亲如家人的朋友，人生才如此完整。",
+      "musica": { "titulo": "点击播放，聆听我们的歌" },
+      "frasesChinas": [
+        { "fuente": "《诗经》" },
+        {},
+        {},
+        { "fuente": "白居易" },
+        {},
+        {}
+      ]
+    }
+  }
 }

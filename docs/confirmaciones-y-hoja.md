@@ -36,6 +36,7 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
    | **Grupo** | Familia, Amigos, Iglesia, Trabajo… (opcional, para ordenar). |
    | **WhatsApp** | El número con código de país: `591 71234567`. Espacios o «+» no molestan. La hoja lo convierte en enlace para enviar la invitación. |
    | **Notas** | Lo que quieran recordar (opcional). |
+   | **Idioma** | Columna opcional: `Español` o `Chino`. Si no existe o está vacía, la hoja usa chino cuando el nombre está escrito en caracteres chinos (王伟). |
 
    **No escriban nada** en Estado, Asistirán, Mensaje, Respondió el, Código ni Enlace: eso lo llena la hoja.
    No cambien los títulos de la fila 1 (el script busca las columnas por su nombre; el orden sí se puede cambiar).
@@ -85,6 +86,8 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
    Aparece la pestaña **Resumen**.
    La hoja queda con formato: encabezado verde pistacho fijo, filas en gris alternado, la invitación en vino (novia)
    o azul (novio), el Estado en verde/rojo/ámbar, y filtro. Si se desordena, **Boda → Dar formato a la hoja**.
+   Las invitaciones en chino llevan `&l=zh` en el enlace (la invitación abre en chino simplificado) y su
+   mensaje de WhatsApp va en chino. En la portada cada invitado puede cambiar entre **Español** y **中文**.
 4. Para enviar: toca el **número de WhatsApp** de la fila. Se abre WhatsApp con el mensaje y el enlace ya escritos; solo hay que pulsar enviar.
 5. Si agregas invitados o cambias pases o nombres, vuelve a usar **Boda → Generar códigos y enlaces**:
    los códigos ya creados **no cambian** (los enlaces enviados siguen sirviendo) y las respuestas se conservan.

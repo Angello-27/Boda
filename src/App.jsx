@@ -1,6 +1,7 @@
 /* La invitación completa en una sola página: portada con el sobre, secciones y menú fijo. */
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import C, { abrirDirecto, verFuentes, nombres } from './lib/boda';
+import { abrirDirecto, verFuentes, nombres } from './lib/boda';
+import { ProveedorIdioma, useIdioma } from './lib/idioma';
 import Portada from './components/Portada';
 import Navegacion, { irA } from './components/Navegacion';
 import FraseChina from './components/FraseChina';
@@ -75,6 +76,7 @@ function Invitacion() {
   const [abierta, setAbierta] = useState(abrirDirecto);
   const [portada, setPortada] = useState(!abrirDirecto);
   const [lluvia, setLluvia] = useState(false);
+  const { C } = useIdioma();
   const secciones = useMemo(seccionesActivas, []);
   const primeraVez = useRef(true);
 
@@ -148,5 +150,5 @@ export default function App() {
   if (verFuentes) {
     return <Suspense fallback={null}><Fuentes /></Suspense>;
   }
-  return <Invitacion />;
+  return <ProveedorIdioma><Invitacion /></ProveedorIdioma>;
 }

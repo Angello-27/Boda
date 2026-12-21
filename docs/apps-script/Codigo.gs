@@ -20,7 +20,7 @@ const COL = {
   mensaje: 'Mensaje', respondio: 'Respondió el', codigo: 'Código', enlace: 'Enlace'
 };
 // Columnas opcionales: si existen se usan para el formato, si no, no pasa nada.
-const OPCIONAL = { lado: 'De parte de', grupo: 'Grupo', notas: 'Notas' };
+const OPCIONAL = { lado: 'De parte de', grupo: 'Grupo', notas: 'Notas', idioma: 'Idioma' };
 
 // ---------- Menú de la hoja ----------
 function onOpen() {
@@ -45,15 +45,18 @@ function generarEnlaces() {
     let cod = texto_(f[c.codigo]).toUpperCase();
     if (!cod) { do { cod = codigoNuevo_(); } while (usados.has(cod)); usados.add(cod); }
     const pases = Math.max(1, parseInt(f[c.pases], 10) || 1);
-    const enlace = `${SITIO}/?i=${cod}&n=${encodeURIComponent(nombre)}&p=${pases}`;
+    const zh = esChino_(f, c, nombre);
+    const enlace = `${SITIO}/?i=${cod}&n=${encodeURIComponent(nombre)}&p=${pases}${zh ? '&l=zh' : ''}`;
     f[c.codigo] = cod;
     f[c.pases] = pases;
     f[c.enlace] = enlace;
     if (!texto_(f[c.estado])) f[c.estado] = 'Pendiente';
     const numero = texto_(f[c.whatsapp]);
     const tel = numero.replace(/\D/g, '');
-    const msg = `¡Hola, ${nombre}! Con mucho cariño te invitamos a nuestra boda. ` +
-      `Hemos reservado ${pases} ${pases === 1 ? 'pase' : 'pases'} para ti. Abre tu invitación aquí: ${enlace}`;
+    const msg = zh
+      ? `${nombre}，您好！我们诚挚地邀请您参加我们的婚礼。我们为您预留了${pases}个席位。请在这里打开您的请柬：${enlace}`
+      : `¡Hola, ${nombre}! Con mucho cariño te invitamos a nuestra boda. ` +
+        `Hemos reservado ${pases} ${pases === 1 ? 'pase' : 'pases'} para ti. Abre tu invitación aquí: ${enlace}`;
     ricos.push([tel
       ? SpreadsheetApp.newRichTextValue().setText(numero).setLinkUrl(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`).build()
       : SpreadsheetApp.newRichTextValue().setText('').build()]);
@@ -89,7 +92,7 @@ function darFormato() {
   col(c.enlace).setFontColor('#8a8a8a');
   if (c.notas >= 0) col(c.notas).setFontStyle('italic').setFontColor('#9a6b2f');
   const anchos = { invitacion: 280, pases: 60, whatsapp: 140, estado: 95, asistiran: 85, mensaje: 280, respondio: 130,
-    codigo: 80, enlace: 170, lado: 105, grupo: 150, notas: 260 };
+    codigo: 80, enlace: 170, lado: 105, grupo: 150, notas: 260, idioma: 90 };
   Object.keys(anchos).forEach(k => { if (c[k] >= 0) sh.setColumnWidth(c[k] + 1, anchos[k]); });
 
   // Colores en el texto (sin pintar celdas)
@@ -261,6 +264,14 @@ function historial_() {
 
 function cerrado_() {
   return Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd') > FECHA_LIMITE;
+}
+
+/* Invitación en chino: si la columna opcional «Idioma» dice Chino/中文/zh, o si no la hay (o está vacía) y el
+   nombre está escrito en caracteres chinos. El invitado igual puede cambiar el idioma en la portada. */
+function esChino_(f, c, nombre) {
+  const idioma = c.idioma >= 0 ? texto_(f[c.idioma]).toLowerCase() : '';
+  if (idioma) return /^(chino|中文|zh|china)/.test(idioma);
+  return /[\u3400-\u9fff]/.test(nombre);
 }
 
 function codigoNuevo_() {
