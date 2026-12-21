@@ -1,7 +1,7 @@
 /* Ventana dentro de la invitación (formulario, fotos en grande) para que el invitado no salga de la página. */
 import { useEffect, useRef } from 'react';
 
-export default function Modal({ abierto, alCerrar, titulo, ancho, children }) {
+export default function Modal({ abierto, alCerrar, titulo, ancho, className = '', children }) {
   const ref = useRef(null);
   useEffect(() => {
     const d = ref.current;
@@ -10,7 +10,7 @@ export default function Modal({ abierto, alCerrar, titulo, ancho, children }) {
     if (!abierto && d.open) d.close();
   }, [abierto]);
   return (
-    <dialog ref={ref} className={`modal ${ancho ? 'ancho' : ''}`} onClose={alCerrar}
+    <dialog ref={ref} className={`modal ${ancho ? 'ancho' : ''} ${className}`} onClose={alCerrar}
       onClick={e => { if (e.target === ref.current) alCerrar(); }} aria-label={titulo}>
       <div className="modal-in">
         <header>

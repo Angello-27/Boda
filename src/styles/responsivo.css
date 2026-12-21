@@ -12,7 +12,6 @@
   .btn { font-size: 1.25rem; min-height: 54px; }
   .nombres { font-size: 4.6rem; }
   .novios { font-size: 3.3rem; }
-  .mapa { height: 420px; }
   .rama.deco { max-width: 300px; }
   .placa span { font-size: 1.1rem; }
   .frase-china { max-width: 560px; }
@@ -51,15 +50,13 @@
   /* Fecha */
   .fecha .faltan { margin-top: 0; }
 
-  /* Lugares: eventos a la izquierda, mapa pegado a la derecha */
-  .lugar-dos { align-items: start; }
-  .mapa-col { position: sticky; top: calc(var(--nav-sup) + 24px); align-self: start; }
-  .mapa-marco { margin-top: 0; }
-  .mapa { height: min(560px, calc(100vh - 260px)); }
+  /* Lugares: los dos eventos lado a lado */
+  .lugar-papel { max-width: 1000px; margin: 0 auto; }
+  .eventos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  .evento + .evento { margin-top: 0; padding-top: 22px; background: none; }
 
-  /* Horario: panel y versículo lado a lado */
+  /* Horario */
   .itin .panel { width: 100%; }
-  .itin .verso { width: 90%; margin: 0 auto; }
 
   /* Vestimenta */
   .vest .panel { width: 90%; margin: 0 auto; }
@@ -73,7 +70,6 @@
 
   /* Cierre */
   .lema .panel { width: 100%; max-width: 760px; font-size: 2.4rem; }
-  .cierre .dos { align-items: start; }
   .final { padding-bottom: 60px; }
 
   .frase-china { margin-top: 20px; margin-bottom: 40px; }

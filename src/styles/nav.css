@@ -20,8 +20,28 @@
 .nav-sup button:hover { background: rgba(248, 220, 226, .6); }
 .nav-sup button.activa { background: var(--vino); color: #fff; }
 
-/* Menú completo (dentro del modal) */
-.menu-lista { display: grid; gap: 10px; }
-.menu-lista button { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 10px 18px; border: 1.5px solid rgba(198, 164, 92, .7); border-radius: 14px; background: #fff; cursor: pointer; font-weight: 600; font-size: 1.25rem; color: var(--vino-osc); text-align: left; }
-.menu-lista button.activa { background: var(--ciruelo-claro); border-color: var(--ciruelo-osc); }
-.menu-lista .nav-ico { width: 28px; height: 28px; }
+/* Menú completo: hoja que sube desde abajo con las secciones en cuadrícula */
+.modal.hoja { width: min(100vw, 520px); margin: auto auto 0; border-radius: 26px 26px 0 0; max-height: 88vh; max-height: 88dvh; background: var(--papel); box-shadow: 0 -12px 40px rgba(40, 10, 20, .35); }
+.modal.hoja[open] { animation: hoja-sube .45s var(--suave); }
+@keyframes hoja-sube { from { transform: translateY(100%); } to { transform: none; } }
+.modal.hoja .modal-in { position: relative; }
+.modal.hoja .modal-in::before { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: rgba(135, 58, 51, .22); }
+.modal.hoja header { padding: 22px 14px 6px 24px; border: 0; background: none; }
+.modal.hoja header h2 { font-family: var(--fuente-titulo); font-weight: 400; font-size: 2.2rem; letter-spacing: 0; text-transform: none; color: var(--vino); }
+.modal.hoja .cerrar { width: 48px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ciruelo-claro); font-size: 1.3rem; }
+.modal.hoja .cerrar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.modal.hoja .modal-cuerpo { padding: 6px 18px calc(22px + env(safe-area-inset-bottom)); }
+
+.menu-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.menu-lista button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 92px; padding: 12px 8px; border: 0; border-radius: 18px;
+  background: #fff; box-shadow: 0 1px 0 rgba(198, 164, 92, .45), 0 4px 12px rgba(80, 30, 30, .06);
+  cursor: pointer; font-weight: 600; font-size: 1.15rem; line-height: 1.1; color: var(--vino-osc);
+  transition: background .2s, transform .15s;
+}
+.menu-lista button:active { transform: scale(.97); }
+.menu-lista .nav-ico { width: 30px; height: 30px; color: var(--ciruelo-osc); }
+.menu-lista button.activa { background: var(--vino); color: #fff; box-shadow: 0 6px 16px rgba(107, 42, 37, .3); }
+.menu-lista button.activa .nav-ico { color: var(--ciruelo-claro); }
+@media (prefers-reduced-motion: reduce) { .modal.hoja[open] { animation: none; } }
