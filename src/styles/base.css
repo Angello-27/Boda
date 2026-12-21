@@ -19,32 +19,24 @@ button { font: inherit; color: inherit; }
 [lang|='zh'] { font-family: var(--fuente-china); }
 
 /* ---------- Fondo fijo: peonías muy translúcidas + flor del ciruelo, sobre crema ----------
-   Dos capas que se alternan al avanzar (App.jsx): 1) peonías + ciruelo a tinta china,
-   2) otras peonías + ciruelo rojo con pétalos. En cada capa la foto de peonías va abajo (::before,
-   muy suave) y el ciruelo encima (::after, fondo transparente). En vertical se usan las fotos
-   verticales; en horizontal (iPad acostado y PC), las horizontales, y el ciruelo se ancla a la
-   derecha a la altura de la ventana para no estirarse ni pixelarse. Un velo crema final asegura
-   que el texto se lea bien. */
+   Dos capas que se alternan al avanzar (App.jsx): 1) ciruelo a tinta china, 2) ciruelo rojo con pétalos,
+   sobre crema (fondo transparente). En horizontal (iPad acostado y PC) el ciruelo se ancla a la derecha a la
+   altura de la ventana para no estirarse ni pixelarse. Un velo crema final asegura que el texto se lea bien. */
 .fondo { position: fixed; inset: 0; z-index: -1; background: var(--crema-fondo); }
 .fondo i { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
 .fondo i.on { opacity: 1; }
-.fondo i::before, .fondo i::after { content: ''; position: absolute; inset: 0; background: center/cover no-repeat; }
-.fondo i::before { opacity: .3; }
+.fondo i::after { content: ''; position: absolute; inset: 0; background: center/cover no-repeat; }
 .fondo i::after { background-position: right top; opacity: .5; }
-.fondo .f1::before { background-image: url('/assets/fondo-peonia.webp'); }
-.fondo .f2::before { background-image: url('/assets/fondo-peonia-2.webp'); }
 .fondo .f1::after { background-image: url('/assets/ciruelo-tinta.webp'); }
 .fondo .f2::after { background-image: url('/assets/ciruelo-petalos.webp'); }
 .fondo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(251, 247, 243, .28), rgba(251, 247, 243, .42)); }
 @media (min-aspect-ratio: 4/5) {
-  .fondo .f1::before { background-image: url('/assets/fondo-peonia-ancho.webp'); }
-  .fondo .f2::before { background-image: url('/assets/fondo-peonia-ancho-2.webp'); }
   .fondo i::after { background-size: auto 100%; }
 }
 
 /* ---------- Lienzo ---------- */
-.lienzo { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; overflow-x: clip; padding-bottom: calc(var(--nav-inf) + 20px + env(safe-area-inset-bottom)); }
-.sec { position: relative; padding: 40px 5%; scroll-margin-top: 12px; }
+.lienzo { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; overflow-x: clip; padding-top: calc(var(--nav-inf) + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.sec { position: relative; padding: 26px 5%; scroll-margin-top: calc(var(--nav-inf) + env(safe-area-inset-top) + 6px); }
 
 /* ---------- Títulos ---------- */
 h2 {
@@ -203,7 +195,7 @@ a.placa:hover { transform: translateY(-3px); }
 
 /* ---------- Aviso ---------- */
 .aviso {
-  position: fixed; left: 50%; bottom: calc(var(--nav-inf) + 24px + env(safe-area-inset-bottom)); z-index: 90;
+  position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 90;
   transform: translate(-50%, 20px); max-width: 90vw; padding: 14px 22px; border-radius: 12px;
   background: var(--vino-osc); color: #fff; font-size: 1.15rem; font-weight: 600; text-align: center;
   box-shadow: 0 8px 20px rgba(60, 20, 20, .3); opacity: 0; transition: .3s; pointer-events: none;

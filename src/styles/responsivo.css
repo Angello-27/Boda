@@ -17,9 +17,6 @@
   .frase-china { max-width: 560px; }
   .nav-inf { justify-content: center; }
   .nav-inf button { flex: 0 1 120px; font-size: 1.02rem; }
-  .collage { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 6%; padding: 14px 3% 0; }
-  .recuerdo, .recuerdo.r1, .recuerdo.r2, .recuerdo.r3 { width: 100%; margin: 0; }
-  .recuerdo.r1, .recuerdo.r3 { margin-top: 40px; }
   .reloj-u > div { min-width: 90px; }
   .reloj small { font-size: 1rem; }
 }
@@ -43,10 +40,6 @@
   .nombres { font-size: 4.8rem; }
   .invita { padding-top: 40px; }
 
-  /* Historia: las cuatro fotos en fila, escalonadas */
-  .historia .collage { max-width: 1080px; margin: 0 auto; grid-template-columns: repeat(4, 1fr); gap: 0 3%; }
-  .historia .polaroid figcaption { font-size: 1.75rem; }
-
   /* Fecha */
   .fecha .faltan { margin-top: 0; }
 
@@ -69,7 +62,10 @@
   .rsvp-in { max-width: 560px; margin: 0 auto; }
 
   /* Cierre */
-  .lema .panel { width: 100%; max-width: 760px; font-size: 2.4rem; }
+  .lema .panel { width: 100%; max-width: 760px; font-size: 2rem; }
+  .lema .con-flores { width: 100%; max-width: 760px; }
+  .lema .verso { font-size: 1.4rem; padding-left: 230px; }
+  .lema .flores { left: -90px; width: 300px; max-width: none; }
   .final { padding-bottom: 60px; }
 
   .frase-china { margin-top: 20px; margin-bottom: 40px; }

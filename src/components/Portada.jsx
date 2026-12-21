@@ -1,7 +1,8 @@
 /* Portada: sobre cerrado con sello. Al tocarlo se funde en el sobre abierto en arco (el mismo de Inicio),
    el sello baja a su sitio, sale una foto de los novios, caen pétalos y aparece la invitación. */
 import { useState } from 'react';
-import C, { fecha, nombres, invitado } from '../lib/boda';
+import { nombres, invitado } from '../lib/boda';
+import { useIdioma, SelectorIdioma } from '../lib/idioma';
 import { RamaFoto } from './Ciruelo';
 import Petalos from './Petalos';
 import Sello from './Sello';
@@ -10,10 +11,15 @@ import { conAcentos } from './Acentos';
 export default function Portada({ alAbrir, quieto }) {
   const [abierto, setAbierto] = useState(false);
   const [rafaga, setRafaga] = useState(false);
+  const { C, t, fecha } = useIdioma();
+  const T = t.portada;
 
   function abrir() {
     if (abierto) return;
     setAbierto(true);
+    // La canción empieza en este mismo toque: los navegadores (sobre todo Safari en iPhone) solo dejan sonar
+    // audio dentro del toque; si se pidiera al terminar la animación, quedaría bloqueada.
+    document.getElementById('cancion')?.play().catch(() => {});
     if (quieto) { alAbrir(); return; }
     setTimeout(() => setRafaga(true), 900);
     setTimeout(alAbrir, 3300);   // la foto queda a la vista algo más de un segundo antes del fundido
@@ -27,8 +33,9 @@ export default function Portada({ alAbrir, quieto }) {
       {rafaga && <Petalos cantidad={40} rafaga />}
       <RamaFoto className="portada-rama arriba" />
       <div className="portada-in">
-        <p className="sup">Nuestra boda</p>
-        <button className={`sobre ${abierto ? 'abierto' : ''}`} onClick={abrir} aria-label="Abrir la invitación">
+        <SelectorIdioma />
+        <p className="sup">{T.sup}</p>
+        <button className={`sobre ${abierto ? 'abierto' : ''}`} onClick={abrir} aria-label={T.abrir}>
           {/* Cerrado: el sobre con el monograma. Al abrir se funde en el sobre abierto en arco. */}
           <span className="s-cerrado">
             <img src="/assets/sobre_cerrado.webp" alt="" />
@@ -43,22 +50,22 @@ export default function Portada({ alAbrir, quieto }) {
             <span className="s-carta">
               {carta.src
                 ? <img src={'/' + carta.src.replace(/^\//, '')} alt="" style={{ objectPosition: carta.enfoque }} />
-                : <span className="carta-vacia"><b>Foto de los novios</b>espacio reservado<br />public/fotos/carta.webp</span>}
+                : <span className="carta-vacia"><b>{t.general.fotoNovios}</b>{t.general.espacioReservado}<br />public/fotos/carta.webp</span>}
             </span>
             <img className="s-bolsillo" src="/assets/sobre_frente.webp" alt="" />
           </span>
           <span className="s-sello"><Sello /></span>
         </button>
-        <p className="toca">Toca el sello para abrir<br />la invitación</p>
+        <p className="toca">{T.toca[0]}<br />{T.toca[1]}</p>
         {(nombre || pases > 0) && (
           <div className="pases">
             {nombre && <p className="para" aria-label={nombre}>{conAcentos(nombre)}</p>}
             {pases > 0 && (
               <>
                 <img src="/assets/i-invitados.png" alt="" />
-                <p className="mini">Hemos reservado</p>
+                <p className="mini">{T.reservado}</p>
                 <b>{pases}</b>
-                <p className="mini">{pases === 1 ? 'pase para ti' : 'pases para ti'}</p>
+                <p className="mini">{T.paraTi(pases)}</p>
               </>
             )}
           </div>

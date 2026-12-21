@@ -1,7 +1,7 @@
 /* ============ Secciones de la invitación ============ */
 
 /* ---------- Inicio ---------- */
-.heroe { padding: 30px 0 10px; text-align: center; }
+.heroe { padding: 14px 0 6px; text-align: center; }
 .nombres {
   font-family: var(--fuente-titulo); font-weight: 400; color: var(--vino);
   font-size: clamp(2.6rem, 12.5vw, 3.9rem); line-height: 1.2;
@@ -24,7 +24,7 @@
 .barra i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--vino); border-radius: 2px; }
 .play { width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--vino); color: #fff; font-size: 1.2rem; cursor: pointer; }
 
-.invita { position: relative; padding: 60px 0 30px; }
+.invita { position: relative; padding: 44px 0 14px; }
 .invita > .papel { width: 88%; padding: 30px 4px 34px; }
 .bend { display: block; margin-top: 22px; font-weight: 600; text-transform: uppercase; font-size: .9rem; letter-spacing: .06em; line-height: 2; }
 .novios { font-family: var(--fuente-titulo); font-size: clamp(2rem, 9.4vw, 3rem); line-height: 1.25; margin: 16px 0 20px; color: var(--vino); }
@@ -38,46 +38,33 @@
 .invita .placa { width: 31%; margin: -12% 3% 0 auto; }
 
 /* ---------- Nosotros ---------- */
-.nosotros { padding-top: 20px; padding-bottom: 50px; }
+.nosotros { padding-top: 14px; padding-bottom: 0; }
 .galeria { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 5%; align-items: start; }
 .galeria .foto:nth-child(1) { grid-column: 1 / 3; width: 76%; margin: 0 auto; rotate: -1.5deg; }
 .galeria .foto:nth-child(2) { rotate: 2.5deg; margin-top: -6%; }
 .galeria .foto:nth-child(3) { rotate: -2deg; margin-top: 6%; }
 .foto-grande { max-height: 74vh; width: auto; margin: 0 auto; border-radius: 4px; }
-.ciruelo-nota { margin: 44px auto 0; width: 92%; padding: 26px 10px 24px; }
+/* La nota del ciruelo y la frase china que le sigue se enciman como dos tarjetas sueltas, un poco giradas */
+.ciruelo-nota { margin: 30px auto 0; width: 90%; padding: 26px 10px 30px; rotate: -2.2deg; }
+.nosotros + .frase-china { z-index: 3; width: 84%; margin-top: -16px; margin-left: 12%; rotate: 2deg; box-shadow: 0 10px 22px rgba(120, 40, 60, .18); }
 .ciruelo-nota h3 { font-weight: 600; font-size: 1.45rem; color: var(--ciruelo-osc); letter-spacing: .04em; }
 .ciruelo-nota h3 span { font-weight: 500; margin-left: .3em; }
 .ciruelo-nota p { margin-top: 10px; font-size: 1.15rem; font-style: italic; }
 
-/* ---------- Nuestra historia: polaroids con cinta washi y pie escrito a mano ---------- */
-.historia { padding-bottom: 50px; }
-.collage { display: flex; flex-direction: column; gap: 26px; padding: 10px 2% 0; }
-.recuerdo { position: relative; width: 84%; margin: 0; }
-.recuerdo.r0 { rotate: -2.5deg; }
-.recuerdo.r1 { rotate: 2deg; margin-left: auto; }
-.recuerdo.r2 { rotate: -1.5deg; margin-left: 4%; }
-.recuerdo.r3 { rotate: 2.8deg; margin-left: auto; }
-.polaroid {
-  position: relative; display: block; width: 100%; padding: 12px 12px 0; border: 0; border-radius: 2px; cursor: zoom-in;
-  background: linear-gradient(160deg, #fffdf8, #f7f0e4); color: inherit; font: inherit;
-  box-shadow: 0 12px 22px rgba(60, 30, 25, .25), 0 2px 4px rgba(60, 30, 25, .15);
-  transition: transform .4s var(--suave), box-shadow .4s ease;
-}
-.polaroid:hover, .polaroid:focus-visible { transform: translateY(-4px) scale(1.015); box-shadow: 0 18px 30px rgba(60, 30, 25, .3), 0 3px 6px rgba(60, 30, 25, .15); }
-.polaroid:focus-visible { outline: 3px solid var(--oro); outline-offset: 4px; }
-.ventana { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #e7dcd6; }
-/* Tratamiento común y cálido: un toque de sepia y un velo rosado muy leve */
-.ventana img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.14) saturate(1.04) contrast(1.03) brightness(1.02); }
-.ventana::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(80, 30, 25, .22)), linear-gradient(rgba(255, 214, 180, .14), rgba(232, 138, 160, .1)); mix-blend-mode: multiply; pointer-events: none; }
-.polaroid figcaption { display: block; padding: 10px 6px 14px; font-family: var(--fuente-titulo); font-size: 2rem; line-height: 1.2; color: var(--vino-osc); }
-.polaroid.vacia { padding: 12px 12px 40px; cursor: default; }
-.washi {
-  position: absolute; z-index: 3; left: 50%; top: -13px; width: 38%; max-width: 120px; height: 28px; translate: -50% 0; rotate: -4deg;
-  background: rgba(232, 190, 196, .62); box-shadow: 0 1px 2px rgba(60, 30, 25, .15);
-}
-.recuerdo.r1 .washi, .recuerdo.r3 .washi { left: 82%; rotate: 32deg; top: -6px; background: rgba(236, 208, 138, .6); }
-
 /* Visor de fotos en grande */
+
+/* Recorrido de la ceremonia a la recepción (MapaRuta) */
+.ruta { margin-top: 30px; padding-top: 24px; border-top: 1px solid rgba(198, 164, 92, .45); text-align: center; }
+.ruta h3 { font-weight: 600; font-size: 1.35rem; text-transform: uppercase; letter-spacing: .06em; color: var(--vino-osc); }
+.ruta-info { margin-top: 4px; font-style: italic; font-size: 1.1rem; color: var(--tinta-suave); }
+.ruta-mapa { position: relative; height: 340px; margin-top: 14px; overflow: hidden; border-radius: 16px; background: #f1e8dc; box-shadow: inset 0 0 0 1px rgba(198, 164, 92, .5), 0 8px 18px rgba(60, 30, 25, .15); }
+.ruta-lienzo { position: absolute; inset: 0; }
+.ruta-cargando { pointer-events: none; position: absolute; inset: 0; display: grid; place-items: center; font-style: italic; color: var(--tinta-suave); }
+.ruta-leyenda { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; text-align: left; font-size: 1.05rem; }
+.ruta-leyenda li { display: flex; align-items: center; gap: 10px; }
+.ruta-leyenda .num { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--vino); color: #fff; font-weight: 700; font-size: .95rem; }
+.ruta .btn { margin-top: 16px; }
+.ruta-mapa .gm-style-iw { font-family: var(--fuente-texto); font-size: 1rem; }
 
 /* ---------- Fecha y cuenta regresiva ---------- */
 .fecha .papel { width: 90%; margin: 0 auto; padding: 26px 6px; }
@@ -91,8 +78,8 @@
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 12px; margin-top: 18px; font-size: 1.05rem; font-weight: 600; }
 .cal i { font-style: normal; font-size: .8rem; letter-spacing: .04em; color: var(--tinta-suave); }
 .cal span { position: relative; z-index: 0; height: 30px; display: grid; place-items: center; }
-.cal .hoy { color: #fff; }
-.cal .hoy::before { content: ''; position: absolute; z-index: -1; width: 40px; height: 40px; top: -5px; left: 50%; margin-left: -20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%23e88aa0'%3E%3Ccircle cx='0' cy='-24' r='22'/%3E%3Ccircle cx='22.8' cy='-7.4' r='22'/%3E%3Ccircle cx='14.1' cy='19.4' r='22'/%3E%3Ccircle cx='-14.1' cy='19.4' r='22'/%3E%3Ccircle cx='-22.8' cy='-7.4' r='22'/%3E%3C/g%3E%3Ccircle r='16' fill='%23b8475f'/%3E%3C/svg%3E") center/contain no-repeat; }
+.cal .hoy { color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgba(60, 20, 15, .45); }
+.cal .hoy::before { content: ''; position: absolute; z-index: -1; width: 40px; height: 40px; top: -5px; left: 50%; margin-left: -20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%23a5492f'%3E%3Ccircle cx='0' cy='-24' r='22'/%3E%3Ccircle cx='22.8' cy='-7.4' r='22'/%3E%3Ccircle cx='14.1' cy='19.4' r='22'/%3E%3Ccircle cx='-14.1' cy='19.4' r='22'/%3E%3Ccircle cx='-22.8' cy='-7.4' r='22'/%3E%3C/g%3E%3Ccircle r='16' fill='%23873a33'/%3E%3C/svg%3E") center/contain no-repeat; }
 /* Fondo crema propio: la cuenta regresiva no queda sobre las flores del fondo */
 .faltan { text-align: center; margin-top: 30px; padding: 26px 8px 22px; background: rgba(251, 247, 243, .9); border-radius: 18px; box-shadow: 0 8px 18px rgba(120, 40, 60, .1); }
 .faltan h2 { font-size: 2.6rem; letter-spacing: .14em; }
@@ -106,7 +93,7 @@
 .reloj u { text-decoration: none; font-size: clamp(2.6rem, 12vw, 4rem); line-height: 1.05; color: var(--oro); }
 
 /* ---------- Lugares ---------- */
-.lugar { padding-top: 80px; }
+.lugar { padding-top: 74px; }
 .lugar-papel { width: 94%; margin: 0 auto; padding: 30px 6px 26px; }
 /* El sello queda sobre el borde superior de la tarjeta, en la esquina: nunca toca el título */
 .lugar .sello-suelto { right: 3%; top: -86px; width: 84px; }
@@ -122,11 +109,14 @@
 .evento p b { font-weight: 600; }
 .evento p span { display: block; font-size: .85em; color: var(--tinta-suave); }
 .evento p .ciu { font-size: .78em; }
+/* Fotos de los lugares: sin marco blanco, solo la sombra */
+.foto.sin-borde { padding: 0; background: none; border-radius: 8px; box-shadow: 0 12px 22px rgba(40, 35, 20, .3), 0 2px 5px rgba(40, 35, 20, .18); cursor: zoom-in; }
+.foto.sin-borde .marco { border-radius: 8px; }
 .acciones { display: flex; justify-content: center; margin-top: 16px; }
 .acciones .btn { margin-top: 0; padding: .55em 1.6em; }
 
 /* ---------- Horario ---------- */
-.itin { padding-top: 56px; padding-bottom: 56px; }
+.itin { padding-top: 30px; padding-bottom: 30px; }
 .itin .panel { width: 92%; margin: 0 auto; padding: 40px 12px 46px; }
 .itin h2 { font-size: 1.8rem; }
 .linea { position: relative; list-style: none; margin-top: 30px; display: grid; row-gap: 30px; }
@@ -134,23 +124,51 @@
 .vis .linea::before { transform: none; }
 .paso { display: grid; grid-template-columns: 1fr 22px 1fr; align-items: center; gap: 12px; opacity: 0; transform: translateY(16px); transition: opacity .8s ease, transform .9s var(--suave); transition-delay: calc(.5s + var(--i, 0) * .35s); }
 .vis .paso { opacity: 1; transform: none; }
-.paso img { height: 54px; justify-self: end; }
+/* Icono como figura 3D (Icono3D): seis copias del trazo, cada una 1.3px más atrás, forman el grosor;
+   el conjunto gira 45° a cada lado con perspectiva, cada icono con su propio desfase. */
+.ico3d { position: relative; display: block; perspective: 360px; }
+.ico3d .giro { position: relative; display: block; transform-style: preserve-3d; animation: girar45 7s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.4s); }
+.ico3d .ico { display: block; margin: 0; }
+.ico3d .capa { position: absolute; inset: 0; stroke: var(--lado); }
+.ico3d .capa:nth-child(1) { transform: translateZ(-7.8px); opacity: .55; }
+.ico3d .capa:nth-child(2) { transform: translateZ(-6.5px); opacity: .65; }
+.ico3d .capa:nth-child(3) { transform: translateZ(-5.2px); opacity: .75; }
+.ico3d .capa:nth-child(4) { transform: translateZ(-3.9px); opacity: .85; }
+.ico3d .capa:nth-child(5) { transform: translateZ(-2.6px); }
+.ico3d .capa:nth-child(6) { transform: translateZ(-1.3px); }
+.ico3d .cara { position: relative; transform: translateZ(0); }
+/* Sombra en el piso que se angosta cuando la figura queda de perfil */
+.ico3d::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -8px; height: 8px; border-radius: 50%; background: radial-gradient(rgba(20, 5, 3, .35), transparent 70%); animation: sombra45 7s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -1.4s); }
+@keyframes girar45 { 0%, 100% { transform: rotateY(-45deg); } 50% { transform: rotateY(45deg); } }
+@keyframes sombra45 { 0%, 50%, 100% { scale: .75 1; } 25%, 75% { scale: 1 1; } }
+.paso .ico3d { justify-self: end; }
+.ico.ico-paso { width: 62px; height: 62px; stroke: var(--oro-claro); stroke-width: 2.1; }
+.ico3d:has(.ico-paso) { --lado: #8a6326; }
+.ico3d:has(.ico-lugar) { --lado: var(--oro); margin: 0 auto 14px; width: 80px; }
+.ico3d:has(.ico-lugar)::after { background: radial-gradient(rgba(80, 30, 25, .25), transparent 70%); }
+.ico.ico-lugar { width: 80px; height: 70px; stroke: var(--vino); stroke-width: 1.9; }
 .paso .pt { width: 18px; height: 18px; border-radius: 50%; justify-self: center; position: relative; z-index: 1; background: var(--ciruelo); border: 4px solid #fbf5ec; transform: scale(0); transition: transform .6s cubic-bezier(.3, 1.6, .5, 1); transition-delay: inherit; }
 .vis .paso .pt { transform: none; }
 .paso div { text-align: left; line-height: 1.3; }
 .paso div small { display: block; font-style: italic; font-weight: 600; font-size: 1.15rem; color: var(--oro-claro); }
 .paso div .tit { font-weight: 600; font-size: 1.2rem; }
-.paso:nth-child(even) img { order: 3; justify-self: start; }
+.paso:nth-child(even) .ico3d { order: 3; justify-self: start; }
 .paso:nth-child(even) div { order: 1; text-align: right; }
 .paso:nth-child(even) .pt { order: 2; }
 
 /* ---------- Vestimenta ---------- */
-.vest { padding-bottom: 80px; }
+.vest { padding-bottom: 36px; }
 .rama.rama-vest { z-index: 1; right: -5%; top: -10px; width: 30%; max-width: 210px; }
 .vest .panel { width: 76%; padding: 34px 20px 40px; }
 .vest .panel .ico { width: 96px; stroke: #fbf5ec; margin-bottom: 10px; }
 .vest .panel p { margin-top: 14px; }
 .vest .panel .det { margin-top: 8px; font-style: italic; font-size: 1.45rem; line-height: 1.3; }
+/* Tonos que no se recomiendan: círculos de color dentro del cuadro terracota (el porqué va en la nota de abajo) */
+.evitar { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(251, 245, 236, .35); }
+.vest .panel .evitar p { margin-top: 0; font-weight: 600; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oro-claro); }
+.evitar ul { display: flex; justify-content: center; gap: 18px; margin-top: 12px; list-style: none; }
+.evitar li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.05rem; font-style: italic; }
+.evitar i { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(251, 245, 236, .9); box-shadow: 0 3px 8px rgba(30, 8, 6, .35), inset 0 -3px 6px rgba(0, 0, 0, .08); }
 .vest .fila { position: relative; margin-top: -22px; min-height: 250px; }
 .vest .fila .placa { position: absolute; left: 12%; top: 0; }
 .vest .fila .papel { width: 56%; margin-left: auto; top: 18px; padding: 12px 2px; z-index: 3; font-size: 1.1rem; }
@@ -169,14 +187,14 @@
 .regalo .cuenta h2 { margin-bottom: 10px; }
 
 /* ---------- Fotos ---------- */
-.subir { padding-top: 80px; }
+.subir { padding-top: 76px; }
 .subir .papel { width: 92%; margin: 0 auto; padding: 26px 8px 28px; }
 .subir .sello-suelto { left: 50%; top: -74px; margin-left: -45px; width: 90px; }
 .subir .ico-grande { width: 60px; height: 60px; margin-top: 18px; }
 .subir p { margin-top: 10px; font-size: 1.15rem; }
 
 /* ---------- Confirmar ---------- */
-.rsvp { padding: 30px 3% 20px; }
+.rsvp { padding: 18px 3% 10px; }
 .rsvp-in { position: relative; }
 /* La tarjeta sale del sobre (entre el jardín y el bolsillo); el bolsillo tapa su parte de abajo */
 .sobre-ab .sale-tarjeta { position: absolute; z-index: 2; left: 15%; width: 70%; top: 21%; height: 56%; opacity: 0; transform: translateY(30%); transition: transform 1.8s var(--suave) .5s, opacity 1s ease .5s; }
@@ -187,10 +205,20 @@
 .sale-tarjeta .btn { margin-top: 3cqw; min-height: 52px; padding: 8px 18px; font-size: clamp(1.02rem, 4.3cqw, 1.25rem); white-space: nowrap; }
 
 /* ---------- Cierre ---------- */
-.cierre { padding-bottom: 60px; }
-.lema { padding-top: 20px; padding-bottom: 30px; }
-.lema .panel { width: 88%; margin: 0 auto; font-family: var(--fuente-titulo); font-size: 2rem; line-height: 1.5; padding: 40px 22px; }
-.final { position: relative; padding: 40px 0 120px; }
+.cierre { padding-bottom: 20px; }
+.lema { padding-top: 8px; padding-bottom: 14px; }
+/* Lema en Cormorant cursiva (la letra a mano no se leía en tamaño de párrafo); comillas grandes en dorado */
+.lema .panel { width: 88%; margin: 0 auto; font-family: var(--fuente-texto); font-style: italic; font-weight: 500; font-size: 1.6rem; line-height: 1.45; letter-spacing: .01em; text-wrap: balance; padding: 44px 24px 38px; }
+.lema .panel::before { content: '“'; display: block; height: .5em; margin-top: -.25em; font-size: 3.4rem; line-height: 1; color: var(--oro-claro); }
+/* Versículo: texto más chico que el lema (es largo), números en dorado y la cita abajo; ramo de peonías al costado */
+.lema .con-flores { position: relative; width: 88%; margin: 0 auto; }
+.lema .verso { width: 100%; margin: 0 auto; padding: 40px 20px 32px 31%; font-size: 1.2rem; line-height: 1.6; text-wrap: pretty; text-align: left; }
+.lema .verso::before { content: none; }
+.lema .verso sup { font-style: normal; font-weight: 700; font-size: .66em; line-height: 0; margin-right: .25em; color: var(--oro-claro); }
+.lema .verso cite { display: block; margin-top: 14px; font-style: normal; font-weight: 600; font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; color: var(--oro-claro); }
+.lema .verso { position: relative; z-index: 1; }
+.lema .flores { position: absolute; z-index: 3; left: -13%; top: 50%; width: 42%; max-width: 230px; translate: 0 -50%; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(60, 20, 15, .3)); }
+.final { position: relative; padding: 24px 0 40px; }
 .final .papel { width: 88%; margin-left: auto; padding: 24px 4px; }
 .final .xi { font-family: var(--fuente-china); font-weight: 700; font-size: 2.6rem; line-height: 1; color: var(--rojo); margin-bottom: 4px; }
 .final h3 { font-family: var(--fuente-titulo); font-weight: 400; font-size: 2.3rem; color: var(--vino); }
@@ -201,7 +229,7 @@
 
 /* ---------- Frases chinas entre secciones ---------- */
 .frase-china {
-  position: relative; width: 88%; max-width: 480px; margin: 10px auto 30px; padding: 34px 20px 22px; text-align: center;
+  position: relative; width: 88%; max-width: 480px; margin: 4px auto 16px; padding: 30px 20px 20px; text-align: center;
   background: rgba(255, 251, 250, .94); border: 1px solid rgba(232, 138, 160, .55); border-radius: 4px;
   box-shadow: 0 8px 18px rgba(120, 40, 60, .12);
 }

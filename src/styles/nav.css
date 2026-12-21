@@ -3,13 +3,14 @@
 .nav-sup button, .nav-inf button { border: 0; background: none; cursor: pointer; color: var(--tinta); font-weight: 600; }
 .nav-ico { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Móvil y iPad: barra inferior con palabras debajo de los iconos */
+/* Móvil y iPad: barra superior con palabras debajo de los iconos.
+   Va arriba porque abajo a la derecha los navegadores y Netlify ponen sus propios botones encima. */
 .nav-inf {
-  bottom: 0; display: flex; justify-content: space-around; gap: 2px;
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba(198, 164, 92, .6); box-shadow: 0 -4px 14px rgba(80, 30, 30, .1);
+  top: 0; display: flex; justify-content: space-around; gap: 2px;
+  padding: calc(4px + env(safe-area-inset-top)) 4px 4px;
+  border-bottom: 1px solid rgba(198, 164, 92, .6); box-shadow: 0 4px 14px rgba(80, 30, 30, .1);
 }
-.nav-inf button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; min-width: 0; padding: 4px 0; border-radius: 12px; font-size: clamp(.84rem, 3.7vw, .95rem); line-height: 1.1; }
+.nav-inf button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; min-width: 0; padding: 4px 0; border-radius: 12px; font-size: clamp(.84rem, 3.7vw, .95rem); line-height: 1.1; }
 .nav-inf button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .nav-inf button.activa { background: var(--ciruelo-claro); color: var(--vino-osc); }
 

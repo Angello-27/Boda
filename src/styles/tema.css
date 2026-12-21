@@ -1,6 +1,6 @@
 /* ============ Tema: colores, fuentes y medidas ============
    Dos familias: Oliver Blush (títulos a mano) y Cormorant Garamond (todo el texto).
-   El chino usa Noto Serif SC, que se descarga solo con los caracteres de las frases. */
+   El chino usa Noto Serif SC, que se descarga solo con los caracteres que se usan. */
 @font-face {
   font-family: 'Oliver Blush';
   src: url('/assets/OliverBlush.ttf') format('truetype');
@@ -26,11 +26,19 @@
   --crema-fondo: #fbf7f3;
   --papel: #fdfbf8;
 
-  --fuente-titulo: 'Oliver Blush', cursive;
-  --fuente-texto: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --fuente-titulo: 'Oliver Blush', 'Noto Serif SC', cursive;
+  --fuente-texto: 'Cormorant Garamond', Georgia, 'Times New Roman', 'Noto Serif SC', serif;
   --fuente-china: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
 
   --suave: cubic-bezier(.16, 1, .3, 1);
   --nav-sup: 68px;
-  --nav-inf: 74px;
+  --nav-inf: 64px;
+}
+
+/* Invitación en chino: las letras latinas (nombres, números) siguen con las mismas fuentes y los caracteres
+   chinos caen en Noto Serif SC. Sin cursiva ni negrita falsas, que en chino se ven mal. */
+html[lang|='zh'] {
+  --fuente-titulo: 'Oliver Blush', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --fuente-texto: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  font-synthesis: none;
 }

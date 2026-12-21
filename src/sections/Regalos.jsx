@@ -1,7 +1,9 @@
 /* Regalos: mensaje, código QR para transferir y, si hay, los datos de la cuenta. */
-import C from '../lib/boda';
+import { useIdioma } from '../lib/idioma';
 
 export default function Regalos() {
+  const { C, t } = useIdioma();
+  const T = t.regalos;
   const r = C.regalos;
   if (!r?.mostrar) return null;
   const cuenta = (r.cuenta || []).filter(Boolean);
@@ -11,21 +13,20 @@ export default function Regalos() {
       <div className="dos">
         <div className="panel rev">
           <img src="/assets/i-regalo.png" alt="" />
-          <p>¿Quieres ser parte de nuestra historia de amor?</p>
           <p>{r.mensaje}</p>
         </div>
         <div className="regalo-col">
           {qr && (
             <div className="papel qr rev zoom d1">
-              <h2>Código QR</h2>
-              <p>Escanéalo desde la aplicación de tu banco</p>
-              <div className="qr-marco"><img src={qr} alt="Código QR para enviar tu regalo" /></div>
-              <a className="btn" href={qr} download="qr-regalo-boda.png">Descargar el código QR</a>
+              <h2>{T.qr}</h2>
+              <p>{T.escanea}</p>
+              <div className="qr-marco"><img src={qr} alt={T.qrAlt} /></div>
+              <a className="btn" href={qr} download="qr-regalo-boda.png">{T.descargar}</a>
             </div>
           )}
           {cuenta.length > 0 && (
             <div className="papel cuenta rev der d1">
-              <h2>Transferencia</h2>
+              <h2>{T.transferencia}</h2>
               {cuenta.map((l, i) => <p key={i}>{l}</p>)}
             </div>
           )}

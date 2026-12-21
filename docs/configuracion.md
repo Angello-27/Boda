@@ -34,7 +34,7 @@ La cuenta regresiva, el día de la semana y el mes en español se calculan solos
 
 `secciones` es la lista de bloques de la invitación, **en el orden en que aparecen**. Para ocultar uno, bórralo de la lista; para reordenar, cambia su posición.
 
-Valores posibles: `inicio`, `nosotros`, `historia`, `fecha`, `lugares`, `itinerario`, `vestimenta`, `regalos`, `fotos`, `confirmar`, `cierre`.
+Valores posibles: `inicio`, `nosotros`, `fecha`, `lugares`, `itinerario`, `vestimenta`, `regalos`, `fotos`, `confirmar`, `cierre`.
 
 ```json
 "secciones": ["inicio", "fecha", "lugares", "confirmar", "cierre"]
@@ -86,7 +86,7 @@ al confirmar manda lo que diga la hoja, no lo que venga escrito en el enlace. Ot
 | `frase.texto`, `frase.autor` | Cita principal. |
 | `frase2` | Frase secundaria. |
 | `ciruelo` | Párrafo sobre la flor del ciruelo y su significado. |
-| `lema` | Frase de cierre. |
+| `versiculo` | Versículo del cierre: `{ "texto": "4 El amor es paciente… 7 Todo lo soporta.", "cita": "1 Corintios 13:4-7" }`. Los números del texto se ven pequeños, en dorado. Va junto al ramo de peonías (`public/assets/flores-peonias.webp`). |
 | `frasesChinas` | Lista de frases chinas cortas sobre el amor. Cada una con `hanzi` (caracteres), `pinyin` (pronunciación), `es` (traducción) y, opcional, `fuente` (autor u obra). Se muestran como adornos a lo largo de la invitación. |
 
 ### Itinerario, vestimenta y regalos
@@ -99,27 +99,10 @@ al confirmar manda lo que diga la hoja, no lo que venga escrito en el enlace. Ot
 
 - `fotos.sobre`: foto recortada (fondo transparente, `.webp` o `.png`) de los novios que sale del sobre.
 - `fotos.novios`: lista de fotos para la sección «Nosotros».
-- `fotos.carta`: foto de los novios que sale del sobre de la portada al abrirlo: `{ "src": "fotos/historia-1.webp", "enfoque": "50% 30%" }`.
+- `fotos.carta`: foto de los novios que sale del sobre de la portada al abrirlo: `{ "src": "fotos/novios-atardecer.webp", "enfoque": "50% 0%" }`.
   `enfoque` (opcional) es el punto de la foto que queda a la vista (horizontal y vertical, en %); ponlo sobre las caras.
   Con `src` vacío se muestra un espacio reservado.
-- `fotos.historia`: fotos de la sección «Nuestra historia» (marco tipo polaroid con pie escrito a mano). Cada elemento:
-
-  | Campo | Qué es |
-  |-------|--------|
-  | `src` | Ruta de la foto en `public/`, p. ej. `"fotos/historia-1.webp"`. **Vacío `""` = espacio reservado**: se ve un marco «Foto de los novios — espacio reservado» con la ruta sugerida, para saber dónde va cada foto. |
-  | `pie` | Texto corto escrito a mano debajo de la foto (p. ej. `"Donde todo empezó"`). |
-  | `enfoque` | Opcional. Punto de la foto que queda en el centro del recorte, p. ej. `"57% 52%"`. |
-  | `zoom` | Opcional. Acerca la foto dentro del marco (p. ej. `2.1`), útil en fotos de cuerpo entero donde la pareja sale pequeña. En grande (al tocarla) siempre se ve la foto completa. |
-
-  ```json
-  "historia": [
-    { "src": "fotos/historia-1.webp", "pie": "Donde todo empezó" },
-    { "src": "", "pie": "Nuestras noches" }
-  ]
-  ```
-
-  Recomendado: `.webp` de unos 1400 px en el lado mayor.
-- `drive.url`: carpeta de Google Drive para que los invitados suban sus fotos. Vacío = botón «Pronto».
+- **Fotos de los invitados**: el botón «Subir fotos» lleva a `/subir`, donde cada invitado sube fotos y videos con su código personal. Van a una carpeta privada del Drive de la boda; las fechas y el límite se configuran en el Apps Script (ver `docs/confirmaciones-y-hoja.md`, parte F).
 - `musica.src`: canción (p. ej. `"musica/cancion.mp3"` dentro de `public/`); `musica.titulo`: texto junto al botón. Vacío = sin música.
 - `soloAdultos`: `true` muestra el aviso de evento solo para adultos.
 
