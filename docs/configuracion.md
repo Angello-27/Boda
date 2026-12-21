@@ -34,7 +34,7 @@ La cuenta regresiva, el día de la semana y el mes en español se calculan solos
 
 `secciones` es la lista de bloques de la invitación, **en el orden en que aparecen**. Para ocultar uno, bórralo de la lista; para reordenar, cambia su posición.
 
-Valores posibles: `inicio`, `nosotros`, `fecha`, `lugares`, `itinerario`, `vestimenta`, `regalos`, `fotos`, `confirmar`, `cierre`.
+Valores posibles: `inicio`, `nosotros`, `historia`, `fecha`, `lugares`, `itinerario`, `vestimenta`, `regalos`, `fotos`, `confirmar`, `cierre`.
 
 ```json
 "secciones": ["inicio", "fecha", "lugares", "confirmar", "cierre"]
@@ -99,6 +99,26 @@ Cómo obtener estos datos: ver [google-forms-y-hoja.md](google-forms-y-hoja.md).
 
 - `fotos.sobre`: foto recortada (fondo transparente, `.webp` o `.png`) de los novios que sale del sobre.
 - `fotos.novios`: lista de fotos para la sección «Nosotros».
+- `fotos.carta`: foto de los novios que sale del sobre de la portada al abrirlo: `{ "src": "fotos/historia-1.webp", "enfoque": "50% 30%" }`.
+  `enfoque` (opcional) es el punto de la foto que queda a la vista (horizontal y vertical, en %); ponlo sobre las caras.
+  Con `src` vacío se muestra un espacio reservado.
+- `fotos.historia`: fotos de la sección «Nuestra historia» (marco tipo polaroid con pie escrito a mano). Cada elemento:
+
+  | Campo | Qué es |
+  |-------|--------|
+  | `src` | Ruta de la foto en `public/`, p. ej. `"fotos/historia-1.webp"`. **Vacío `""` = espacio reservado**: se ve un marco «Foto de los novios — espacio reservado» con la ruta sugerida, para saber dónde va cada foto. |
+  | `pie` | Texto corto escrito a mano debajo de la foto (p. ej. `"Donde todo empezó"`). |
+  | `enfoque` | Opcional. Punto de la foto que queda en el centro del recorte, p. ej. `"57% 52%"`. |
+  | `zoom` | Opcional. Acerca la foto dentro del marco (p. ej. `2.1`), útil en fotos de cuerpo entero donde la pareja sale pequeña. En grande (al tocarla) siempre se ve la foto completa. |
+
+  ```json
+  "historia": [
+    { "src": "fotos/historia-1.webp", "pie": "Donde todo empezó" },
+    { "src": "", "pie": "Nuestras noches" }
+  ]
+  ```
+
+  Recomendado: `.webp` de unos 1400 px en el lado mayor.
 - `drive.url`: carpeta de Google Drive para que los invitados suban sus fotos. Vacío = botón «Pronto».
 - `musica.src`: canción (p. ej. `"musica/cancion.mp3"` dentro de `public/`); `musica.titulo`: texto junto al botón. Vacío = sin música.
 - `soloAdultos`: `true` muestra el aviso de evento solo para adultos.

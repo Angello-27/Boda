@@ -6,7 +6,7 @@ import Navegacion, { irA } from './components/Navegacion';
 import FraseChina from './components/FraseChina';
 import Aviso from './components/Aviso';
 import Petalos from './components/Petalos';
-import { Rama, RamaFoto } from './components/Ciruelo';
+import { RamaFoto } from './components/Ciruelo';
 import { seccionesActivas } from './sections';
 
 const Fuentes = lazy(() => import('./pages/Fuentes'));
@@ -118,7 +118,6 @@ function Invitacion() {
       <Fondo />
       <div className="ramas-esquinas" aria-hidden="true">
         <RamaFoto className="esq esq-sup" />
-        <Rama className="esq esq-inf" />
       </div>
       {portada && (
         <div className={`portada-capa ${abierta ? 'fuera' : ''}`}>

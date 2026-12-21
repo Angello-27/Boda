@@ -9,7 +9,7 @@ export default function Fotos() {
   return (
     <section id="fotos" className="sec subir">
       <div className="papel rev">
-        <Sello className="sello-suelto deco" />
+        <Sello className="sello-suelto" />
         <Icono nombre="fotos" className="ico ico-grande" dibujar />
         <h2>Comparte tus fotos</h2>
         <p>Queremos ver la boda a través de tus ojos. Sube aquí las fotos y los videos que tomes ese día.</p>

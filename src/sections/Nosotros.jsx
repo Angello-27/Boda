@@ -2,7 +2,6 @@ import { useState } from 'react';
 import C from '../lib/boda';
 import Marco from '../components/Marco';
 import Modal from '../components/Modal';
-import { Flor } from '../components/Ciruelo';
 
 export default function Nosotros() {
   const fotos = C.fotos.novios.filter(Boolean);
@@ -18,7 +17,6 @@ export default function Nosotros() {
       </div>
       {C.ciruelo && (
         <div className="papel ciruelo-nota rev">
-          <Flor className="nota-flor" titulo="Flor del ciruelo" />
           <h3>La flor del ciruelo <span lang="zh-Hans">梅花</span></h3>
           <p>{C.ciruelo}</p>
         </div>

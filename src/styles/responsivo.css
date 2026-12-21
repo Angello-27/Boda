@@ -18,6 +18,9 @@
   .frase-china { max-width: 560px; }
   .nav-inf { justify-content: center; }
   .nav-inf button { flex: 0 1 120px; font-size: 1.02rem; }
+  .collage { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 6%; padding: 14px 3% 0; }
+  .recuerdo, .recuerdo.r1, .recuerdo.r2, .recuerdo.r3 { width: 100%; margin: 0; }
+  .recuerdo.r1, .recuerdo.r3 { margin-top: 40px; }
   .reloj-u > div { min-width: 90px; }
   .reloj small { font-size: 1rem; }
 }
@@ -32,7 +35,7 @@
   .sec { padding: 60px 40px; scroll-margin-top: calc(var(--nav-sup) + 10px); }
 
   /* Lo que no va en dos columnas se centra en una columna cómoda de leer */
-  .sec > :not(.dos):not(.deco):not(.lema), .bloque > .frase-china { max-width: 600px; margin-left: auto; margin-right: auto; }
+  .sec > :not(.dos):not(.deco):not(.lema):not(.ancho), .bloque > .frase-china { max-width: 600px; margin-left: auto; margin-right: auto; }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
   .dos > * { min-width: 0; }
 
@@ -40,6 +43,10 @@
   .inicio { padding-top: 40px; }
   .nombres { font-size: 4.8rem; }
   .invita { padding-top: 40px; }
+
+  /* Historia: las cuatro fotos en fila, escalonadas */
+  .historia .collage { max-width: 1080px; margin: 0 auto; grid-template-columns: repeat(4, 1fr); gap: 0 3%; }
+  .historia .polaroid figcaption { font-size: 1.75rem; }
 
   /* Fecha */
   .fecha .faltan { margin-top: 0; }
@@ -76,5 +83,4 @@
 @media (min-width: 1400px) {
   .ramas-esquinas { display: block; }
   .ramas-esquinas .esq-sup { width: min(300px, calc((100vw - 1160px) / 2 + 30px)); }
-  .ramas-esquinas .esq-inf { width: min(340px, calc((100vw - 1160px) / 2 + 60px)); }
 }
