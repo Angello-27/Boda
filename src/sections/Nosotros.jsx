@@ -24,7 +24,7 @@ export default function Nosotros() {
       )}
       <Modal abierto={!!grande} alCerrar={() => setGrande(null)} titulo="Nosotros" className="visor-modal">
         <figure className="visor">
-          {grande && <ZoomFoto className="foto-grande" src={'/' + grande} alt="Foto de los novios" />}
+          {grande && <ZoomFoto className="foto-grande" src={'/' + grande} alt="Foto de los novios" alCerrar={() => setGrande(null)} />}
           <figcaption aria-hidden="true">{nombres.pareja}</figcaption>
         </figure>
       </Modal>

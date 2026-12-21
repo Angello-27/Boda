@@ -33,3 +33,17 @@ export default function Icono({ nombre, className = 'ico', dibujar = false }) {
     </svg>
   );
 }
+
+/* Icono como figura 3D: varias copias del trazo apiladas en profundidad le dan grosor, y el conjunto
+   gira de un costado al otro (45° a cada lado). */
+const CAPAS = [6, 5, 4, 3, 2, 1];
+export function Icono3D({ nombre, className = 'ico', indice = 0 }) {
+  return (
+    <span className="ico3d" style={{ '--i': indice }} aria-hidden="true">
+      <span className="giro">
+        {CAPAS.map(z => <Icono key={z} nombre={nombre} className={`${className} capa`} dibujar />)}
+        <Icono nombre={nombre} className={`${className} cara`} dibujar />
+      </span>
+    </span>
+  );
+}
