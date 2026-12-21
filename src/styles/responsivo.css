@@ -63,6 +63,9 @@
 
   /* Cierre */
   .lema .panel { width: 100%; max-width: 760px; font-size: 2rem; }
+  .lema .con-flores { width: 100%; max-width: 760px; }
+  .lema .verso { font-size: 1.4rem; padding-left: 230px; }
+  .lema .flores { left: -90px; width: 300px; max-width: none; }
   .final { padding-bottom: 60px; }
 
   .frase-china { margin-top: 20px; margin-bottom: 40px; }

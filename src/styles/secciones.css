@@ -210,6 +210,14 @@
 /* Lema en Cormorant cursiva (la letra a mano no se leía en tamaño de párrafo); comillas grandes en dorado */
 .lema .panel { width: 88%; margin: 0 auto; font-family: var(--fuente-texto); font-style: italic; font-weight: 500; font-size: 1.6rem; line-height: 1.45; letter-spacing: .01em; text-wrap: balance; padding: 44px 24px 38px; }
 .lema .panel::before { content: '“'; display: block; height: .5em; margin-top: -.25em; font-size: 3.4rem; line-height: 1; color: var(--oro-claro); }
+/* Versículo: texto más chico que el lema (es largo), números en dorado y la cita abajo; ramo de peonías al costado */
+.lema .con-flores { position: relative; width: 88%; margin: 0 auto; }
+.lema .verso { width: 100%; margin: 0 auto; padding: 40px 20px 32px 31%; font-size: 1.2rem; line-height: 1.6; text-wrap: pretty; text-align: left; }
+.lema .verso::before { content: none; }
+.lema .verso sup { font-style: normal; font-weight: 700; font-size: .66em; line-height: 0; margin-right: .25em; color: var(--oro-claro); }
+.lema .verso cite { display: block; margin-top: 14px; font-style: normal; font-weight: 600; font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; color: var(--oro-claro); }
+.lema .verso { position: relative; z-index: 1; }
+.lema .flores { position: absolute; z-index: 3; left: -13%; top: 50%; width: 42%; max-width: 230px; translate: 0 -50%; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(60, 20, 15, .3)); }
 .final { position: relative; padding: 24px 0 40px; }
 .final .papel { width: 88%; margin-left: auto; padding: 24px 4px; }
 .final .xi { font-family: var(--fuente-china); font-weight: 700; font-size: 2.6rem; line-height: 1; color: var(--rojo); margin-bottom: 4px; }

@@ -86,7 +86,7 @@ al confirmar manda lo que diga la hoja, no lo que venga escrito en el enlace. Ot
 | `frase.texto`, `frase.autor` | Cita principal. |
 | `frase2` | Frase secundaria. |
 | `ciruelo` | Párrafo sobre la flor del ciruelo y su significado. |
-| `lema` | Frase de cierre. |
+| `versiculo` | Versículo del cierre: `{ "texto": "4 El amor es paciente… 7 Todo lo soporta.", "cita": "1 Corintios 13:4-7" }`. Los números del texto se ven pequeños, en dorado. Va junto al ramo de peonías (`public/assets/flores-peonias.webp`). |
 | `frasesChinas` | Lista de frases chinas cortas sobre el amor. Cada una con `hanzi` (caracteres), `pinyin` (pronunciación), `es` (traducción) y, opcional, `fuente` (autor u obra). Se muestran como adornos a lo largo de la invitación. |
 
 ### Itinerario, vestimenta y regalos

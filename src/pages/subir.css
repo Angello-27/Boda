@@ -1,8 +1,8 @@
 /* ============ /subir: página para subir fotos y videos ============
    Mismo fondo que la portada (ciruelo a tinta sobre crema) y una tarjeta de papel con el sello. */
 .subir-pag {
-  min-height: 100vh; min-height: 100dvh;
-  background: linear-gradient(rgba(251, 247, 243, .7), rgba(251, 247, 243, .8)), url('/assets/ciruelo-tinta.webp') right top/cover no-repeat fixed, var(--crema-fondo);
+  position: fixed; inset: 0; z-index: 200; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  background: linear-gradient(rgba(251, 247, 243, .7), rgba(251, 247, 243, .8)), url('/assets/ciruelo-tinta.webp') right top/cover no-repeat, var(--crema-fondo);
 }
 .subir-in { max-width: 520px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 5% calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .subir-pag .pareja { margin: 18px 0 64px; font-family: var(--fuente-titulo); font-size: 2.6rem; line-height: 1.2; color: var(--vino); }
@@ -59,3 +59,13 @@
 .subir-pag .volver { margin-top: 22px; }
 
 @media (prefers-reduced-motion: reduce) { .barra-ind::after { animation: none; width: 100%; opacity: .5; } }
+
+/* Mientras /subir está encima, la invitación de abajo no se desplaza */
+body.en-subir { overflow: hidden; }
+
+/* Botón de la canción (sigue sonando desde la invitación; quien entra directo la puede encender aquí) */
+.musica-flotante { position: fixed; z-index: 3; top: calc(14px + env(safe-area-inset-top)); right: 14px; display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border: 1.5px solid rgba(135, 58, 51, .4); border-radius: 999px; background: rgba(255, 255, 255, .88); box-shadow: 0 4px 12px rgba(107, 42, 37, .15); cursor: pointer; color: var(--vino-osc); font-size: 1.15rem; }
+.musica-flotante i { font-style: normal; font-size: .8rem; }
+.musica-flotante.on span { animation: nota 1.6s ease-in-out infinite; }
+@keyframes nota { 50% { translate: 0 -3px; } }
+@media (prefers-reduced-motion: reduce) { .musica-flotante.on span { animation: none; } }

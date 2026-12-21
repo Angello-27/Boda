@@ -1,6 +1,6 @@
 /* Compartir fotos: lleva a /subir, la página donde cada invitado sube sus fotos y videos con su código
    personal. Van a una carpeta privada del Drive de los novios: nadie ve lo que suben los demás. */
-import { invitado, hayHoja } from '../lib/boda';
+import { invitado, hayHoja, navegar } from '../lib/boda';
 import { useIdioma } from '../lib/idioma';
 import Icono from '../components/Iconos';
 import { aviso } from '../components/Aviso';
@@ -18,7 +18,7 @@ export default function Fotos() {
         <h2>{T.titulo}</h2>
         <p>{T.texto}</p>
         {hayHoja
-          ? <a className="btn principal" href={destino}>{T.subir}</a>
+          ? <a className="btn principal" href={destino} onClick={e => { e.preventDefault(); navegar(destino); }}>{T.subir}</a>
           : <button type="button" className="btn principal" onClick={() => aviso(T.pronto)}>{T.subir}</button>}
       </div>
     </section>

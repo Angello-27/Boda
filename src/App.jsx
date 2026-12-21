@@ -1,6 +1,7 @@
 /* La invitación completa en una sola página: portada con el sobre, secciones y menú fijo. */
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { abrirDirecto, verFuentes, verSubir, nombres } from './lib/boda';
+import { abrirDirecto, verFuentes, esSubir, nombres } from './lib/boda';
+import Cancion from './components/Cancion';
 import { ProveedorIdioma, useIdioma } from './lib/idioma';
 import Portada from './components/Portada';
 import Navegacion, { irA } from './components/Navegacion';
@@ -149,8 +150,26 @@ export default function App() {
   if (verFuentes) {
     return <Suspense fallback={null}><Fuentes /></Suspense>;
   }
-  if (verSubir) {
-    return <ProveedorIdioma><Suspense fallback={null}><SubirFotos /></Suspense></ProveedorIdioma>;
-  }
-  return <ProveedorIdioma><Invitacion /></ProveedorIdioma>;
+  return <ProveedorIdioma><Rutas /></ProveedorIdioma>;
+}
+
+/* Invitación y /subir en la misma app: /subir es una capa encima de la invitación, que queda montada debajo
+   (se vuelve al mismo lugar y la canción no se corta). Si se entra directo a /subir, la invitación se monta
+   recién al volver. */
+function Rutas() {
+  const [subir, setSubir] = useState(esSubir);
+  const [conInvitacion, setConInvitacion] = useState(() => !esSubir());
+  useEffect(() => {
+    const ver = () => { const s = esSubir(); setSubir(s); if (!s) setConInvitacion(true); };
+    addEventListener('popstate', ver);
+    return () => removeEventListener('popstate', ver);
+  }, []);
+  useLayoutEffect(() => { document.body.classList.toggle('en-subir', subir); }, [subir]);
+  return (
+    <>
+      <Cancion />
+      {conInvitacion && <Invitacion />}
+      {subir && <Suspense fallback={null}><SubirFotos /></Suspense>}
+    </>
+  );
 }

@@ -76,8 +76,13 @@ export function guardarIdioma(idioma) {
   try { localStorage.setItem(GUARDADO_IDIOMA, idioma); } catch { /* sin almacenamiento */ }
 }
 export const verFuentes = q.has('fuentes');
-/* /subir: página para que los invitados suban sus fotos y videos (ver src/pages/SubirFotos.jsx). */
-export const verSubir = typeof location === 'object' && location.pathname.replace(/\/+$/, '') === '/subir';
+/* /subir: página para que los invitados suban sus fotos y videos (ver src/pages/SubirFotos.jsx).
+   Se abre dentro de la misma app (sin recargar) para que la canción siga sonando. */
+export const esSubir = () => location.pathname.replace(/\/+$/, '') === '/subir';
+export function navegar(url) {
+  history.pushState({ interno: true }, '', url);
+  dispatchEvent(new PopStateEvent('popstate', { state: { interno: true } }));
+}
 
 /* ---------- Enlaces ---------- */
 export const mapaUrl = ev => ev.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${ev.nombre || ''} ${ev.direccion}, ${ev.ciudad}`);
