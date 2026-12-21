@@ -15,7 +15,6 @@ export default function Nosotros() {
           <Marco key={i} src={f} titulo="Foto de los novios" pista={`fotos/novios-${i + 1}.jpg`}
             className={`rev ${i ? 'd' + i : ''}`} alAbrir={f ? () => setGrande(f) : undefined} />
         ))}
-        <img className="plato deco rev zoom d2" src="/assets/plato.png" alt="" />
       </div>
       {C.ciruelo && (
         <div className="papel ciruelo-nota rev">

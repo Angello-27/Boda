@@ -2,14 +2,14 @@
 import C from '../lib/boda';
 import Icono from '../components/Iconos';
 import { aviso } from '../components/Aviso';
-import { Rama } from '../components/Ciruelo';
+import Sello from '../components/Sello';
 
 export default function Fotos() {
   const url = C.drive?.url;
   return (
     <section id="fotos" className="sec subir">
       <div className="papel rev">
-        <img className="sello-suelto deco" src="/assets/sello.png" alt="" />
+        <Sello className="sello-suelto deco" />
         <Icono nombre="fotos" className="ico ico-grande" dibujar />
         <h2>Comparte tus fotos</h2>
         <p>Queremos ver la boda a través de tus ojos. Sube aquí las fotos y los videos que tomes ese día.</p>
@@ -17,7 +17,6 @@ export default function Fotos() {
           ? <a className="btn principal" href={url} target="_blank" rel="noopener">Subir fotos</a>
           : <button type="button" className="btn principal" onClick={() => aviso('Pronto habilitaremos la carpeta para subir fotos')}>Subir fotos</button>}
       </div>
-      <Rama className="deco rama-fotos rev der d2" />
     </section>
   );
 }

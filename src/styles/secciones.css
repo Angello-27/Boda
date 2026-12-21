@@ -12,7 +12,9 @@
 .sobre-ab { position: relative; width: 100%; margin: 22px auto 0; aspect-ratio: 1016/1350; filter: drop-shadow(0 14px 16px rgba(60, 30, 30, .3)); }
 .sobre-ab > img, .sobre-ab .forro { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sobre-ab .forro {
-  background: linear-gradient(rgba(252, 238, 241, .72), rgba(248, 220, 226, .7)), url('/assets/fondo-peonia.jpg') center/cover;
+  /* Jardín con ciruelos y puente: se encuadra arriba para ver el árbol rosa y el puente.
+     Velo muy leve, solo para que los novios recortados destaquen. */
+  background: radial-gradient(ellipse 60% 55% at 50% 62%, rgba(255, 248, 246, .16), transparent 70%), url('/assets/carta-jardin.webp') 50% 0/100% auto no-repeat, #e9c9cf;
   -webkit-mask: url('/assets/forro_mask.png') center/100% 100% no-repeat; mask: url('/assets/forro_mask.png') center/100% 100% no-repeat;
 }
 .sobre-ab .frente { z-index: 3; pointer-events: none; }
@@ -34,7 +36,8 @@
 .vis .novios small { opacity: 1; transform: none; }
 .novios .escribe:nth-of-type(2) { transition-delay: 1.1s; }
 .honor { font-size: 1.2rem; }
-.rama-invita { top: -34px; right: -6%; width: 38%; transform-origin: 100% 100%; }
+/* Las ramas fotográficas van detrás de los papeles (z-index 1): asoman por los bordes sin tapar texto */
+.rama.rama-invita { z-index: 1; top: -6px; right: -7%; width: 30%; max-width: 210px; }
 .invita .verso { width: 76%; margin: -18px 0 0 -2%; rotate: -2.5deg; }
 .invita .placa { position: absolute; right: 2%; bottom: 10px; width: 31%; }
 
@@ -44,7 +47,6 @@
 .galeria .foto:nth-child(1) { grid-column: 1 / 3; width: 76%; margin: 0 auto; rotate: -1.5deg; }
 .galeria .foto:nth-child(2) { rotate: 2.5deg; margin-top: -6%; }
 .galeria .foto:nth-child(3) { rotate: -2deg; margin-top: 6%; }
-.galeria .plato { right: 0; top: 40%; }
 .foto-grande { max-height: 74vh; width: auto; margin: 0 auto; border-radius: 4px; }
 .ciruelo-nota { margin: 44px auto 0; width: 92%; padding: 26px 10px 24px; }
 .nota-flor { width: 64px; height: 64px; margin: -60px auto 8px; filter: drop-shadow(0 4px 5px rgba(150, 50, 70, .3)); }
@@ -68,7 +70,8 @@
 .cal span { position: relative; z-index: 0; height: 30px; display: grid; place-items: center; }
 .cal .hoy { color: #fff; }
 .cal .hoy::before { content: ''; position: absolute; z-index: -1; width: 40px; height: 40px; top: -5px; left: 50%; margin-left: -20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cg fill='%23e88aa0'%3E%3Ccircle cx='0' cy='-24' r='22'/%3E%3Ccircle cx='22.8' cy='-7.4' r='22'/%3E%3Ccircle cx='14.1' cy='19.4' r='22'/%3E%3Ccircle cx='-14.1' cy='19.4' r='22'/%3E%3Ccircle cx='-22.8' cy='-7.4' r='22'/%3E%3C/g%3E%3Ccircle r='16' fill='%23b8475f'/%3E%3C/svg%3E") center/contain no-repeat; }
-.faltan { text-align: center; padding-top: 40px; }
+/* Fondo crema propio: la cuenta regresiva no queda sobre las flores del fondo */
+.faltan { text-align: center; margin-top: 30px; padding: 26px 8px 22px; background: rgba(251, 247, 243, .9); border-radius: 18px; box-shadow: 0 8px 18px rgba(120, 40, 60, .1); }
 .faltan h2 { font-size: 2.6rem; letter-spacing: .14em; }
 .reloj { display: flex; justify-content: center; margin-top: 6px; }
 .reloj-u { display: flex; align-items: flex-start; }
@@ -82,9 +85,8 @@
 /* ---------- Lugares ---------- */
 .lugar { padding-top: 80px; }
 .lugar-papel { width: 94%; margin: 0 auto; padding: 30px 6px 26px; }
-.lugar .sello-suelto { right: 4%; top: -54px; width: 78px; }
-.rama-lugar { left: -6%; top: 10px; width: 46%; transform-origin: 0 0; }
-.eventos { display: grid; margin-top: 8px; }
+.lugar .sello-suelto { right: 4%; top: -66px; width: 84px; }
+.eventos { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }   /* minmax: el carrusel no ensancha la columna */
 .evento { padding: 22px 4px 6px; }
 .evento + .evento {
   margin-top: 18px; padding-top: 38px;
@@ -138,7 +140,7 @@
 
 /* ---------- Vestimenta ---------- */
 .vest { padding-bottom: 80px; }
-.rama-vest { right: -4%; top: 30px; width: 40%; transform-origin: 100% 0; }
+.rama.rama-vest { z-index: 1; right: -5%; top: -10px; width: 30%; max-width: 210px; }
 .vest .panel { width: 76%; padding: 34px 20px 40px; }
 .vest .panel .ico { width: 96px; stroke: #fbf5ec; margin-bottom: 10px; }
 .vest .panel p { margin-top: 14px; }
@@ -164,10 +166,9 @@
 /* ---------- Fotos ---------- */
 .subir { padding-top: 80px; }
 .subir .papel { width: 92%; margin: 0 auto; padding: 26px 8px 28px; }
-.subir .sello-suelto { left: 50%; top: -60px; margin-left: -42px; width: 84px; }
+.subir .sello-suelto { left: 50%; top: -74px; margin-left: -45px; width: 90px; }
 .subir .ico-grande { width: 60px; height: 60px; margin-top: 18px; }
 .subir p { margin-top: 10px; font-size: 1.15rem; }
-.rama-fotos { right: -6%; bottom: -40px; width: 40%; scale: 1 -1; }
 
 /* ---------- Confirmar ---------- */
 .rsvp { padding: 30px 3% 20px; }
@@ -184,17 +185,17 @@
 .verso-fin .verso p { font-size: 1.12rem; }
 .final { position: relative; padding: 40px 0 120px; }
 .final .papel { width: 88%; margin-left: auto; padding: 24px 4px; }
+.final .xi { font-family: var(--fuente-china); font-weight: 700; font-size: 2.6rem; line-height: 1; color: var(--rojo); margin-bottom: 4px; }
 .final h3 { font-family: var(--fuente-titulo); font-weight: 400; font-size: 2.3rem; color: var(--vino); }
 .final p { margin-top: 12px; }
 .final .te { font-family: var(--fuente-titulo); font-size: clamp(2.2rem, 10vw, 3rem); margin-top: 14px; line-height: 1.25; white-space: nowrap; color: var(--vino); }
 .contacto { margin-top: 18px; font-size: 1.1rem; }
 .contacto a { display: inline-block; margin-top: 6px; padding: 8px 4px; font-weight: 600; font-size: 1.1rem; color: var(--vino); text-underline-offset: 4px; word-break: break-all; }
-.rama-final { left: -4%; bottom: 20px; width: 46%; scale: 1 -1; }
 
 /* ---------- Frases chinas entre secciones ---------- */
 .frase-china {
   position: relative; width: 88%; max-width: 480px; margin: 10px auto 30px; padding: 34px 20px 22px; text-align: center;
-  background: rgba(255, 250, 250, .82); border: 1px solid rgba(232, 138, 160, .55); border-radius: 4px;
+  background: rgba(255, 251, 250, .94); border: 1px solid rgba(232, 138, 160, .55); border-radius: 4px;
   box-shadow: 0 8px 18px rgba(120, 40, 60, .12);
 }
 .frase-china::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(198, 164, 92, .45); pointer-events: none; }

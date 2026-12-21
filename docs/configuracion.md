@@ -123,6 +123,35 @@ Para revisar la versión final antes de publicar: `npm run build` y luego `npm r
 
 ---
 
+## Mapa de Google
+
+La sección **Lugares** muestra un mapa de Google con los dos lugares numerados, una línea punteada entre ambos y una ficha con «Abrir en Google Maps». Si no hay clave, o si Google rechaza la clave (clave inválida, sin facturación, API no activada, dominio no autorizado), la invitación muestra sola el mapa de respaldo de OpenStreetMap, sin que el invitado vea ningún error.
+
+**La clave nunca se sube a GitHub** (el repositorio es público). Va en una variable de entorno:
+
+- **En la computadora**: crea el archivo `.env.local` en la raíz del proyecto (ya está en `.gitignore`; usa `.env.example` como modelo):
+
+  ```
+  VITE_GOOGLE_MAPS_KEY=tu-clave
+  ```
+
+  Si el servidor (`npm run dev`) ya estaba abierto, ciérralo y vuelve a abrirlo para que lea la clave.
+- **En Netlify**: **Site configuration → Environment variables → Add a variable**, nombre `VITE_GOOGLE_MAPS_KEY` y la clave como valor. Luego **Deploys → Trigger deploy → Deploy site** para volver a desplegar (la clave se incorpora al compilar).
+
+**Restringir la clave es obligatorio.** Una clave de navegador siempre queda visible en el código que descarga cualquier visitante, así que hay que limitar dónde y para qué se puede usar. En [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → **Credenciales** → la clave:
+
+1. **Restricciones de aplicaciones → Sitios web**, y agrega:
+   - `https://*.netlify.app/*` (o mejor el sitio exacto, p. ej. `https://zhou-y-abigail.netlify.app/*`) y el dominio final si lo hay;
+   - `http://localhost:4173/*` para probar en la computadora.
+2. **Restricciones de API → Restringir clave** → solo **Maps JavaScript API**.
+3. Guarda. Los cambios pueden tardar unos minutos.
+
+El proyecto de Google Cloud necesita **la facturación activada** (Google da un crédito mensual gratuito que alcanza de sobra para una invitación) y la **Maps JavaScript API** habilitada.
+
+**Map ID (opcional, recomendado).** Sin Map ID el mapa usa un estilo crema/vino definido en el código y marcadores clásicos (Google avisa en la consola que están obsoletos, pero siguen funcionando). Para usar los marcadores modernos, crea un Map ID en **Google Maps Platform → Map management → Create Map ID** (tipo JavaScript, vector), dale el estilo en **Map styles** y agrégalo como `VITE_GOOGLE_MAPS_MAP_ID` en `.env.local` y en Netlify. Con Map ID el estilo del código se ignora y manda el de Google Cloud.
+
+---
+
 ## Publicar en Netlify
 
 El repositorio ya trae `netlify.toml` con todo configurado.

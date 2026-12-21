@@ -1,13 +1,13 @@
 /* Código de vestimenta. */
 import C from '../lib/boda';
 import Icono from '../components/Iconos';
-import { Rama } from '../components/Ciruelo';
+import { RamaFoto } from '../components/Ciruelo';
 
 export default function Vestimenta() {
   const v = C.vestimenta;
   return (
     <section id="vestimenta" className="sec vest">
-      <Rama className="deco rama-vest rev der d2" />
+      <RamaFoto className="deco rama-vest rev der d2" />
       <div className="dos">
         <div className="panel rev izq">
           <Icono nombre="ropa" dibujar />

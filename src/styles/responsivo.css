@@ -25,7 +25,6 @@
 /* ---------- PC ---------- */
 @media (min-width: 1080px) {
   body { font-size: 1.25rem; }
-  .ramas-esquinas { display: block; }
   .nav-sup { display: flex; }
   .nav-inf { display: none; }
   .aviso { bottom: 36px; }
@@ -43,7 +42,7 @@
   .invita { padding-top: 40px; }
 
   /* Fecha */
-  .fecha .faltan { padding-top: 0; }
+  .fecha .faltan { margin-top: 0; }
 
   /* Lugares: eventos a la izquierda, mapa pegado a la derecha */
   .lugar-dos { align-items: start; }
@@ -73,6 +72,9 @@
   .frase-china { margin-top: 20px; margin-bottom: 40px; }
 }
 
+/* Ramas fijas en las esquinas solo cuando sobra margen a los lados del lienzo (no pasan detrás del texto) */
 @media (min-width: 1400px) {
-  .ramas-esquinas .esq { width: clamp(300px, 30vw, 520px); }
+  .ramas-esquinas { display: block; }
+  .ramas-esquinas .esq-sup { width: min(300px, calc((100vw - 1160px) / 2 + 30px)); }
+  .ramas-esquinas .esq-inf { width: min(340px, calc((100vw - 1160px) / 2 + 60px)); }
 }

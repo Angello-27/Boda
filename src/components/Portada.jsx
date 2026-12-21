@@ -1,8 +1,9 @@
 /* Portada: sobre cerrado con sello. Al tocarlo se abre, caen pétalos y aparece la invitación. */
 import { useState } from 'react';
 import C, { fecha, nombres, invitado } from '../lib/boda';
-import { Rama } from './Ciruelo';
+import { Rama, RamaFoto } from './Ciruelo';
 import Petalos from './Petalos';
+import Sello from './Sello';
 import { conAcentos } from './Acentos';
 
 export default function Portada({ alAbrir, quieto }) {
@@ -22,7 +23,7 @@ export default function Portada({ alAbrir, quieto }) {
     <div className="portada" aria-hidden={false}>
       {!quieto && <Petalos cantidad={14} />}
       {rafaga && <Petalos cantidad={40} rafaga />}
-      <Rama className="portada-rama arriba" />
+      <RamaFoto className="portada-rama arriba" />
       <div className="portada-in">
         <p className="sup">Nuestra boda</p>
         <button className={`sobre ${abierto ? 'abierto' : ''}`} onClick={abrir} aria-label="Abrir la invitación">
@@ -37,10 +38,7 @@ export default function Portada({ alAbrir, quieto }) {
               <span className="mono-f">{fecha.corta}</span>
             </span>
           </span>
-          <span className="s-sello">
-            <img src="/assets/sello.png" alt="" />
-            {C.tema.caracterSello && <span className="sello-letra" lang="zh-Hans">{C.tema.caracterSello}</span>}
-          </span>
+          <span className="s-sello"><Sello /></span>
         </button>
         <p className="toca">Toca el sello para abrir<br />la invitación</p>
         {(nombre || pases > 0) && (

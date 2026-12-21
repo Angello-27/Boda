@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import C, { nombres, calendarioUrl } from '../lib/boda';
 import SobreAbierto from '../components/SobreAbierto';
 import Verso from '../components/Verso';
-import { Rama } from '../components/Ciruelo';
+import { RamaFoto } from '../components/Ciruelo';
 
 function Reproductor() {
   const audio = useRef(null);
@@ -34,7 +34,7 @@ export default function Inicio() {
           <Reproductor />
         </div>
         <div className="invita">
-          <Rama className="deco rama-invita rev der d2" />
+          <RamaFoto className="deco rama-invita rev der d2" />
           <div className="papel rev izq">
             <p className="cita">“{C.frase.texto}”<br />— {C.frase.autor}</p>
             <span className="bend">Con la bendición de Dios y nuestros padres<br />nosotros:</span>

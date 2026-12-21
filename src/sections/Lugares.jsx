@@ -4,7 +4,8 @@ import C, { comoLlegarUrl, wazeUrl } from '../lib/boda';
 import Icono from '../components/Iconos';
 import Carrusel from '../components/Carrusel';
 import Marco from '../components/Marco';
-import { Flor, Rama } from '../components/Ciruelo';
+import { Flor } from '../components/Ciruelo';
+import Sello from '../components/Sello';
 
 // Leaflet pesa bastante: se descarga solo cuando el invitado llega a esta sección.
 const Mapa = lazy(() => import('../components/Mapa'));
@@ -32,10 +33,9 @@ export default function Lugares() {
 
   return (
     <section id="lugares" className="sec lugar">
-      <Rama className="deco rama-lugar rev izq d2" />
       <div className="dos lugar-dos">
         <div className="papel lugar-papel rev">
-          <img className="sello-suelto deco" src="/assets/sello.png" alt="" />
+          <Sello className="sello-suelto deco" />
           <h2>Ceremonia y recepción</h2>
           <div className="eventos">
             {C.eventos.map(ev => (

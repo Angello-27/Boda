@@ -2,7 +2,6 @@
 import C, { correoUrl } from '../lib/boda';
 import Verso from '../components/Verso';
 import Escrito from '../components/Acentos';
-import { Rama } from '../components/Ciruelo';
 
 export default function Cierre() {
   return (
@@ -19,6 +18,7 @@ export default function Cierre() {
                 <p>Gracias por tu comprensión.</p>
               </div>
             )}
+            {C.tema.caracterSello && <p className="xi" lang="zh-Hans" aria-hidden="true">{C.tema.caracterSello}</p>}
             <p className="te escribe">¡Te esperamos!</p>
             {correoUrl && (
               <p className="contacto">¿Tienes dudas? Escríbenos<br />
@@ -26,7 +26,6 @@ export default function Cierre() {
               </p>
             )}
           </div>
-          <Rama className="deco rama-final rev izq d2" />
         </div>
       </div>
     </section>

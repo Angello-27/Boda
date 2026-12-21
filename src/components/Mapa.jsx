@@ -1,8 +1,21 @@
-/* Mapa interactivo (OpenStreetMap, sin clave) con la iglesia, el salón y una línea entre ambos. */
-import { useEffect, useMemo } from 'react';
+/* Mapa interactivo con la iglesia, el salón y una línea entre ambos.
+   Usa Google Maps si hay clave (VITE_GOOGLE_MAPS_KEY); si no hay o Google falla,
+   muestra el mapa de respaldo de OpenStreetMap (Leaflet), sin mostrar errores al invitado. */
+import { Component, Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+
+const MapaGoogle = lazy(() => import('./MapaGoogle'));
+const HAY_CLAVE = Boolean(import.meta.env.VITE_GOOGLE_MAPS_KEY);
+
+/* Si el código de Google Maps no llega a cargar o revienta, pasa al respaldo. */
+class Atrapa extends Component {
+  state = { fallo: false };
+  static getDerivedStateFromError() { return { fallo: true }; }
+  componentDidCatch() { this.props.onFallo(); }
+  render() { return this.state.fallo ? null : this.props.children; }
+}
 
 const pin = n => L.divIcon({
   className: 'pin',
@@ -19,7 +32,7 @@ function Encuadre({ puntos, foco }) {
   return null;
 }
 
-export default function Mapa({ eventos, foco }) {
+function MapaLeaflet({ eventos, foco }) {
   const conPunto = useMemo(() => eventos.filter(e => e.lat && e.lng), [eventos]);
   const puntos = useMemo(() => conPunto.map(e => [e.lat, e.lng]), [conPunto]);
   if (!puntos.length) return null;
@@ -35,5 +48,18 @@ export default function Mapa({ eventos, foco }) {
       ))}
       <Encuadre puntos={puntos} foco={foco} />
     </MapContainer>
+  );
+}
+
+export default function Mapa({ eventos, foco }) {
+  const [respaldo, setRespaldo] = useState(!HAY_CLAVE);
+  const pasarARespaldo = useCallback(() => setRespaldo(true), []);
+  if (respaldo) return <MapaLeaflet eventos={eventos} foco={foco} />;
+  return (
+    <Atrapa onFallo={pasarARespaldo}>
+      <Suspense fallback={<div className="mapa mapa-cargando">Cargando mapa…</div>}>
+        <MapaGoogle eventos={eventos} foco={foco} onFallo={pasarARespaldo} />
+      </Suspense>
+    </Atrapa>
   );
 }

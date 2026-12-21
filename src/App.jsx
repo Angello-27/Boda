@@ -6,13 +6,14 @@ import Navegacion, { irA } from './components/Navegacion';
 import FraseChina from './components/FraseChina';
 import Aviso from './components/Aviso';
 import Petalos from './components/Petalos';
-import { Rama } from './components/Ciruelo';
+import { Rama, RamaFoto } from './components/Ciruelo';
 import { seccionesActivas } from './sections';
 
 const Fuentes = lazy(() => import('./pages/Fuentes'));
 const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* Fondo fijo: dos fotos de flores que se alternan al avanzar, con un velo rosado. */
+/* Fondo fijo: la rama de ciruelo a tinta china y la rama roja con pétalos se alternan al avanzar,
+   sobre crema y con un velo claro para que el texto se lea bien. */
 function Fondo() {
   const [k, setK] = useState(0);
   useEffect(() => {
@@ -116,7 +117,7 @@ function Invitacion() {
     <>
       <Fondo />
       <div className="ramas-esquinas" aria-hidden="true">
-        <Rama className="esq esq-sup" />
+        <RamaFoto className="esq esq-sup" />
         <Rama className="esq esq-inf" />
       </div>
       {portada && (
