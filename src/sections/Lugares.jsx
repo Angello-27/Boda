@@ -1,7 +1,8 @@
 /* Ceremonia y recepción: datos de cada lugar, fotos del sitio y el botón «Cómo llegar» (Google Maps).
    Las fotos del carrusel se abren en grande y se pueden acercar (pellizcar o tocar dos veces). */
 import { useState } from 'react';
-import C, { comoLlegarUrl } from '../lib/boda';
+import { comoLlegarUrl } from '../lib/boda';
+import { useIdioma } from '../lib/idioma';
 import Icono, { Icono3D } from '../components/Iconos';
 import Carrusel from '../components/Carrusel';
 import Marco from '../components/Marco';
@@ -14,29 +15,31 @@ const url = src => '/' + src.replace(/^\//, '');
 function FotosLugar({ ev }) {
   const fotos = (ev.fotos || []).filter(Boolean);
   const [actual, setActual] = useState(null);
+  const { t } = useIdioma();
+  const T = t.lugares;
   const nombre = ev.nombre || ev.titulo;
   const items = fotos.length
-    ? fotos.map((f, i) => <Marco key={i} className="sin-borde" src={f} titulo={`Foto de ${nombre}`} alAbrir={() => setActual(i)} />)
-    : [0, 1].map(i => <Marco key={i} titulo="Foto del lugar" pista={`fotos/${ev.id || 'lugar'}-${i + 1}.jpg`} />);
+    ? fotos.map((f, i) => <Marco key={i} className="sin-borde" src={f} titulo={T.fotoDe(nombre)} alAbrir={() => setActual(i)} />)
+    : [0, 1].map(i => <Marco key={i} titulo={T.fotoLugar} pista={`fotos/${ev.id || 'lugar'}-${i + 1}.jpg`} />);
   const total = fotos.length;
   const pasar = d => setActual(i => (i + d + total) % total);
   return (
     <>
-      <Carrusel etiqueta={`Fotos de ${nombre}`}>{items}</Carrusel>
+      <Carrusel etiqueta={T.fotosDe(nombre)}>{items}</Carrusel>
       <Modal abierto={actual !== null} alCerrar={() => setActual(null)} titulo={nombre} className="visor-modal">
         {actual !== null && (
           <>
             <figure className="visor">
-              <ZoomFoto className="foto-grande" src={url(fotos[actual])} alt={`Foto de ${nombre}`}
+              <ZoomFoto className="foto-grande" src={url(fotos[actual])} alt={T.fotoDe(nombre)}
                 alDeslizar={total > 1 ? pasar : undefined} alCerrar={() => setActual(null)} />
               <figcaption aria-hidden="true">{nombre}</figcaption>
             </figure>
-            <p className="visor-pista">{total > 1 ? 'Desliza para ver más · pellizca para acercar' : 'Pellizca o toca dos veces para acercar'}</p>
+            <p className="visor-pista">{total > 1 ? t.general.pistaVarias : t.general.pistaUna}</p>
             {fotos.length > 1 && (
               <div className="visor-ctrl">
-                <button type="button" onClick={() => pasar(-1)} aria-label="Foto anterior">‹</button>
-                <span>{actual + 1} de {fotos.length}</span>
-                <button type="button" onClick={() => pasar(1)} aria-label="Foto siguiente">›</button>
+                <button type="button" onClick={() => pasar(-1)} aria-label={t.general.fotoAnterior}>‹</button>
+                <span>{t.general.deTotal(actual + 1, fotos.length)}</span>
+                <button type="button" onClick={() => pasar(1)} aria-label={t.general.fotoSiguiente}>›</button>
               </div>
             )}
           </>
@@ -47,11 +50,12 @@ function FotosLugar({ ev }) {
 }
 
 export default function Lugares() {
+  const { C, t } = useIdioma();
   return (
     <section id="lugares" className="sec lugar">
       <div className="papel lugar-papel ancho rev">
         <Sello className="sello-suelto" />
-        <h2>Ceremonia y recepción</h2>
+        <h2>{t.lugares.titulo}</h2>
         <div className="eventos">
           {C.eventos.map((ev, i) => (
             <article className="evento rev" key={ev.id || ev.titulo}>
@@ -65,7 +69,7 @@ export default function Lugares() {
               </p>
               <div className="acciones">
                 <a className="btn principal" href={comoLlegarUrl(ev)} target="_blank" rel="noopener">
-                  <Icono nombre="auto" className="btn-ico" />Cómo llegar
+                  <Icono nombre="auto" className="btn-ico" />{t.lugares.comoLlegar}
                 </a>
               </div>
               <FotosLugar ev={ev} />

@@ -6,10 +6,23 @@ import react from '@vitejs/plugin-react';
 // Netlify la define en el build (URL); en local se puede pasar con SITIO=https://… npm run build.
 const sitio = (process.env.SITIO || process.env.URL || '').replace(/\/$/, '');
 
-/* /boda.ics: el evento de la boda para «Añádelo a tu calendario» en iPhone/iPad (se abre en Calendario
-   con el evento listo para guardar). Se arma con los mismos datos de src/config/boda.json. */
-function calendarioIcs() {
-  const C = JSON.parse(readFileSync(new URL('./src/config/boda.json', import.meta.url), 'utf8'));
+/* /boda.ics y /boda-zh.ics: el evento de la boda para «Añádelo a tu calendario» en iPhone/iPad (se abre en
+   Calendario con el evento listo para guardar). Se arma con los mismos datos de src/config/boda.json; en chino,
+   con sus traducciones (boda.json → traducciones.zh, unidas igual que en src/lib/boda.js). */
+const unir = (base, extra) => {
+  if (extra == null) return base;
+  if (Array.isArray(base) && Array.isArray(extra)) return base.map((b, i) => unir(b, extra[i]));
+  if (base && typeof base === 'object' && typeof extra === 'object' && !Array.isArray(extra)) {
+    const r = { ...base };
+    Object.keys(extra).forEach(k => { r[k] = unir(base[k], extra[k]); });
+    return r;
+  }
+  return extra;
+};
+function calendarioIcs(idioma = 'es') {
+  const base = JSON.parse(readFileSync(new URL('./src/config/boda.json', import.meta.url), 'utf8'));
+  const C = idioma === 'es' ? base : unir(base, base.traducciones?.[idioma]);
+  const zh = idioma === 'zh';
   const inicio = new Date(`${C.fecha}:00${C.zonaHoraria}`);
   const fin = new Date(+inicio + C.duracionHoras * 36e5);
   const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
@@ -36,20 +49,25 @@ function calendarioIcs() {
     `DTSTAMP:${utc(new Date())}`,
     `DTSTART:${utc(inicio)}`,
     `DTEND:${utc(fin)}`,
-    `SUMMARY:${esc(`Boda de ${pareja}`)}`,
+    `SUMMARY:${esc(zh ? `${pareja} 的婚礼` : `Boda de ${pareja}`)}`,
     `LOCATION:${esc(lugar(C.eventos[0]))}`,
     `DESCRIPTION:${esc(detalles)}`,
     ...(sitio ? [`URL:${sitio}/`] : []),
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`Mañana es la boda de ${pareja}`)}`, 'TRIGGER:-P1D', 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(zh ? `明天是${pareja}的婚礼` : `Mañana es la boda de ${pareja}`)}`, 'TRIGGER:-P1D', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR', ''
   ].map(doblar).join('\r\n');
 }
 
 const archivoCalendario = {
   name: 'calendario-ics',
-  generateBundle() { this.emitFile({ type: 'asset', fileName: 'boda.ics', source: calendarioIcs() }); },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'boda.ics', source: calendarioIcs('es') });
+    this.emitFile({ type: 'asset', fileName: 'boda-zh.ics', source: calendarioIcs('zh') });
+  },
   configureServer(server) {
-    server.middlewares.use('/boda.ics', (_, res) => { res.setHeader('Content-Type', 'text/calendar; charset=utf-8'); res.end(calendarioIcs()); });
+    const servir = idioma => (_, res) => { res.setHeader('Content-Type', 'text/calendar; charset=utf-8'); res.end(calendarioIcs(idioma)); };
+    server.middlewares.use('/boda-zh.ics', servir('zh'));
+    server.middlewares.use('/boda.ics', servir('es'));
   }
 };
 

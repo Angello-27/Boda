@@ -1,21 +1,52 @@
-/* Todo lo que se calcula a partir de src/config/boda.json: fechas en español,
+/* Todo lo que se calcula a partir de src/config/boda.json: fechas en cada idioma,
    datos del invitado que llegan en el enlace y los enlaces externos. */
 import C from '../config/boda.json';
 
-export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-export const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 export const p2 = n => String(n).padStart(2, '0');
+
+/* ---------- Idiomas ----------
+   La invitación se muestra en español o en chino simplificado; el invitado elige en la portada.
+   Lo que viene de boda.json se traduce con boda.json → "traducciones" → "zh": solo se escribe lo que cambia
+   (los arreglos se completan por posición). */
+export const IDIOMAS = ['es', 'zh'];
+const MESES = {
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  zh: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
+};
+const DIAS = {
+  es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+  zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+};
 
 const [Y, M, D] = C.fecha.match(/\d+/g).map(Number);
 const lim = C.confirmacion.fechaLimite.match(/\d+/g).map(Number);
 export const instante = new Date(`${C.fecha}:00${C.zonaHoraria}`);
 
-export const fecha = {
-  anio: Y, mes: MESES[M - 1], numMes: M, dia: D,
-  diaSemana: DIAS[new Date(Y, M - 1, D).getDay()],
-  corta: `${p2(D)}.${p2(M)}.${Y}`,
-  limite: `${lim[2]} de ${MESES[lim[1] - 1]}`
+export const fechaEn = idioma => {
+  const zh = idioma === 'zh';
+  return {
+    anio: Y, mes: MESES[idioma][M - 1], numMes: M, dia: D,
+    diaSemana: DIAS[idioma][new Date(Y, M - 1, D).getDay()],
+    corta: `${p2(D)}.${p2(M)}.${Y}`,
+    mesAnio: zh ? `${Y}年${M}月` : `${MESES.es[M - 1]} ${Y}`,
+    limite: zh ? `${lim[1]}月${lim[2]}日` : `${lim[2]} de ${MESES.es[lim[1] - 1]}`
+  };
 };
+export const fecha = fechaEn('es');   // para la página de muestra de fuentes (?fuentes)
+
+/* Une la traducción sobre la configuración base: objetos campo por campo y arreglos por posición. */
+function unir(base, extra) {
+  if (extra === undefined || extra === null) return base;
+  if (Array.isArray(base) && Array.isArray(extra)) return base.map((b, i) => unir(b, extra[i]));
+  if (base && typeof base === 'object' && typeof extra === 'object' && !Array.isArray(extra)) {
+    const r = { ...base };
+    Object.keys(extra).forEach(k => { r[k] = unir(base[k], extra[k]); });
+    return r;
+  }
+  return extra;
+}
+const porIdioma = {};
+export const datosEn = idioma => (porIdioma[idioma] ||= idioma === 'es' ? C : unir(C, C.traducciones?.[idioma]));
 
 export const nombres = {
   el: C.novios.el, ella: C.novios.ella,
@@ -32,6 +63,18 @@ const pases = Math.max(0, Math.min(20, parseInt(q.get('p'), 10) || 0));
 const codigo = (q.get('i') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
 export const invitado = { nombre: (q.get('n') || '').trim().slice(0, 60), pases, codigo };
 export const abrirDirecto = q.has('abierta');
+/* Idioma al abrir: el que eligió antes en este teléfono, si no el del enlace (?l=zh, lo pone la hoja) y si no el del teléfono. */
+const GUARDADO_IDIOMA = 'boda-idioma';
+export function idiomaInicial() {
+  let guardado = null;
+  try { guardado = localStorage.getItem(GUARDADO_IDIOMA); } catch { /* sin almacenamiento */ }
+  const pedido = (q.get('l') || '').toLowerCase().slice(0, 2);
+  const telefono = typeof navigator === 'object' && /^zh/i.test(navigator.language || '') ? 'zh' : 'es';
+  return [guardado, pedido, telefono].find(l => IDIOMAS.includes(l)) || 'es';
+}
+export function guardarIdioma(idioma) {
+  try { localStorage.setItem(GUARDADO_IDIOMA, idioma); } catch { /* sin almacenamiento */ }
+}
 export const verFuentes = q.has('fuentes');
 
 /* ---------- Enlaces ---------- */
@@ -43,17 +86,9 @@ export const comoLlegarUrl = ev => ev.lat
 const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
 const lugarTexto = ev => `${ev.nombre ? ev.nombre + ', ' : ''}${ev.direccion}, ${ev.ciudad}`;
 const fin = new Date(+instante + C.duracionHoras * 36e5);
-const evento = {
-  titulo: `Boda de ${nombres.pareja}`,
-  lugar: lugarTexto(C.eventos[0]),
-  detalles: C.eventos.map(e => `${e.titulo}: ${e.hora} — ${lugarTexto(e)}${e.mapsUrl ? '\n' + e.mapsUrl : ''}`).join('\n')
-};
-const googleCalendarUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(evento.titulo) +
-  `&dates=${utc(instante)}/${utc(fin)}` +
-  '&location=' + encodeURIComponent(evento.lugar) + '&details=' + encodeURIComponent(evento.detalles);
 
 /* «Añádelo a tu calendario»: en cada teléfono se abre su propia app con el evento ya escrito; solo hay que guardar.
-   - iPhone/iPad: el archivo /boda.ics (lo genera el build, ver vite.config.js) → «Añadir al calendario».
+   - iPhone/iPad: el archivo /boda.ics o /boda-zh.ics (lo genera el build, ver vite.config.js) → «Añadir al calendario».
    - Android: intent de «nuevo evento» del calendario del teléfono (Google Calendar, Samsung…);
      si no hay app de calendario, Chrome abre Google Calendar en la web.
    - PC: Google Calendar en la web. */
@@ -61,21 +96,34 @@ const ua = typeof navigator === 'object' ? navigator.userAgent : '';
 const esIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && typeof document === 'object' && 'ontouchend' in document);
 const esAndroid = /Android/i.test(ua);
 const extra = (t, k, v) => `${t}.${k}=${encodeURIComponent(v)};`;
-export const calendario = esIOS
-  ? { url: '/boda.ics', nuevaPestana: false }
-  : esAndroid
-    ? {
-      url: 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;' +
-        extra('S', 'title', evento.titulo) + extra('S', 'eventLocation', evento.lugar) + extra('S', 'description', evento.detalles) +
-        `l.beginTime=${+instante};l.endTime=${+fin};` + extra('S', 'browser_fallback_url', googleCalendarUrl) + 'end',
-      nuevaPestana: false
-    }
-    : { url: googleCalendarUrl, nuevaPestana: true };
+export const tituloEvento = idioma => (idioma === 'zh' ? `${nombres.pareja} 的婚礼` : `Boda de ${nombres.pareja}`);
+
+export function calendarioEn(idioma) {
+  const datos = datosEn(idioma);
+  const evento = {
+    titulo: tituloEvento(idioma),
+    lugar: lugarTexto(datos.eventos[0]),
+    detalles: datos.eventos.map(e => `${e.titulo}: ${e.hora} — ${lugarTexto(e)}${e.mapsUrl ? '\n' + e.mapsUrl : ''}`).join('\n')
+  };
+  const web = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(evento.titulo) +
+    `&dates=${utc(instante)}/${utc(fin)}` +
+    '&location=' + encodeURIComponent(evento.lugar) + '&details=' + encodeURIComponent(evento.detalles);
+  if (esIOS) return { url: idioma === 'es' ? '/boda.ics' : `/boda-${idioma}.ics`, nuevaPestana: false };
+  if (esAndroid) return {
+    url: 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;' +
+      extra('S', 'title', evento.titulo) + extra('S', 'eventLocation', evento.lugar) + extra('S', 'description', evento.detalles) +
+      `l.beginTime=${+instante};l.endTime=${+fin};` + extra('S', 'browser_fallback_url', web) + 'end',
+    nuevaPestana: false
+  };
+  return { url: web, nuevaPestana: true };
+}
 
 /* WhatsApp: el número se muestra como está en boda.json y el enlace usa solo los dígitos. */
 const numeroWa = (C.contacto.whatsapp || '').replace(/\D/g, '');
 const wa = texto => `https://wa.me/${numeroWa}?text=${encodeURIComponent(texto)}`;
-export const whatsappUrl = numeroWa ? wa(`¡Hola! Tengo una consulta sobre la boda de ${nombres.pareja}.`) : '';
+export const whatsappEn = idioma => !numeroWa ? '' : wa(idioma === 'zh'
+  ? `你好！我想咨询一下${nombres.pareja}婚礼的事。`
+  : `¡Hola! Tengo una consulta sobre la boda de ${nombres.pareja}.`);
 
 
 /* Confirmación (siempre en el formulario de la invitación, que guarda en la hoja de Google):
