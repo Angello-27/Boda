@@ -23,12 +23,13 @@ export default function Confirmar() {
   return (
     <section id="confirmar" className="sec rsvp">
       <div className="rsvp-in">
-        <SobreAbierto />
-        <div className="papel tarjeta rev d1">
-          <h2>Confirmar asistencia</h2>
-          <p>Agradecemos que confirmes<br />{que} antes del {fecha.limite}</p>
-          {boton}
-        </div>
+        <SobreAbierto>
+          <div className="papel tarjeta">
+            <h2>Confirmar asistencia</h2>
+            <p>Agradecemos que confirmes {que} antes del {fecha.limite}</p>
+            {boton}
+          </div>
+        </SobreAbierto>
       </div>
       {confirmacion.tipo === 'formulario' && (
         <Modal abierto={abierto} alCerrar={() => setAbierto(false)} titulo="Confirmar asistencia" ancho>

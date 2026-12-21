@@ -16,6 +16,7 @@
   "secciones": [
     "inicio",
     "nosotros",
+    "historia",
     "fecha",
     "lugares",
     "itinerario",
@@ -58,8 +59,15 @@
   },
   "fotos": {
     "sobre": "fotos/novios-recorte.webp",
+    "carta": { "src": "fotos/historia-1.webp", "enfoque": "50% 30%" },
     "novios": [
       "fotos/novios-atardecer.jpg"
+    ],
+    "historia": [
+      { "src": "fotos/historia-1.webp", "pie": "Donde todo empezó" },
+      { "src": "fotos/historia-2.webp", "pie": "Nuestras noches" },
+      { "src": "fotos/historia-3.webp", "pie": "Tú y yo", "enfoque": "50% 46%", "zoom": 1.05 },
+      { "src": "fotos/historia-4.webp", "pie": "Siempre juntos", "enfoque": "58% 54%", "zoom": 2.7 }
     ]
   },
   "frase": {

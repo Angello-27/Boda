@@ -1,6 +1,5 @@
 /* Regalos: mensaje, código QR para transferir y, si hay, los datos de la cuenta. */
 import C from '../lib/boda';
-import { Flor } from '../components/Ciruelo';
 
 export default function Regalos() {
   const r = C.regalos;
@@ -18,7 +17,6 @@ export default function Regalos() {
         <div className="regalo-col">
           {qr && (
             <div className="papel qr rev zoom d1">
-              <Flor className="qr-flor" />
               <h2>Código QR</h2>
               <p>Escanéalo desde la aplicación de tu banco</p>
               <div className="qr-marco"><img src={qr} alt="Código QR para enviar tu regalo" /></div>
