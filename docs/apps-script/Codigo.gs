@@ -13,13 +13,14 @@ const FECHA_LIMITE = '2027-01-10';           // último día para confirmar o ca
 const ZONA = 'America/La_Paz';
 const MAX_SIN_CODIGO = 4;                    // personas que puede confirmar quien abre la invitación sin enlace personal
 
-// ===== Nombres de pestañas y columnas (la fila 1 de «Invitados» debe tener estos encabezados) =====
+// ===== Nombres de pestañas y columnas (la fila 1 de «Invitados» debe tener estos encabezados; el orden es libre) =====
 const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', SIN_ENLACE = 'Sin enlace';
 const COL = {
-  codigo: 'Código', invitacion: 'Invitación', personas: 'Personas', pases: 'Pases', grupo: 'Grupo',
-  telefono: 'Teléfono', notas: 'Notas', enlace: 'Enlace', whatsapp: 'WhatsApp',
-  estado: 'Estado', asistiran: 'Asistirán', mensaje: 'Mensaje', respondio: 'Respondió el'
+  invitacion: 'Invitación', pases: 'Pases', whatsapp: 'WhatsApp', estado: 'Estado', asistiran: 'Asistirán',
+  mensaje: 'Mensaje', respondio: 'Respondió el', codigo: 'Código', enlace: 'Enlace'
 };
+// Columnas opcionales: si existen se usan para el formato, si no, no pasa nada.
+const OPCIONAL = { lado: 'De parte de', grupo: 'Grupo', notas: 'Notas' };
 
 // ---------- Menú de la hoja ----------
 function onOpen() {
@@ -30,7 +31,8 @@ function onOpen() {
     .addToUi();
 }
 
-/* Completa Código (si falta), Enlace, WhatsApp y Estado de cada fila con «Invitación».
+/* Completa Código (si falta), Enlace y Estado de cada fila con «Invitación», y convierte el número de
+   la columna WhatsApp en un enlace que abre el chat con la invitación ya escrita (solo falta pulsar enviar).
    Se puede ejecutar todas las veces que haga falta: los códigos existentes no cambian. */
 function generarEnlaces() {
   const { sh, c, datos } = leer_();
@@ -39,7 +41,7 @@ function generarEnlaces() {
   const ricos = [];
   datos.forEach(f => {
     const nombre = texto_(f[c.invitacion]);
-    if (!nombre) { ricos.push([SpreadsheetApp.newRichTextValue().setText('').build()]); return; }
+    if (!nombre) { ricos.push([SpreadsheetApp.newRichTextValue().setText(texto_(f[c.whatsapp])).build()]); return; }
     let cod = texto_(f[c.codigo]).toUpperCase();
     if (!cod) { do { cod = codigoNuevo_(); } while (usados.has(cod)); usados.add(cod); }
     const pases = Math.max(1, parseInt(f[c.pases], 10) || 1);
@@ -48,12 +50,13 @@ function generarEnlaces() {
     f[c.pases] = pases;
     f[c.enlace] = enlace;
     if (!texto_(f[c.estado])) f[c.estado] = 'Pendiente';
-    const tel = texto_(f[c.telefono]).replace(/\D/g, '');
+    const numero = texto_(f[c.whatsapp]);
+    const tel = numero.replace(/\D/g, '');
     const msg = `¡Hola, ${nombre}! Con mucho cariño te invitamos a nuestra boda. ` +
       `Hemos reservado ${pases} ${pases === 1 ? 'pase' : 'pases'} para ti. Abre tu invitación aquí: ${enlace}`;
     ricos.push([tel
-      ? SpreadsheetApp.newRichTextValue().setText('Enviar por WhatsApp').setLinkUrl(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`).build()
-      : SpreadsheetApp.newRichTextValue().setText('Falta teléfono').build()]);
+      ? SpreadsheetApp.newRichTextValue().setText(numero).setLinkUrl(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`).build()
+      : SpreadsheetApp.newRichTextValue().setText('').build()]);
   });
   sh.getRange(2, 1, datos.length, datos[0].length).setValues(datos);
   sh.getRange(2, c.whatsapp + 1, datos.length, 1).setRichTextValues(ricos);
@@ -61,43 +64,44 @@ function generarEnlaces() {
   actualizarResumen();
 }
 
-/* Estilo de «Invitados»: encabezado vino fijo, filas alternadas, columnas a la medida, colores por Estado
-   (verde Sí, rojo No, amarillo Pendiente) y por «De parte de» (rosa novia, celeste novio), y filtro.
+/* Estilo de «Invitados»: encabezado verde pistacho fijo, filas alternadas en gris, sin negritas salvo
+   «Pases»; la invitación se escribe en vino si es de la novia y en azul si es del novio; el Estado se
+   colorea en el texto (verde Sí, rojo No, ámbar Pendiente). Columnas a la medida y filtro.
    Se puede repetir sin problema (menú Boda → Dar formato a la hoja). */
 function darFormato() {
   const { sh, c } = leer_();
-  const filas = Math.max(sh.getLastRow(), 2), cols = sh.getLastColumn();
+  const filas = Math.max(sh.getLastRow(), 2), cols = sh.getLastColumn(), n = filas - 1;
+  const col = i => sh.getRange(2, i + 1, n, 1);
   const todo = sh.getRange(1, 1, filas, cols);
-  todo.setFontFamily('Arial').setFontSize(11).setVerticalAlignment('middle');
+  todo.setFontFamily('Arial').setFontSize(11).setFontWeight('normal').setFontColor('#3c3c3c')
+    .setVerticalAlignment('middle').setBackground(null).setBorder(false, false, false, false, false, false);
   sh.setFrozenRows(1);
   sh.setRowHeight(1, 34);
-  sh.getRange(1, 1, 1, cols).setBackground('#873a33').setFontColor('#ffffff').setFontWeight('bold').setHorizontalAlignment('center');
+  sh.getRange(1, 1, 1, cols).setBackground('#b9d98e').setFontColor('#2f4a1c').setFontWeight('bold').setHorizontalAlignment('center');
   sh.getBandings().forEach(b => b.remove());
-  sh.getRange(2, 1, filas - 1, cols).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false)
-    .setFirstRowColor('#ffffff').setSecondRowColor('#fbf5f3');
-  [c.codigo, c.pases, c.estado, c.asistiran, c.respondio].forEach(i => sh.getRange(2, i + 1, filas - 1, 1).setHorizontalAlignment('center'));
-  sh.getRange(2, c.codigo + 1, filas - 1, 1).setFontFamily('Roboto Mono').setFontWeight('bold');
-  sh.getRange(2, c.invitacion + 1, filas - 1, 1).setFontWeight('bold');
-  sh.getRange(2, c.respondio + 1, filas - 1, 1).setNumberFormat('dd/mm/yyyy hh:mm');
-  sh.getRange(2, c.mensaje + 1, filas - 1, 1).setWrap(true);
-  const anchos = { codigo: 80, invitacion: 260, personas: 220, pases: 60, grupo: 150, telefono: 130, notas: 240,
-    enlace: 160, whatsapp: 160, estado: 95, asistiran: 85, mensaje: 280, respondio: 130 };
-  Object.keys(anchos).forEach(k => sh.setColumnWidth(c[k] + 1, anchos[k]));
-  sh.getRange(2, c.enlace + 1, filas - 1, 1).setWrap(false).setFontColor('#6d6159');
+  sh.getRange(2, 1, n, cols).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false)
+    .setFirstRowColor('#ffffff').setSecondRowColor('#f3f3f3');
+  col(c.pases).setFontWeight('bold');
+  [c.pases, c.estado, c.asistiran, c.respondio, c.codigo, c.lado].filter(i => i >= 0).forEach(i => col(i).setHorizontalAlignment('center'));
+  col(c.codigo).setFontFamily('Roboto Mono');
+  col(c.respondio).setNumberFormat('dd/mm/yyyy hh:mm');
+  col(c.mensaje).setWrap(true);
+  col(c.enlace).setFontColor('#8a8a8a');
+  if (c.notas >= 0) col(c.notas).setFontStyle('italic').setFontColor('#9a6b2f');
+  const anchos = { invitacion: 280, pases: 60, whatsapp: 140, estado: 95, asistiran: 85, mensaje: 280, respondio: 130,
+    codigo: 80, enlace: 170, lado: 105, grupo: 150, notas: 260 };
+  Object.keys(anchos).forEach(k => { if (c[k] >= 0) sh.setColumnWidth(c[k] + 1, anchos[k]); });
 
-  // Colores condicionales
+  // Colores en el texto (sin pintar celdas)
+  const letra = rango => SpreadsheetApp.newConditionalFormatRule().setRanges([rango]);
   const reglas = [];
-  const est = sh.getRange(2, c.estado + 1, filas - 1, 1);
-  [['Sí', '#d9ead3', '#274e13'], ['No', '#f4cccc', '#990000'], ['Pendiente', '#fff2cc', '#7f6000']].forEach(([t, fondo, letra]) =>
-    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(t).setBackground(fondo).setFontColor(letra).setBold(true).setRanges([est]).build()));
-  const enc = sh.getRange(1, 1, 1, cols).getValues()[0].map(s => texto_(s));
-  const lado = enc.indexOf('De parte de');
-  if (lado >= 0) {
-    const r = sh.getRange(2, lado + 1, filas - 1, 1);
-    sh.setColumnWidth(lado + 1, 110);
-    r.setHorizontalAlignment('center');
-    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Novia').setBackground('#f8dce2').setFontColor('#873a33').setRanges([r]).build());
-    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Novio').setBackground('#d6e6f5').setFontColor('#1c4587').setRanges([r]).build());
+  [['Sí', '#38761d'], ['No', '#b02a2a'], ['Pendiente', '#b7791f']].forEach(([t, color]) =>
+    reglas.push(letra(col(c.estado)).whenTextEqualTo(t).setFontColor(color).build()));
+  if (c.lado >= 0) {
+    const L = String.fromCharCode(65 + c.lado);   // letra de la columna «De parte de» (A–Z)
+    const rangos = [col(c.invitacion), col(c.lado)];
+    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(`=$${L}2="Novia"`).setFontColor('#873a33').setRanges(rangos).build());
+    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(`=$${L}2="Novio"`).setFontColor('#1c4587').setRanges(rangos).build());
   }
   sh.setConditionalFormatRules(reglas);
   if (!sh.getFilter()) todo.createFilter();
@@ -218,6 +222,7 @@ function leer_() {
     if (i < 0) throw new Error(`Falta la columna «${COL[k]}» en la fila 1 de «${HOJA}».`);
     c[k] = i;
   });
+  Object.keys(OPCIONAL).forEach(k => { c[k] = enc.indexOf(OPCIONAL[k]); });
   const n = sh.getLastRow() - 1;
   const datos = n > 0 ? sh.getRange(2, 1, n, enc.length).getValues() : [];
   return { sh, c, datos };

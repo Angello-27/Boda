@@ -101,6 +101,8 @@ function Invitacion() {
 
   function alAbrir() {
     setAbierta(true);
+    // La canción empieza con el toque que abre el sobre (los navegadores solo dejan sonar audio tras un toque).
+    document.getElementById('cancion')?.play().catch(() => {});
     if (!quieto) {
       setLluvia(true);
       setTimeout(() => setLluvia(false), 11500);
