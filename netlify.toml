@@ -15,3 +15,10 @@
   for = "/app/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Evento para «Añádelo a tu calendario» (iPhone/iPad lo abren en Calendario).
+[[headers]]
+  for = "/boda.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Content-Disposition = "inline; filename=boda.ics"

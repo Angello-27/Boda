@@ -1,9 +1,11 @@
-/* Confirmar asistencia. Con hoja de confirmaciones (código en el enlace) el invitado responde aquí mismo:
-   ¿asistirá?, cuántos de sus pases usará y un mensaje; la hoja no acepta más personas que sus pases.
-   Si vuelve, ve lo que ya respondió y puede cambiarlo hasta la fecha límite.
-   Sin hoja, confirma por WhatsApp (o correo) con el mensaje ya escrito. */
+/* Confirmar asistencia, siempre con el formulario de la invitación, que guarda en la hoja de Google:
+   ¿asistirá?, cuántas personas y un mensaje.
+   - Con enlace personal (?i=CÓDIGO): la hoja no acepta más personas que sus pases; si vuelve, ve lo que
+     respondió y puede cambiarlo hasta la fecha límite.
+   - Sin código: escribe su nombre; la respuesta va a la pestaña «Sin enlace» de la hoja.
+   WhatsApp solo aparece como ayuda si algo falla. */
 import { useEffect, useState } from 'react';
-import { fecha, invitado, confirmacion, whatsappUrl, consultarInvitacion, enviarRespuesta } from '../lib/boda';
+import { fecha, invitado, confirmacion, whatsappUrl, consultarInvitacion, enviarRespuesta, MAX_SIN_CODIGO } from '../lib/boda';
 import SobreAbierto from '../components/SobreAbierto';
 import Modal from '../components/Modal';
 import Icono from '../components/Iconos';
@@ -12,7 +14,8 @@ import { aviso } from '../components/Aviso';
 const pasesTexto = n => (n === 1 ? '1 pase' : `${n} pases`);
 const personasTexto = n => (n === 1 ? '1 persona' : `${n} personas`);
 
-function Formulario({ pases, previa, alGuardar }) {
+function Formulario({ pases, previa, alGuardar, pedirNombre = false }) {
+  const [nombre, setNombre] = useState(previa?.nombre || invitado.nombre || '');
   const [asiste, setAsiste] = useState(previa?.estado === 'Sí' ? true : previa?.estado === 'No' ? false : null);
   const [cuantos, setCuantos] = useState(previa?.asistiran || pases);
   const [mensaje, setMensaje] = useState(previa?.mensaje || '');
@@ -20,10 +23,10 @@ function Formulario({ pases, previa, alGuardar }) {
 
   async function enviar(e) {
     e.preventDefault();
-    if (asiste === null) return;
+    if (asiste === null || (pedirNombre && !nombre.trim())) return;
     setEstado('enviando');
     try {
-      const r = await enviarRespuesta({ asiste, pases: asiste ? cuantos : 0, mensaje });
+      const r = await enviarRespuesta({ asiste, pases: asiste ? cuantos : 0, mensaje, nombre: nombre.trim() });
       if (r.ok) { alGuardar(r); return; }
       if (r.error === 'cerrado') { setEstado('cerrado'); return; }
       if (r.error === 'pases' && r.pases) setCuantos(c => Math.min(c, r.pases));
@@ -35,6 +38,12 @@ function Formulario({ pases, previa, alGuardar }) {
 
   return (
     <form className="rsvp-form" onSubmit={enviar}>
+      {pedirNombre && (
+        <label className="campo">
+          <span>Tu nombre y apellido</span>
+          <input type="text" required maxLength="80" autoComplete="name" value={nombre} onChange={e => setNombre(e.target.value)} />
+        </label>
+      )}
       <fieldset>
         <legend>¿Podrás acompañarnos?</legend>
         <div className="opciones">
@@ -50,7 +59,7 @@ function Formulario({ pases, previa, alGuardar }) {
       {asiste && pases > 1 && (
         <fieldset>
           <legend>¿Cuántas personas vendrán?</legend>
-          <p className="ayuda">Tu invitación es para {personasTexto(pases)}.</p>
+          {!pedirNombre && <p className="ayuda">Tu invitación es para {personasTexto(pases)}.</p>}
           <div className="cuantos">
             {Array.from({ length: pases }, (_, i) => i + 1).map(n => (
               <button type="button" key={n} className={cuantos === n ? 'elegida' : ''} aria-pressed={cuantos === n}
@@ -80,7 +89,7 @@ function Formulario({ pases, previa, alGuardar }) {
         </p>
       )}
 
-      <button type="submit" className="btn principal enviar" disabled={asiste === null || estado === 'enviando' || estado === 'cerrado'}>
+      <button type="submit" className="btn principal enviar" disabled={asiste === null || (pedirNombre && !nombre.trim()) || estado === 'enviando' || estado === 'cerrado'}>
         {estado === 'enviando' ? 'Enviando…' : 'Enviar mi respuesta'}
       </button>
     </form>
@@ -137,31 +146,64 @@ function ConHoja() {
   );
 }
 
-function SinHoja() {
-  const { pases } = invitado;
-  const que = pases ? (pases === 1 ? 'tu pase' : `tus ${pases} pases`) : 'tu asistencia';
-  let boton;
-  if (confirmacion.tipo === 'whatsapp') {
-    boton = <a className="btn principal" href={confirmacion.url} target="_blank" rel="noopener"><Icono nombre="whatsapp" className="btn-ico" />Confirmar por WhatsApp</a>;
-  } else if (confirmacion.tipo === 'correo') {
-    boton = <a className="btn principal" href={confirmacion.url}><Icono nombre="confirmar" className="btn-ico" />Confirmar por correo</a>;
-  } else {
-    boton = <button type="button" className="btn principal" onClick={() => aviso('Pronto habilitaremos la confirmación')}>Confirmar aquí</button>;
-  }
+/* Enlace sin código: el invitado escribe su nombre. Lo que respondió se recuerda en este teléfono. */
+const GUARDADO = 'boda-confirmacion';
+function Abierta() {
+  const [datos, setDatos] = useState(() => { try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch { return null; } });
+  const [abierto, setAbierto] = useState(false);
+  const [gracias, setGracias] = useState(false);
+  const guardar = r => {
+    setDatos(r); setGracias(true);
+    try { localStorage.setItem(GUARDADO, JSON.stringify(r)); } catch { /* sin almacenamiento: no pasa nada */ }
+  };
+  let texto;
+  if (datos?.estado === 'Sí') texto = <>¡Gracias, {datos.nombre}! Confirmaste <b>{personasTexto(datos.asistiran)}</b>.</>;
+  else if (datos?.estado === 'No') texto = <>Nos avisaste que no podrás venir. ¡Te vamos a extrañar!</>;
+  else texto = <>Agradecemos que confirmes tu asistencia antes del {fecha.limite}</>;
+  return (
+    <>
+      <div className="papel tarjeta">
+        <h2>Confirmar asistencia</h2>
+        <p>{texto}</p>
+        <button type="button" className="btn principal" onClick={() => { setGracias(false); setAbierto(true); }}>
+          <Icono nombre="confirmar" className="btn-ico" />{datos ? 'Cambiar mi respuesta' : 'Confirmar aquí'}
+        </button>
+      </div>
+      <Modal abierto={abierto} alCerrar={() => setAbierto(false)} titulo="Confirmar asistencia" className="rsvp-modal">
+        {gracias ? (
+          <div className="rsvp-gracias">
+            <p className="grande">{datos?.estado === 'Sí' ? '¡Te esperamos!' : '¡Gracias por avisarnos!'}</p>
+            <p>{datos?.estado === 'Sí' ? <>Guardamos tu respuesta: {personasTexto(datos.asistiran)}.</> : <>Guardamos tu respuesta. Te llevaremos en el corazón ese día.</>}</p>
+            <button type="button" className="btn principal" onClick={() => setAbierto(false)}>Listo</button>
+          </div>
+        ) : (
+          <Formulario pedirNombre pases={MAX_SIN_CODIGO} previa={datos} alGuardar={guardar} />
+        )}
+      </Modal>
+    </>
+  );
+}
+
+/* Todavía no está conectada la hoja (confirmacion.scriptUrl vacío). */
+function Pendiente() {
   return (
     <div className="papel tarjeta">
       <h2>Confirmar asistencia</h2>
-      <p>Agradecemos que confirmes {que} antes del {fecha.limite}</p>
-      {boton}
+      <p>Agradecemos que confirmes tu asistencia antes del {fecha.limite}</p>
+      <button type="button" className="btn principal" onClick={() => aviso('Muy pronto podrás confirmar aquí')}>
+        <Icono nombre="confirmar" className="btn-ico" />Confirmar aquí
+      </button>
     </div>
   );
 }
+
+const PORTIPO = { hoja: ConHoja, abierta: Abierta, pendiente: Pendiente };
 
 export default function Confirmar() {
   return (
     <section id="confirmar" className="sec rsvp">
       <div className="rsvp-in">
-        <SobreAbierto>{confirmacion.tipo === 'hoja' ? <ConHoja /> : <SinHoja />}</SobreAbierto>
+        <SobreAbierto>{(() => { const Tarjeta = PORTIPO[confirmacion.tipo]; return <Tarjeta />; })()}</SobreAbierto>
       </div>
     </section>
   );

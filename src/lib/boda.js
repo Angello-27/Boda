@@ -42,46 +42,50 @@ export const comoLlegarUrl = ev => ev.lat
 
 const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
 const lugarTexto = ev => `${ev.nombre ? ev.nombre + ', ' : ''}${ev.direccion}, ${ev.ciudad}`;
-export const calendarioUrl = (() => {
-  const [ev1] = C.eventos;
-  const detalles = C.eventos.map(e => `${e.titulo}: ${e.hora} — ${lugarTexto(e)}${e.mapsUrl ? '\n' + e.mapsUrl : ''}`).join('\n');
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(`Boda de ${nombres.pareja}`) +
-    `&dates=${utc(instante)}/${utc(new Date(+instante + C.duracionHoras * 36e5))}` +
-    '&location=' + encodeURIComponent(lugarTexto(ev1)) + '&details=' + encodeURIComponent(detalles);
-})();
+const fin = new Date(+instante + C.duracionHoras * 36e5);
+const evento = {
+  titulo: `Boda de ${nombres.pareja}`,
+  lugar: lugarTexto(C.eventos[0]),
+  detalles: C.eventos.map(e => `${e.titulo}: ${e.hora} — ${lugarTexto(e)}${e.mapsUrl ? '\n' + e.mapsUrl : ''}`).join('\n')
+};
+const googleCalendarUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(evento.titulo) +
+  `&dates=${utc(instante)}/${utc(fin)}` +
+  '&location=' + encodeURIComponent(evento.lugar) + '&details=' + encodeURIComponent(evento.detalles);
+
+/* «Añádelo a tu calendario»: en cada teléfono se abre su propia app con el evento ya escrito; solo hay que guardar.
+   - iPhone/iPad: el archivo /boda.ics (lo genera el build, ver vite.config.js) → «Añadir al calendario».
+   - Android: intent de «nuevo evento» del calendario del teléfono (Google Calendar, Samsung…);
+     si no hay app de calendario, Chrome abre Google Calendar en la web.
+   - PC: Google Calendar en la web. */
+const ua = typeof navigator === 'object' ? navigator.userAgent : '';
+const esIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && typeof document === 'object' && 'ontouchend' in document);
+const esAndroid = /Android/i.test(ua);
+const extra = (t, k, v) => `${t}.${k}=${encodeURIComponent(v)};`;
+export const calendario = esIOS
+  ? { url: '/boda.ics', nuevaPestana: false }
+  : esAndroid
+    ? {
+      url: 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;' +
+        extra('S', 'title', evento.titulo) + extra('S', 'eventLocation', evento.lugar) + extra('S', 'description', evento.detalles) +
+        `l.beginTime=${+instante};l.endTime=${+fin};` + extra('S', 'browser_fallback_url', googleCalendarUrl) + 'end',
+      nuevaPestana: false
+    }
+    : { url: googleCalendarUrl, nuevaPestana: true };
 
 /* WhatsApp: el número se muestra como está en boda.json y el enlace usa solo los dígitos. */
 const numeroWa = (C.contacto.whatsapp || '').replace(/\D/g, '');
 const wa = texto => `https://wa.me/${numeroWa}?text=${encodeURIComponent(texto)}`;
 export const whatsappUrl = numeroWa ? wa(`¡Hola! Tengo una consulta sobre la boda de ${nombres.pareja}.`) : '';
 
-const mailto = (asunto, cuerpo) => `mailto:${C.contacto.correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-export const correoUrl = C.contacto.correo ? mailto(`Boda ${nombres.pareja}`, '¡Hola! ') : '';
 
-/* Confirmación:
-   - con hoja (confirmacion.scriptUrl) y código en el enlace: formulario propio que guarda en Google Sheets;
-   - si no, WhatsApp con el mensaje ya redactado (o correo, si no hay número). */
+/* Confirmación (siempre en el formulario de la invitación, que guarda en la hoja de Google):
+   - 'hoja': enlace personal (?i=CÓDIGO) → la hoja conoce sus pases y su respuesta anterior;
+   - 'abierta': enlace sin código → el invitado escribe su nombre (va a la pestaña «Sin enlace» de la hoja);
+   - 'pendiente': todavía no hay hoja (confirmacion.scriptUrl vacío).
+   WhatsApp queda solo para dudas (soporte), no para confirmar. */
 const scriptUrl = (C.confirmacion.scriptUrl || '').trim();
-export const confirmacion = (() => {
-  if (scriptUrl && codigo) return { tipo: 'hoja' };
-  if (numeroWa) {
-    return {
-      tipo: 'whatsapp',
-      url: wa(`¡Hola ${nombres.pareja}! Confirmo mi asistencia a su boda.` +
-        (invitado.nombre ? `\nNombre: ${invitado.nombre}` : '') +
-        (invitado.pases ? `\nPases: ${invitado.pases}` : ''))
-    };
-  }
-  if (C.contacto.correo) {
-    return {
-      tipo: 'correo',
-      url: mailto(`Confirmo asistencia — Boda ${nombres.pareja}`,
-        `¡Hola ${nombres.pareja}!\n\nConfirmo mi asistencia a su boda.\n\n` +
-        `Nombre: ${invitado.nombre}\nNúmero de pases: ${invitado.pases || ''}\n\n¡Nos vemos!`)
-    };
-  }
-  return { tipo: 'ninguno', url: '' };
-})();
+export const MAX_SIN_CODIGO = Math.max(1, C.confirmacion.maxSinCodigo || 4);
+export const confirmacion = { tipo: !scriptUrl ? 'pendiente' : codigo ? 'hoja' : 'abierta' };
 
 /* Hoja de confirmaciones (Apps Script). GET consulta la invitación; POST guarda la respuesta.
    El POST va como text/plain para que el navegador no haga una consulta previa (CORS). */
@@ -91,7 +95,7 @@ async function pedir(opciones) {
   return r.json();
 }
 export const consultarInvitacion = () => pedir();
-export const enviarRespuesta = ({ asiste, pases, mensaje }) =>
-  pedir({ method: 'POST', body: JSON.stringify({ i: codigo, asiste, pases, mensaje }) });
+export const enviarRespuesta = ({ asiste, pases, mensaje, nombre }) =>
+  pedir({ method: 'POST', body: JSON.stringify(codigo ? { i: codigo, asiste, pases, mensaje } : { nombre, asiste, pases, mensaje }) });
 
 export default C;

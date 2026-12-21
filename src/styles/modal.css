@@ -26,6 +26,9 @@
 .modal.visor-modal .modal-cuerpo { display: flex; flex-direction: column; align-items: center; padding: 0; overflow: visible; }
 .visor { margin: 0; padding: 12px 12px 0; background: var(--papel); border-radius: 3px; rotate: -1deg; box-shadow: 0 24px 50px rgba(0, 0, 0, .45); text-align: center; }
 .visor .foto-grande { display: block; width: auto; height: auto; max-width: calc(96vw - 24px); max-height: calc(100dvh - 230px); object-fit: contain; margin: 0 auto; padding: 0; border-radius: 2px; }
+.zoom-foto { overflow: hidden; touch-action: none; border-radius: 2px; }
+.zoom-foto img { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transform-origin: center; will-change: transform; }
+.visor-pista { margin-top: 12px; font-style: italic; font-size: 1.05rem; color: rgba(255, 255, 255, .85); text-align: center; }
 .visor figcaption { padding: 10px 8px 16px; font-family: var(--fuente-titulo); font-size: 2rem; line-height: 1.2; color: var(--vino); }
 .visor-ctrl { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 20px; font-weight: 600; font-size: 1.2rem; color: #fff; }
 .visor-ctrl button { width: 60px; height: 60px; border-radius: 50%; border: 0; background: rgba(253, 251, 248, .95); color: var(--vino-osc); font-size: 2.4rem; line-height: 1; padding-bottom: 6px; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
@@ -51,8 +54,9 @@
 .rsvp-form button.elegida span { color: var(--ciruelo-claro); }
 .rsvp-form .campo { display: grid; gap: 8px; text-align: left; font-weight: 600; font-size: 1.1rem; color: var(--vino-osc); }
 .rsvp-form .campo small { font-weight: 400; color: var(--tinta-suave); }
-.rsvp-form textarea { width: 100%; padding: 12px 14px; border: 1.5px solid rgba(198, 164, 92, .75); border-radius: 12px; background: #fff; font: inherit; font-weight: 400; font-size: 1.15rem; color: var(--tinta); resize: vertical; }
-.rsvp-form textarea:focus { outline: 2px solid var(--ciruelo-osc); outline-offset: 1px; }
+.rsvp-form textarea, .rsvp-form input { width: 100%; padding: 12px 14px; border: 1.5px solid rgba(198, 164, 92, .75); border-radius: 12px; background: #fff; font: inherit; font-weight: 400; font-size: 1.15rem; color: var(--tinta); resize: vertical; }
+.rsvp-form input { min-height: 50px; }
+.rsvp-form textarea:focus, .rsvp-form input:focus { outline: 2px solid var(--ciruelo-osc); outline-offset: 1px; }
 .rsvp-form .enviar { margin: 0; width: 100%; justify-content: center; }
 .rsvp-form .enviar:disabled { opacity: .45; cursor: default; transform: none; }
 .rsvp-error { padding: 12px 14px; border-radius: 12px; background: #fbe9e9; font-size: 1.05rem; line-height: 1.4; color: #7a1f1f; }

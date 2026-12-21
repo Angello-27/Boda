@@ -1,4 +1,5 @@
-/* Código de vestimenta. */
+/* Código de vestimenta. Los tonos que no se recomiendan (vestimenta.evitar) van en círculos dentro del
+   cuadro terracota: sobre el papel blanco el blanco, el marfil y el crema no se distinguirían. */
 import C from '../lib/boda';
 import Icono from '../components/Iconos';
 import { RamaFoto } from '../components/Ciruelo';
@@ -13,6 +14,16 @@ export default function Vestimenta() {
           <Icono nombre="ropa" dibujar />
           <h2>{v.tipo}</h2>
           <p className="det">{v.detalle}</p>
+          {v.evitar?.length > 0 && (
+            <div className="evitar">
+              <p>Tonos que no recomendamos</p>
+              <ul>
+                {v.evitar.map(t => (
+                  <li key={t.nombre}><i style={{ background: t.color }} aria-hidden="true" /><span>{t.nombre}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
           {v.ideasUrl && (
             <>
               <p>Te dejamos algunas ideas aquí:</p>

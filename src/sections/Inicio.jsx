@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import C, { nombres, calendarioUrl } from '../lib/boda';
+import C, { nombres, calendario } from '../lib/boda';
 import SobreAbierto from '../components/SobreAbierto';
 import { RamaFoto } from '../components/Ciruelo';
 
@@ -42,7 +42,7 @@ export default function Inicio() {
             </p>
             <p className="honor">Tenemos el honor de invitarte a nuestra boda.</p>
           </div>
-          <a className="placa rev zoom d3" href={calendarioUrl} target="_blank" rel="noopener">
+          <a className="placa rev zoom d3" href={calendario.url} {...(calendario.nuevaPestana ? { target: '_blank', rel: 'noopener' } : {})}>
             <img src="/assets/placa.png" alt="" /><span>Añádelo<br />a tu<br />calendario</span>
           </a>
         </div>

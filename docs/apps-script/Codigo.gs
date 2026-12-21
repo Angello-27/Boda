@@ -8,12 +8,13 @@
  */
 
 // ===== Ajustes =====
-const SITIO = 'https://SITIO.netlify.app';  // dirección de la invitación, sin «/» al final
+const SITIO = 'https://zhou-y-abigail.netlify.app';  // dirección de la invitación, sin «/» al final
 const FECHA_LIMITE = '2027-01-10';           // último día para confirmar o cambiar la respuesta (hora de Bolivia)
 const ZONA = 'America/La_Paz';
+const MAX_SIN_CODIGO = 4;                    // personas que puede confirmar quien abre la invitación sin enlace personal
 
 // ===== Nombres de pestañas y columnas (la fila 1 de «Invitados» debe tener estos encabezados) =====
-const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen';
+const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', SIN_ENLACE = 'Sin enlace';
 const COL = {
   codigo: 'Código', invitacion: 'Invitación', personas: 'Personas', pases: 'Pases', grupo: 'Grupo',
   telefono: 'Teléfono', notas: 'Notas', enlace: 'Enlace', whatsapp: 'WhatsApp',
@@ -66,7 +67,8 @@ function doGet(e) {
   return json_(Object.assign({ ok: true }, publico_(r)));
 }
 
-/* POST {i, asiste: true|false, pases, mensaje} → guarda la respuesta (la última es la que vale). */
+/* POST {i, asiste: true|false, pases, mensaje} → guarda la respuesta (la última es la que vale).
+   Sin código (enlace general): POST {nombre, asiste, pases, mensaje} → una fila nueva en «Sin enlace». */
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'datos' }); }
@@ -74,6 +76,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    if (!limpiar_(d.i)) return guardarSinEnlace_(d);
     const r = buscar_(limpiar_(d.i));
     if (!r) return json_({ ok: false, error: 'codigo' });
     const asiste = d.asiste === true;
@@ -99,6 +102,33 @@ function doPost(e) {
   }
 }
 
+/* Respuesta de quien abrió la invitación sin enlace personal: no hay pases que controlar, así que se anota
+   aparte para que los novios la revisen (y, si quieren, la pasen a «Invitados»). */
+function guardarSinEnlace_(d) {
+  const nombre = seguro_(texto_(d.nombre).slice(0, 80));
+  if (!nombre) return json_({ ok: false, error: 'nombre' });
+  const asiste = d.asiste === true;
+  let cant = 0;
+  if (asiste) {
+    cant = parseInt(d.pases, 10);
+    if (!(cant >= 1 && cant <= MAX_SIN_CODIGO)) return json_({ ok: false, error: 'pases', pases: MAX_SIN_CODIGO });
+  }
+  const mensaje = seguro_(String(d.mensaje || '').trim().slice(0, 500));
+  const ahora = new Date();
+  const libro = SpreadsheetApp.getActive();
+  let sh = libro.getSheetByName(SIN_ENLACE);
+  if (!sh) {
+    sh = libro.insertSheet(SIN_ENLACE);
+    sh.appendRow(['Fecha', 'Nombre', '¿Asiste?', 'Personas', 'Mensaje']);
+    sh.getRange('A1:E1').setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  sh.appendRow([ahora, nombre, asiste ? 'Sí' : 'No', cant, mensaje]);
+  historial_().appendRow([ahora, '(sin enlace)', nombre, asiste ? 'Sí' : 'No', cant, '', mensaje]);
+  actualizarResumen();
+  return json_({ ok: true, nombre, estado: asiste ? 'Sí' : 'No', asistiran: cant, pases: MAX_SIN_CODIGO, mensaje, cerrado: false });
+}
+
 // ---------- Resumen ----------
 function actualizarResumen() {
   const { c, datos } = leer_();
@@ -108,6 +138,8 @@ function actualizarResumen() {
   const si = filas.filter(f => texto_(f[c.estado]) === 'Sí');
   const no = filas.filter(f => texto_(f[c.estado]) === 'No');
   const pend = filas.filter(f => !['Sí', 'No'].includes(texto_(f[c.estado])));
+  const shSin = SpreadsheetApp.getActive().getSheetByName(SIN_ENLACE);
+  const sinEnlace = shSin && shSin.getLastRow() > 1 ? shSin.getRange(2, 1, shSin.getLastRow() - 1, 5).getValues() : [];
   const tabla = [
     ['', 'Invitaciones', 'Personas'],
     ['Total invitado', filas.length, suma(filas, pases)],
@@ -115,6 +147,7 @@ function actualizarResumen() {
     ['   pases que no usarán', '', suma(si, f => pases(f) - (parseInt(f[c.asistiran], 10) || 0))],
     ['No podrán venir', no.length, suma(no, pases)],
     ['Sin responder', pend.length, suma(pend, pases)],
+    ['Sin enlace personal (revisar)', sinEnlace.length, suma(sinEnlace, f => f[2] === 'Sí' ? parseInt(f[3], 10) : 0)],
     ['', '', ''],
     ['Actualizado', Utilities.formatDate(new Date(), ZONA, 'dd/MM/yyyy HH:mm'), '']
   ];
@@ -126,6 +159,7 @@ function actualizarResumen() {
   sh.getRange('A3:C3').setBackground('#d9ead3');
   sh.getRange('A5:C5').setBackground('#f4cccc');
   sh.getRange('A6:C6').setBackground('#fff2cc');
+  sh.getRange('A7:C7').setBackground('#cfe2f3');
   sh.autoResizeColumns(1, 3);
 }
 

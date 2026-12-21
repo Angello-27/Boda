@@ -6,6 +6,7 @@ import C from '../lib/boda';
 import Marco from '../components/Marco';
 import Modal from '../components/Modal';
 import { conAcentos } from '../components/Acentos';
+import ZoomFoto from '../components/ZoomFoto';
 
 const url = src => '/' + src.replace(/^\//, '');
 
@@ -56,9 +57,10 @@ export default function Historia() {
         {foto && (
           <>
           <figure className="visor">
-            <img className="foto-grande" src={url(foto.src)} alt={foto.pie || 'Foto de los novios'} />
+            <ZoomFoto className="foto-grande" src={url(foto.src)} alt={foto.pie || 'Foto de los novios'} />
             {foto.pie && <figcaption aria-hidden="true">{conAcentos(foto.pie)}</figcaption>}
           </figure>
+            <p className="visor-pista">Pellizca o toca dos veces para acercar</p>
             {total > 1 && (
               <div className="visor-ctrl">
                 <button type="button" onClick={() => pasar(-1)} aria-label="Foto anterior">‹</button>
