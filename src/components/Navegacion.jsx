@@ -1,4 +1,4 @@
-/* Menú fijo. Móvil y iPad: barra inferior con las secciones principales y "Menú" con todas.
+/* Menú fijo. Móvil y iPad: barra superior con las secciones principales y "Menú" con todas.
    PC: barra superior con todas. Resalta la sección que se está leyendo. */
 import { useEffect, useState } from 'react';
 import Icono from './Iconos';

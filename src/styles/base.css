@@ -43,8 +43,8 @@ button { font: inherit; color: inherit; }
 }
 
 /* ---------- Lienzo ---------- */
-.lienzo { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; overflow-x: clip; padding-bottom: calc(var(--nav-inf) + 20px + env(safe-area-inset-bottom)); }
-.sec { position: relative; padding: 40px 5%; scroll-margin-top: 12px; }
+.lienzo { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; overflow-x: clip; padding-top: calc(var(--nav-inf) + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.sec { position: relative; padding: 26px 5%; scroll-margin-top: calc(var(--nav-inf) + env(safe-area-inset-top) + 6px); }
 
 /* ---------- Títulos ---------- */
 h2 {
@@ -203,7 +203,7 @@ a.placa:hover { transform: translateY(-3px); }
 
 /* ---------- Aviso ---------- */
 .aviso {
-  position: fixed; left: 50%; bottom: calc(var(--nav-inf) + 24px + env(safe-area-inset-bottom)); z-index: 90;
+  position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 90;
   transform: translate(-50%, 20px); max-width: 90vw; padding: 14px 22px; border-radius: 12px;
   background: var(--vino-osc); color: #fff; font-size: 1.15rem; font-weight: 600; text-align: center;
   box-shadow: 0 8px 20px rgba(60, 20, 20, .3); opacity: 0; transition: .3s; pointer-events: none;

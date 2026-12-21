@@ -2,6 +2,7 @@ import { useState } from 'react';
 import C, { nombres } from '../lib/boda';
 import Marco from '../components/Marco';
 import Modal from '../components/Modal';
+import ZoomFoto from '../components/ZoomFoto';
 
 export default function Nosotros() {
   const fotos = C.fotos.novios.filter(Boolean);
@@ -23,7 +24,7 @@ export default function Nosotros() {
       )}
       <Modal abierto={!!grande} alCerrar={() => setGrande(null)} titulo="Nosotros" className="visor-modal">
         <figure className="visor">
-          <img className="foto-grande" src={'/' + grande} alt="Foto de los novios" />
+          {grande && <ZoomFoto className="foto-grande" src={'/' + grande} alt="Foto de los novios" />}
           <figcaption aria-hidden="true">{nombres.pareja}</figcaption>
         </figure>
       </Modal>

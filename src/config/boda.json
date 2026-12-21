@@ -102,22 +102,23 @@
       "hora": "10:30 p.m.",
       "titulo": "Fiesta",
       "icono": "fiesta"
-    },
-    {
-      "hora": "2:00 a.m.",
-      "titulo": "Fin de la fiesta",
-      "icono": "cafe"
     }
   ],
   "vestimenta": {
     "tipo": "Código de vestimenta",
     "detalle": "Camisa, corbata y vestido de gala",
     "nota": "Por favor, evita usar cualquier tono de blanco, marfil o crema, ya que es el color reservado para la novia.",
+    "evitar": [
+      { "nombre": "Blanco", "color": "#ffffff" },
+      { "nombre": "Marfil", "color": "#f8f1df" },
+      { "nombre": "Crema", "color": "#efdfbd" }
+    ],
     "ideasUrl": ""
   },
   "confirmacion": {
     "scriptUrl": "",
-    "fechaLimite": "2027-01-10"
+    "fechaLimite": "2027-01-10",
+    "maxSinCodigo": 4
   },
   "drive": {
     "url": ""
