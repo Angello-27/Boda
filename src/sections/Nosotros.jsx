@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import C from '../lib/boda';
+import C, { nombres } from '../lib/boda';
 import Marco from '../components/Marco';
 import Modal from '../components/Modal';
 
@@ -21,8 +21,11 @@ export default function Nosotros() {
           <p>{C.ciruelo}</p>
         </div>
       )}
-      <Modal abierto={!!grande} alCerrar={() => setGrande(null)} titulo="Nosotros" ancho>
-        <img className="foto-grande" src={'/' + grande} alt="Foto de los novios" />
+      <Modal abierto={!!grande} alCerrar={() => setGrande(null)} titulo="Nosotros" className="visor-modal">
+        <figure className="visor">
+          <img className="foto-grande" src={'/' + grande} alt="Foto de los novios" />
+          <figcaption aria-hidden="true">{nombres.pareja}</figcaption>
+        </figure>
       </Modal>
     </section>
   );

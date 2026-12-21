@@ -20,45 +20,49 @@
 .sup { font-weight: 600; text-transform: uppercase; letter-spacing: .16em; font-size: 1.45rem; color: var(--vino-osc); }
 .toca, .mini { font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: 1.05rem; line-height: 1.6; color: var(--tinta); }
 
-/* Sobre: sobre_cerrado.webp (990×647), recortado de la plantilla original y recoloreado al vino,
-   sin monograma ni sello (los ponemos nosotros encima). La solapa baja desde los costados (19,9%)
-   hasta el vértice (50,4% · 62,8%). Como mucho 560 px de ancho para que no se pixele. */
-.sobre { position: relative; display: block; width: 94%; max-width: 560px; aspect-ratio: 990/647; perspective: 1200px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 14px 16px rgba(60, 30, 30, .32)); }
-.sobre > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-.s-dentro { opacity: 0; transition: opacity .2s .3s; background: rgba(40, 6, 12, .55); clip-path: polygon(0 0, 100% 0, 100% 19.8%, 50.4% 62.8%, 0 19.9%); }
-/* Lo que sale del sobre: una foto de los novios con borde blanco de tarjeta */
-.s-carta { inset: 6% 6% 6% !important; width: auto !important; height: auto !important; padding: 2.6%; background: #fdfcfa; box-shadow: 0 0 10px rgba(0, 0, 0, .28); transition: transform 1.1s cubic-bezier(.3, .7, .2, 1) .9s; }
-.s-carta img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.12) saturate(1.04); }
-.carta-vacia { display: grid; place-content: center; height: 100%; background: #f1e3e3; outline: 1px solid var(--oro); outline-offset: -8px; font-weight: 600; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; line-height: 1.8; color: #6d6159; }
-.carta-vacia b { display: block; font-family: var(--fuente-titulo); font-weight: 400; font-size: 1.8rem; letter-spacing: 0; text-transform: none; color: var(--vino-osc); }
-.s-carta { z-index: 2; } .s-frente { z-index: 3; } .s-solapa { z-index: 4; } .s-sello { z-index: 5; }
-.s-frente { clip-path: polygon(0 19.9%, 50.4% 62.8%, 100% 19.8%, 100% 100%, 0 100%); }
-/* Solapa con dos caras: al girar se ve su interior (la misma foto volteada y más oscura) */
-.s-solapa { transform-origin: 50% 0; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.5, 0, .3, 1) .3s, z-index 0s .75s; }
-.s-cara, .s-dorso { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.s-cara { clip-path: polygon(0 0, 100% 0, 100% 19.8%, 50.4% 62.8%, 0 19.9%); }
-.s-cara img { width: 100%; height: 100%; }
-.s-dorso { transform: rotateX(180deg); clip-path: polygon(0 100%, 100% 100%, 100% 80.2%, 50.4% 37.2%, 0 80.1%); }
-.s-dorso img { width: 100%; height: 100%; transform: scaleY(-1); filter: brightness(.62) saturate(.9); }
-.mono { position: absolute; left: 0; right: 0; top: 6%; display: flex; flex-direction: column; align-items: center; color: var(--oro-claro); transition: opacity .3s; }
+/* Sobre cerrado: sobre_cerrado.webp (994×655), recortado de la carta real, sin el sello de cera
+   (el Z & A va encima). Como mucho 560 px de ancho para que no se pixele. */
+.sobre { position: relative; display: block; width: 94%; max-width: 560px; aspect-ratio: 994/655; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 14px 16px rgba(60, 30, 30, .32)); }
+.s-cerrado { position: absolute; inset: 0; z-index: 1; transition: opacity .6s ease .25s, transform .8s var(--suave) .25s; }
+.s-cerrado > img { display: block; width: 100%; height: 100%; }
+.mono { position: absolute; left: 0; right: 0; top: 6%; display: flex; flex-direction: column; align-items: center; color: var(--oro-claro); }
 .mono-l { display: flex; align-items: center; gap: .42em; font-weight: 500; font-size: clamp(2.5rem, 12.5vw, 4.1rem); line-height: 1; }
 .mono-l i { display: block; width: 1px; height: 1.3em; background: currentColor; opacity: .85; }
 .mono-f { margin-top: .55em; font-weight: 600; letter-spacing: .16em; font-size: clamp(.8rem, 3.6vw, 1.05rem); border-top: 1px solid currentColor; padding: .5em .9em 0; }
 
-/* Sello de cera dorado con las iniciales (componente Sello, estilos en base.css) */
+/* Sobre abierto (sobre_abierto_liso.webp + sobre_frente.webp, 1020×1356): 88% del ancho, apoyado
+   en la misma base que el cerrado; crece hacia arriba. */
+.s-abierto { position: absolute; z-index: 2; left: 6%; bottom: 0; width: 88%; aspect-ratio: 1020/1356; opacity: 0; transform: translateY(3%) scale(.96); transform-origin: 50% 100%; transition: opacity .6s ease .25s, transform .9s var(--suave) .25s; pointer-events: none; }
+.s-abierto > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s-bolsillo { z-index: 2; }
+/* La foto sale del arco: empieza escondida tras el bolsillo y sube */
+.s-carta { position: absolute; z-index: 1; left: 9%; width: 82%; top: 7%; aspect-ratio: 4/3; padding: 3%; background: #fdfcfa; box-shadow: 0 0 10px rgba(0, 0, 0, .28); opacity: 0; transform: translateY(70%); transition: transform 1.4s cubic-bezier(.3, .7, .2, 1) .8s, opacity .5s ease .8s; }
+.s-carta img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.12) saturate(1.04); }
+.carta-vacia { display: grid; place-content: center; height: 100%; background: #f1e3e3; outline: 1px solid var(--oro); outline-offset: -8px; font-weight: 600; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; line-height: 1.8; color: #6d6159; }
+.carta-vacia b { display: block; font-family: var(--fuente-titulo); font-weight: 400; font-size: 1.8rem; letter-spacing: 0; text-transform: none; color: var(--vino-osc); }
+
+/* Sello de cera dorado con las iniciales (componente Sello, estilos en base.css).
+   Cerrado: en la punta de la solapa (50% · 64,8%). Abierto: baja al sello de la carta en el bolsillo
+   (48,8% · 50,8% del cuadro del sobre cerrado, 21% de ancho). */
 .s-sello {
-  inset: auto !important; left: 50% !important; top: 64.8% !important; width: 19% !important; height: auto !important;
-  transform: translate(-50%, -50%); transition: transform .5s ease, opacity .5s ease;
+  position: absolute; z-index: 3; left: 50%; top: 64.8%; width: 19%;
+  transform: translate(-50%, -50%);
+  transition: left .9s var(--suave) .25s, top .9s var(--suave) .25s, width .9s var(--suave) .25s;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4));
 }
 .sobre:not(.abierto) .s-sello { animation: toque 2.4s ease-in-out infinite; }
 @keyframes toque { 0%, 60%, 100% { transform: translate(-50%, -50%) scale(1); } 30% { transform: translate(-50%, -50%) scale(1.09); } }
 .sobre:hover .s-sello { filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .45)) brightness(1.08); }
-.sobre.abierto .s-sello { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
-.sobre.abierto .mono { opacity: 0; }
-.sobre.abierto .s-dentro { opacity: 1; }
-.sobre.abierto .s-solapa { transform: rotateX(180deg); z-index: 1; }
-.sobre.abierto .s-carta { transform: translateY(-60%); }
+
+.sobre.abierto .s-cerrado { opacity: 0; transform: scale(.97); }
+.sobre.abierto .s-abierto { opacity: 1; transform: none; }
+.sobre.abierto .s-carta { opacity: 1; transform: none; }
+.sobre.abierto .s-sello { left: 48.8%; top: 50.8%; width: 21%; }
+/* El sobre abierto crece hacia arriba: el sobre baja para que el arco y la foto queden en pantalla,
+   y lo que hay alrededor se desvanece. */
+.sobre { transition: transform 1s var(--suave) .2s; }
+.sobre.abierto { transform: translateY(57%); }
+.portada-in:has(.sobre.abierto) :is(.sup, .toca, .pases) { opacity: 0; transition: opacity .4s ease; }
 
 /* Pases del invitado */
 .pases { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 6px; }

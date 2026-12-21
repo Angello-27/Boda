@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import C, { nombres, calendarioUrl } from '../lib/boda';
 import SobreAbierto from '../components/SobreAbierto';
-import Verso from '../components/Verso';
 import { RamaFoto } from '../components/Ciruelo';
 
 function Reproductor() {
@@ -43,7 +42,6 @@ export default function Inicio() {
             </p>
             <p className="honor">Tenemos el honor de invitarte a nuestra boda.</p>
           </div>
-          <Verso parte="parte1" className="rev izq d2" />
           <a className="placa rev zoom d3" href={calendarioUrl} target="_blank" rel="noopener">
             <img src="/assets/placa.png" alt="" /><span>Añádelo<br />a tu<br />calendario</span>
           </a>

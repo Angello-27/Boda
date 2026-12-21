@@ -30,7 +30,7 @@ function Fondo() {
 }
 
 /* Aparición al hacer scroll: a todo .rev se le agrega .vis cuando entra en pantalla.
-   También vigila lo que se agregue después (mapa, secciones que cargan tarde). */
+   También vigila lo que se agregue después (secciones que cargan tarde). */
 function useAparicion(activo) {
   useEffect(() => {
     if (!activo) return;

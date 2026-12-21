@@ -148,10 +148,6 @@ h2 {
 a.placa:hover { transform: translateY(-3px); }
 
 /* ---------- Versículo ---------- */
-.verso { z-index: 1; padding: 12px 4px 14px; }
-.verso p { font-style: italic; font-size: 1.05rem; line-height: 1.8; text-wrap: balance; }
-.verso p b { font-family: var(--fuente-titulo); font-style: normal; font-weight: 400; font-size: 1.7em; line-height: .6; color: var(--vino); }
-.verso .cita-b { margin-top: 14px; padding-top: 12px; font-style: normal; font-weight: 600; font-size: .9rem; letter-spacing: .2em; text-transform: uppercase; color: var(--tinta-suave); background: linear-gradient(var(--oro), var(--oro)) top center/46px 1px no-repeat; }
 
 /* ---------- Fotos con marco blanco ---------- */
 .foto { position: relative; display: block; width: 100%; border: 0; background: #fff; padding: 9px 9px 34px; box-shadow: 0 10px 18px rgba(40, 35, 20, .28); z-index: 2; }
