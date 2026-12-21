@@ -36,9 +36,6 @@ export const mapaUrl = ev => ev.mapsUrl || 'https://www.google.com/maps/search/?
 export const comoLlegarUrl = ev => ev.lat
   ? `https://www.google.com/maps/dir/?api=1&destination=${ev.lat},${ev.lng}`
   : mapaUrl(ev);
-export const wazeUrl = ev => ev.lat
-  ? `https://waze.com/ul?ll=${ev.lat},${ev.lng}&navigate=yes`
-  : `https://waze.com/ul?q=${encodeURIComponent(`${ev.direccion}, ${ev.ciudad}`)}&navigate=yes`;
 
 const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
 const lugarTexto = ev => `${ev.nombre ? ev.nombre + ', ' : ''}${ev.direccion}, ${ev.ciudad}`;
@@ -50,11 +47,16 @@ export const calendarioUrl = (() => {
     '&location=' + encodeURIComponent(lugarTexto(ev1)) + '&details=' + encodeURIComponent(detalles);
 })();
 
+/* WhatsApp: el número se muestra como está en boda.json y el enlace usa solo los dígitos. */
+const numeroWa = (C.contacto.whatsapp || '').replace(/\D/g, '');
+const wa = texto => `https://wa.me/${numeroWa}?text=${encodeURIComponent(texto)}`;
+export const whatsappUrl = numeroWa ? wa(`¡Hola! Tengo una consulta sobre la boda de ${nombres.pareja}.`) : '';
+
 const mailto = (asunto, cuerpo) => `mailto:${C.contacto.correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 export const correoUrl = C.contacto.correo ? mailto(`Boda ${nombres.pareja}`, '¡Hola! ') : '';
 
 /* Confirmación: Google Forms prellenado con el nombre y los pases del invitado.
-   Si todavía no hay formulario, se confirma por correo con el mensaje ya redactado. */
+   Si todavía no hay formulario, se confirma por WhatsApp (o, sin número, por correo) con el mensaje ya redactado. */
 export const confirmacion = (() => {
   const { formularioUrl, campoNombre, campoPases } = C.confirmacion;
   if (formularioUrl) {
@@ -63,6 +65,14 @@ export const confirmacion = (() => {
     if (campoPases && invitado.pases) u.searchParams.set(campoPases, invitado.pases);
     const embebido = new URL(u); embebido.searchParams.set('embedded', 'true');
     return { tipo: 'formulario', url: u.toString(), embebido: embebido.toString() };
+  }
+  if (numeroWa) {
+    return {
+      tipo: 'whatsapp',
+      url: wa(`¡Hola ${nombres.pareja}! Confirmo mi asistencia a su boda.` +
+        (invitado.nombre ? `\nNombre: ${invitado.nombre}` : '') +
+        (invitado.pases ? `\nPases: ${invitado.pases}` : ''))
+    };
   }
   if (C.contacto.correo) {
     return {

@@ -4,7 +4,7 @@ Invitación web para la boda de **Zhou & Abigail** (17 de enero de 2027, Santa C
 React + Vite y publicada en Netlify. Se adapta a celulares, tabletas y computadoras.
 
 Pensada para ser fácil de usar por invitados mayores: todo ocurre dentro de la invitación (fotos
-y confirmación se abren en ventanas internas; «Cómo llegar» abre Google Maps o Waze). Cada invitado recibe un enlace personal con su
+y confirmación se abren en ventanas internas; «Cómo llegar» abre Google Maps). Cada invitado recibe un enlace personal con su
 nombre y número de pases, y confirma con un Google Form ya prellenado.
 
 Todo el contenido se edita en **`src/config/boda.json`**, por lo que sirve como plantilla para otras bodas.

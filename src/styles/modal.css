@@ -18,3 +18,17 @@
 .formulario { flex: 1; width: 100%; min-height: 420px; border: 0; background: #fff; }
 .enlace-sec { display: block; padding: 14px; text-align: center; font-weight: 600; font-size: 1.1rem; color: var(--vino); text-underline-offset: 4px; border-top: 1px solid rgba(198, 164, 92, .4); }
 .modal.ancho .foto-grande { margin: auto; padding: 12px; max-height: 100%; }
+
+/* Visor de fotos: la foto como tarjeta de papel sobre fondo oscuro, sin franja de título */
+.modal.visor-modal { width: auto; max-width: 96vw; max-height: none; overflow: visible; background: none; box-shadow: none; }
+.modal.visor-modal::backdrop { background: rgba(30, 8, 14, .88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.modal.visor-modal header { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; padding: 0; border: 0; background: none; z-index: 2; }
+.modal.visor-modal header h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.modal.visor-modal .cerrar { border: 0; border-radius: 30px; background: rgba(253, 251, 248, .95); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.modal.visor-modal .modal-cuerpo { display: flex; flex-direction: column; align-items: center; padding: 0; overflow: visible; }
+.visor { margin: 0; padding: 12px 12px 0; background: var(--papel); border-radius: 3px; rotate: -1deg; box-shadow: 0 24px 50px rgba(0, 0, 0, .45); text-align: center; }
+.visor .foto-grande { display: block; width: auto; height: auto; max-width: calc(96vw - 24px); max-height: calc(100dvh - 230px); object-fit: contain; margin: 0 auto; padding: 0; border-radius: 2px; }
+.visor figcaption { padding: 10px 8px 16px; font-family: var(--fuente-titulo); font-size: 2rem; line-height: 1.2; color: var(--vino); }
+.visor-ctrl { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 20px; font-weight: 600; font-size: 1.2rem; color: #fff; }
+.visor-ctrl button { width: 60px; height: 60px; border-radius: 50%; border: 0; background: rgba(253, 251, 248, .95); color: var(--vino-osc); font-size: 2.4rem; line-height: 1; padding-bottom: 6px; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.visor-ctrl button:hover { background: #fff; }

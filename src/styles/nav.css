@@ -27,7 +27,7 @@
 .modal.hoja .modal-in { position: relative; }
 .modal.hoja .modal-in::before { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: rgba(135, 58, 51, .22); }
 .modal.hoja header { padding: 22px 14px 6px 24px; border: 0; background: none; }
-.modal.hoja header h2 { font-family: var(--fuente-titulo); font-weight: 400; font-size: 2.2rem; letter-spacing: 0; text-transform: none; color: var(--vino); }
+.modal.hoja header h2 { font-family: var(--fuente-texto); font-style: italic; font-weight: 600; font-size: 1.75rem; letter-spacing: .01em; text-transform: none; color: var(--vino); }
 .modal.hoja .cerrar { width: 48px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ciruelo-claro); font-size: 1.3rem; }
 .modal.hoja .cerrar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .modal.hoja .modal-cuerpo { padding: 6px 18px calc(22px + env(safe-area-inset-bottom)); }

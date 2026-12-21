@@ -52,11 +52,13 @@ export default function Historia() {
         ))}
       </div>
 
-      <Modal abierto={!!foto} alCerrar={() => setActual(null)} titulo={foto?.pie || 'Nuestra historia'} ancho>
+      <Modal abierto={!!foto} alCerrar={() => setActual(null)} titulo={foto?.pie || 'Nuestra historia'} className="visor-modal">
         {foto && (
+          <>
           <figure className="visor">
             <img className="foto-grande" src={url(foto.src)} alt={foto.pie || 'Foto de los novios'} />
             {foto.pie && <figcaption aria-hidden="true">{conAcentos(foto.pie)}</figcaption>}
+          </figure>
             {total > 1 && (
               <div className="visor-ctrl">
                 <button type="button" onClick={() => pasar(-1)} aria-label="Foto anterior">‹</button>
@@ -64,7 +66,7 @@ export default function Historia() {
                 <button type="button" onClick={() => pasar(1)} aria-label="Foto siguiente">›</button>
               </div>
             )}
-          </figure>
+          </>
         )}
       </Modal>
     </section>

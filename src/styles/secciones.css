@@ -78,12 +78,6 @@
 .recuerdo.r1 .washi, .recuerdo.r3 .washi { left: 82%; rotate: 32deg; top: -6px; background: rgba(236, 208, 138, .6); }
 
 /* Visor de fotos en grande */
-.visor { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 12px 12px 14px; }
-.visor .foto-grande { flex: 1; min-height: 0; width: 100%; max-height: none; object-fit: contain; margin: 0; padding: 0; }
-.visor figcaption { margin-top: 8px; font-family: var(--fuente-titulo); font-size: 2rem; line-height: 1.2; color: var(--vino-osc); }
-.visor-ctrl { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 8px; font-weight: 600; font-size: 1.15rem; }
-.visor-ctrl button { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--vino); color: #fff; font-size: 2.6rem; line-height: 1; padding-bottom: 6px; cursor: pointer; box-shadow: 0 4px 10px rgba(60, 20, 20, .3); }
-.visor-ctrl button:hover { background: var(--vino-osc); }
 
 /* ---------- Fecha y cuenta regresiva ---------- */
 .fecha .papel { width: 90%; margin: 0 auto; padding: 26px 6px; }
@@ -128,8 +122,8 @@
 .evento p b { font-weight: 600; }
 .evento p span { display: block; font-size: .85em; color: var(--tinta-suave); }
 .evento p .ciu { font-size: .78em; }
-.acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
-.acciones .btn { margin-top: 0; padding: .55em 1em; }
+.acciones { display: flex; justify-content: center; margin-top: 16px; }
+.acciones .btn { margin-top: 0; padding: .55em 1.6em; }
 
 /* ---------- Horario ---------- */
 .itin { padding-top: 56px; padding-bottom: 56px; }
@@ -203,7 +197,7 @@
 .final p { margin-top: 12px; }
 .final .te { font-family: var(--fuente-titulo); font-size: clamp(2.2rem, 10vw, 3rem); margin-top: 14px; line-height: 1.25; white-space: nowrap; color: var(--vino); }
 .contacto { margin-top: 18px; font-size: 1.1rem; }
-.contacto a { display: inline-block; margin-top: 6px; padding: 8px 4px; font-weight: 600; font-size: 1.1rem; color: var(--vino); text-underline-offset: 4px; word-break: break-all; }
+.contacto .btn { margin-top: 12px; letter-spacing: .04em; font-variant-numeric: lining-nums; }
 
 /* ---------- Frases chinas entre secciones ---------- */
 .frase-china {

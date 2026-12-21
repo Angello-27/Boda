@@ -14,6 +14,8 @@ export default function Confirmar() {
   let boton;
   if (confirmacion.tipo === 'formulario') {
     boton = <button type="button" className="btn principal" onClick={() => setAbierto(true)}><Icono nombre="confirmar" className="btn-ico" />Confirmar aquí</button>;
+  } else if (confirmacion.tipo === 'whatsapp') {
+    boton = <a className="btn principal" href={confirmacion.url} target="_blank" rel="noopener"><Icono nombre="whatsapp" className="btn-ico" />Confirmar por WhatsApp</a>;
   } else if (confirmacion.tipo === 'correo') {
     boton = <a className="btn principal" href={confirmacion.url}><Icono nombre="confirmar" className="btn-ico" />Confirmar por correo</a>;
   } else {

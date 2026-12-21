@@ -53,7 +53,7 @@ La sección `regalos` además se oculta si `regalos.mostrar` es `false`.
 | `icono` | Ícono de la tarjeta (`"iglesia"`, `"copas"`). |
 | `nombre`, `direccion`, `ciudad` | Nombre del lugar y dirección. |
 | `mapsUrl` | Enlace de Google Maps (en Maps: **Compartir → Copiar enlace**). |
-| `lat`, `lng` | Coordenadas para los botones «Cómo llegar» y Waze. |
+| `lat`, `lng` | Coordenadas para el botón «Cómo llegar». |
 | `fotos` | Lista de fotos del lugar, guardadas en `public/fotos/`. Ej.: `["fotos/templo-1.jpg", "fotos/templo-2.jpg"]`. Vacía `[]` si no hay. |
 
 **Coordenadas exactas.** Las del salón de recepción están puestas de forma **aproximada**. Para sacarlas exactas:
@@ -67,12 +67,13 @@ La sección `regalos` además se oculta si `regalos.mostrar` es `false`.
 
 | Campo | Qué es |
 |-------|--------|
-| `contacto.correo` | Correo organizador: recibe consultas y es la cuenta dueña del formulario y de la lista de invitados. |
+| `contacto.whatsapp` | Número de WhatsApp para dudas y, si no hay formulario, para confirmar (p. ej. `"+591 78154729"`). |
+| `contacto.correo` | Correo organizador: cuenta dueña del formulario y de la lista de invitados (también se usa para confirmar si no hay formulario ni WhatsApp). |
 | `confirmacion.formularioUrl` | Dirección del Google Form (sin nada después del `?`). |
 | `confirmacion.campoNombre`, `confirmacion.campoPases` | Códigos `entry.XXXX` para prellenar nombre y pases. |
 | `confirmacion.fechaLimite` | Fecha límite para confirmar, `AAAA-MM-DD`. |
 
-Cómo obtener estos datos: ver [google-forms-y-hoja.md](google-forms-y-hoja.md). Si `formularioUrl` está vacío, se confirma por correo.
+Cómo obtener estos datos: ver [google-forms-y-hoja.md](google-forms-y-hoja.md). Si `formularioUrl` está vacío, se confirma por WhatsApp (o por correo si no hay número).
 
 **Enlaces personales.** Cada invitado recibe su propio enlace: `https://SITIO.netlify.app/?n=Nombre&p=2`
 (`n` = nombre, `p` = pases). La hoja de Google los genera sola. Otras opciones del enlace:

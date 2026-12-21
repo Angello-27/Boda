@@ -1,5 +1,5 @@
-/* Ceremonia y recepción: datos de cada lugar, fotos del sitio y botones para llegar con Google Maps o Waze. */
-import C, { comoLlegarUrl, wazeUrl } from '../lib/boda';
+/* Ceremonia y recepción: datos de cada lugar, fotos del sitio y el botón «Cómo llegar» (Google Maps). */
+import C, { comoLlegarUrl } from '../lib/boda';
 import Icono from '../components/Iconos';
 import Carrusel from '../components/Carrusel';
 import Marco from '../components/Marco';
@@ -33,9 +33,6 @@ export default function Lugares() {
               <div className="acciones">
                 <a className="btn principal" href={comoLlegarUrl(ev)} target="_blank" rel="noopener">
                   <Icono nombre="auto" className="btn-ico" />Cómo llegar
-                </a>
-                <a className="btn" href={wazeUrl(ev)} target="_blank" rel="noopener">
-                  <Icono nombre="lugares" className="btn-ico" />Waze
                 </a>
               </div>
               <FotosLugar ev={ev} />

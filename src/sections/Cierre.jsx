@@ -1,5 +1,6 @@
 /* Cierre: lema y despedida. */
-import C, { correoUrl } from '../lib/boda';
+import C, { whatsappUrl } from '../lib/boda';
+import Icono from '../components/Iconos';
 import Escrito from '../components/Acentos';
 
 export default function Cierre() {
@@ -17,9 +18,11 @@ export default function Cierre() {
           )}
           {C.tema.caracterSello && <p className="xi" lang="zh-Hans" aria-hidden="true">{C.tema.caracterSello}</p>}
           <p className="te escribe">¡Te esperamos!</p>
-          {correoUrl && (
-            <p className="contacto">¿Tienes dudas? Escríbenos<br />
-              <a href={correoUrl}>{C.contacto.correo}</a>
+          {whatsappUrl && (
+            <p className="contacto">¿Tienes dudas? Escríbenos por WhatsApp<br />
+              <a className="btn" href={whatsappUrl} target="_blank" rel="noopener">
+                <Icono nombre="whatsapp" className="btn-ico" />{C.contacto.whatsapp}
+              </a>
             </p>
           )}
         </div>
