@@ -7,7 +7,7 @@ const es = {
   nombreIdioma: 'Español',
   eligeIdioma: 'Idioma de la invitación',
   nav: {
-    inicio: 'Inicio', nosotros: 'Nosotros', historia: 'Historia', fecha: 'Fecha', lugares: 'Lugares',
+    inicio: 'Inicio', nosotros: 'Nosotros', fecha: 'Fecha', lugares: 'Lugares',
     itinerario: 'Horario', vestimenta: 'Vestimenta', regalos: 'Regalos', fotos: 'Fotos', confirmar: 'Confirmar',
     menu: 'Menú', irA: 'Ir a…', secciones: 'Secciones'
   },
@@ -27,7 +27,6 @@ const es = {
     honor: 'Tenemos el honor de invitarte a nuestra boda.', calendario: ['Añádelo', 'a tu', 'calendario']
   },
   nosotros: { titulo: 'Nosotros', ciruelo: 'La flor del ciruelo', conHanzi: true },
-  historia: { titulo: 'Nuestra historia', verGrande: t => `Ver en grande: ${t}` },
   fecha: {
     faltan: 'Faltan', unidades: d => [d === 1 ? 'Día' : 'Días', 'Horas', 'Minutos', 'Segundos'],
     calendario: f => `Calendario de ${f.mesAnio.replace(' ', ' de ')}`,
@@ -80,7 +79,7 @@ const zh = {
   nombreIdioma: '中文',
   eligeIdioma: '请柬语言',
   nav: {
-    inicio: '首页', nosotros: '我们', historia: '故事', fecha: '日期', lugares: '地点',
+    inicio: '首页', nosotros: '我们', fecha: '日期', lugares: '地点',
     itinerario: '流程', vestimenta: '着装', regalos: '礼物', fotos: '照片', confirmar: '回复',
     menu: '菜单', irA: '前往…', secciones: '栏目'
   },
@@ -100,7 +99,6 @@ const zh = {
     honor: '诚挚地邀请您参加我们的婚礼。', calendario: ['添加', '到', '日历']
   },
   nosotros: { titulo: '我们', ciruelo: '梅花', conHanzi: false },
-  historia: { titulo: '我们的故事', verGrande: t => `查看大图：${t}` },
   fecha: {
     faltan: '倒计时', unidades: () => ['天', '小时', '分钟', '秒'],
     calendario: f => `${f.mesAnio}日历`,

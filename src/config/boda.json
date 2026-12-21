@@ -16,7 +16,6 @@
   "secciones": [
     "inicio",
     "nosotros",
-    "historia",
     "fecha",
     "lugares",
     "itinerario",
@@ -65,12 +64,6 @@
       "fotos/novios-palmeras.webp",
       "fotos/novios-arco.webp",
       "fotos/novios-atardecer.webp"
-    ],
-    "historia": [
-      { "src": "fotos/historia-1.webp", "pie": "Donde todo empezó" },
-      { "src": "fotos/historia-2.webp", "pie": "Nuestras noches" },
-      { "src": "fotos/historia-3.webp", "pie": "Tú y yo", "enfoque": "50% 46%", "zoom": 1.05 },
-      { "src": "fotos/historia-4.webp", "pie": "Siempre juntos", "enfoque": "58% 54%", "zoom": 2.7 }
     ]
   },
   "frase": {
@@ -178,14 +171,6 @@
         { "titulo": "宗教仪式", "hora": "下午4:00", "ciudad": "玻利维亚 圣克鲁斯" },
         { "titulo": "婚宴", "hora": "晚上7:00", "ciudad": "玻利维亚 圣克鲁斯" }
       ],
-      "fotos": {
-        "historia": [
-          { "pie": "一切开始的地方" },
-          { "pie": "我们的夜晚" },
-          { "pie": "你和我" },
-          { "pie": "永远在一起" }
-        ]
-      },
       "frase": {
         "texto": "我们不曾刻意寻找彼此，却知道一路走来，就是为了相遇。",
         "autor": "胡利奥·科塔萨尔"
