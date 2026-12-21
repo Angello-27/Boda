@@ -34,7 +34,9 @@ const es = {
   },
   lugares: {
     titulo: 'Ceremonia y recepción', comoLlegar: 'Cómo llegar', fotoDe: n => `Foto de ${n}`, fotosDe: n => `Fotos de ${n}`,
-    fotoLugar: 'Foto del lugar'
+    fotoLugar: 'Foto del lugar',
+    ruta: 'De la ceremonia a la recepción', rutaInfo: (km, min) => `${String(km).replace('.', ',')} km · unos ${min} minutos en auto`,
+    abrirRuta: 'Ver la ruta en Google Maps', cargandoMapa: 'Cargando el mapa…'
   },
   itinerario: { titulo: 'Horario del día' },
   vestimenta: { evitar: 'Tonos que no recomendamos', ideas: 'Te dejamos algunas ideas aquí:', verIdeas: 'Ver ideas', placa: ['Código', 'de', 'vestimenta'] },
@@ -123,7 +125,9 @@ const zh = {
   },
   lugares: {
     titulo: '仪式与婚宴', comoLlegar: '导航前往', fotoDe: n => `${n}的照片`, fotosDe: n => `${n}的照片`,
-    fotoLugar: '场地照片'
+    fotoLugar: '场地照片',
+    ruta: '从仪式到婚宴', rutaInfo: (km, min) => `${km}公里 · 驾车约${min}分钟`,
+    abrirRuta: '在Google地图中查看路线', cargandoMapa: '地图加载中…'
   },
   itinerario: { titulo: '当日流程' },
   vestimenta: { evitar: '请避免以下颜色', ideas: '这里有一些搭配灵感：', verIdeas: '查看灵感', placa: ['着装', '要求'] },

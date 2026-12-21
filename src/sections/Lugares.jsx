@@ -9,6 +9,7 @@ import Marco from '../components/Marco';
 import Modal from '../components/Modal';
 import Sello from '../components/Sello';
 import ZoomFoto from '../components/ZoomFoto';
+import MapaRuta from '../components/MapaRuta';
 
 const url = src => '/' + src.replace(/^\//, '');
 
@@ -76,6 +77,7 @@ export default function Lugares() {
             </article>
           ))}
         </div>
+        <MapaRuta eventos={C.eventos} />
       </div>
     </section>
   );
