@@ -26,6 +26,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Boda')
     .addItem('Generar códigos y enlaces', 'generarEnlaces')
     .addItem('Actualizar resumen', 'actualizarResumen')
+    .addItem('Dar formato a la hoja', 'darFormato')
     .addToUi();
 }
 
@@ -56,7 +57,50 @@ function generarEnlaces() {
   });
   sh.getRange(2, 1, datos.length, datos[0].length).setValues(datos);
   sh.getRange(2, c.whatsapp + 1, datos.length, 1).setRichTextValues(ricos);
+  darFormato();
   actualizarResumen();
+}
+
+/* Estilo de «Invitados»: encabezado vino fijo, filas alternadas, columnas a la medida, colores por Estado
+   (verde Sí, rojo No, amarillo Pendiente) y por «De parte de» (rosa novia, celeste novio), y filtro.
+   Se puede repetir sin problema (menú Boda → Dar formato a la hoja). */
+function darFormato() {
+  const { sh, c } = leer_();
+  const filas = Math.max(sh.getLastRow(), 2), cols = sh.getLastColumn();
+  const todo = sh.getRange(1, 1, filas, cols);
+  todo.setFontFamily('Arial').setFontSize(11).setVerticalAlignment('middle');
+  sh.setFrozenRows(1);
+  sh.setRowHeight(1, 34);
+  sh.getRange(1, 1, 1, cols).setBackground('#873a33').setFontColor('#ffffff').setFontWeight('bold').setHorizontalAlignment('center');
+  sh.getBandings().forEach(b => b.remove());
+  sh.getRange(2, 1, filas - 1, cols).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false)
+    .setFirstRowColor('#ffffff').setSecondRowColor('#fbf5f3');
+  [c.codigo, c.pases, c.estado, c.asistiran, c.respondio].forEach(i => sh.getRange(2, i + 1, filas - 1, 1).setHorizontalAlignment('center'));
+  sh.getRange(2, c.codigo + 1, filas - 1, 1).setFontFamily('Roboto Mono').setFontWeight('bold');
+  sh.getRange(2, c.invitacion + 1, filas - 1, 1).setFontWeight('bold');
+  sh.getRange(2, c.respondio + 1, filas - 1, 1).setNumberFormat('dd/mm/yyyy hh:mm');
+  sh.getRange(2, c.mensaje + 1, filas - 1, 1).setWrap(true);
+  const anchos = { codigo: 80, invitacion: 260, personas: 220, pases: 60, grupo: 150, telefono: 130, notas: 240,
+    enlace: 160, whatsapp: 160, estado: 95, asistiran: 85, mensaje: 280, respondio: 130 };
+  Object.keys(anchos).forEach(k => sh.setColumnWidth(c[k] + 1, anchos[k]));
+  sh.getRange(2, c.enlace + 1, filas - 1, 1).setWrap(false).setFontColor('#6d6159');
+
+  // Colores condicionales
+  const reglas = [];
+  const est = sh.getRange(2, c.estado + 1, filas - 1, 1);
+  [['Sí', '#d9ead3', '#274e13'], ['No', '#f4cccc', '#990000'], ['Pendiente', '#fff2cc', '#7f6000']].forEach(([t, fondo, letra]) =>
+    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(t).setBackground(fondo).setFontColor(letra).setBold(true).setRanges([est]).build()));
+  const enc = sh.getRange(1, 1, 1, cols).getValues()[0].map(s => texto_(s));
+  const lado = enc.indexOf('De parte de');
+  if (lado >= 0) {
+    const r = sh.getRange(2, lado + 1, filas - 1, 1);
+    sh.setColumnWidth(lado + 1, 110);
+    r.setHorizontalAlignment('center');
+    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Novia').setBackground('#f8dce2').setFontColor('#873a33').setRanges([r]).build());
+    reglas.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo('Novio').setBackground('#d6e6f5').setFontColor('#1c4587').setRanges([r]).build());
+  }
+  sh.setConditionalFormatRules(reglas);
+  if (!sh.getFilter()) todo.createFilter();
 }
 
 // ---------- Aplicación web ----------

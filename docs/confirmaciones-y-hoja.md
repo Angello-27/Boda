@@ -82,6 +82,8 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 2. **Boda → Generar códigos y enlaces**. La primera vez Google vuelve a pedir permiso (igual que arriba).
 3. Se llenan **Código**, **Enlace**, **WhatsApp** («Enviar por WhatsApp», o «Falta teléfono») y **Estado** = Pendiente.
    Aparece la pestaña **Resumen**.
+   La hoja queda con formato: encabezado vino fijo, colores por **Estado** (verde Sí, rojo No, amarillo Pendiente)
+   y por **De parte de** (rosa novia, celeste novio), y filtro. Si se desordena, **Boda → Dar formato a la hoja**.
 4. Para enviar: toca **Enviar por WhatsApp** en la fila. Se abre WhatsApp con el mensaje y el enlace ya escritos; solo hay que pulsar enviar.
 5. Si agregas invitados o cambias pases o nombres, vuelve a usar **Boda → Generar códigos y enlaces**:
    los códigos ya creados **no cambian** (los enlaces enviados siguen sirviendo) y las respuestas se conservan.
