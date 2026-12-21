@@ -147,14 +147,22 @@ Para revisar la versión final antes de publicar: `npm run build` y luego `npm r
 
 El repositorio ya trae `netlify.toml` con todo configurado.
 
-1. Sube los cambios a GitHub.
-2. Entra a [app.netlify.com](https://app.netlify.com) → **Add new site → Import an existing project → GitHub** y elige el repositorio.
-3. Revisa que Netlify muestre:
+1. Entra a [app.netlify.com](https://app.netlify.com) (puedes registrarte con **GitHub**, cuenta `Angello-27`).
+2. **Add new site → Import an existing project → GitHub**. Autoriza a Netlify y elige el repositorio **Angello-27/Boda**.
+3. Revisa lo que muestra Netlify (lo lee de `netlify.toml`):
+   - **Branch to deploy**: `master` (la invitación publicada es siempre lo que hay en `master`).
    - **Build command**: `npm run build`
    - **Publish directory**: `dist`
+   - No hace falta agregar variables de entorno.
 4. Pulsa **Deploy**. En uno o dos minutos el sitio queda en línea.
-5. En **Site configuration → Change site name** elige un nombre fácil (p. ej. `zhou-y-abigail`) → la dirección será `https://zhou-y-abigail.netlify.app`. Usa esa dirección en `SITIO`, al principio del script de la hoja.
-6. Desde entonces, cada cambio que se suba a la rama configurada en Netlify se publica solo.
+5. En **Site configuration → Change site name** elige un nombre fácil (p. ej. `zhou-y-abigail`) → la dirección será `https://zhou-y-abigail.netlify.app`.
+   Después pulsa **Deploys → Trigger deploy → Deploy site** una vez, para que la vista previa de WhatsApp use el nombre nuevo.
+   Usa esa misma dirección en `SITIO`, al principio del script de la hoja.
+6. Desde entonces, cada PR que se fusione en `master` se publica solo.
+7. Prueba la vista previa: pega la dirección en un chat de WhatsApp contigo mismo; debe salir la foto de los novios.
+   (Si se guardó una vista previa vieja, prueba con `https://…netlify.app/?v=2`.)
+
+Si en un sitio ya creado quedó la variable `VITE_GOOGLE_MAPS_KEY`, bórrala en **Site configuration → Environment variables**: ya no se usa.
 
 ---
 
