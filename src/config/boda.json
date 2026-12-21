@@ -60,7 +60,7 @@
   },
   "fotos": {
     "sobre": "fotos/novios-recorte.webp",
-    "carta": { "src": "fotos/historia-1.webp", "enfoque": "50% 30%" },
+    "carta": { "src": "fotos/novios-atardecer.webp", "enfoque": "50% 0%" },
     "novios": [
       "fotos/novios-palmeras.webp",
       "fotos/novios-arco.webp",
