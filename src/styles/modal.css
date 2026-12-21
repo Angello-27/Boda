@@ -15,8 +15,6 @@
 .cerrar { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 16px; border: 1.5px solid var(--vino); border-radius: 12px; background: #fff; cursor: pointer; font-weight: 600; font-size: 1.1rem; color: var(--vino-osc); }
 .modal-cuerpo { flex: 1; overflow: auto; padding: 18px; -webkit-overflow-scrolling: touch; }
 .modal.ancho .modal-cuerpo { display: flex; flex-direction: column; padding: 0; }
-.formulario { flex: 1; width: 100%; min-height: 420px; border: 0; background: #fff; }
-.enlace-sec { display: block; padding: 14px; text-align: center; font-weight: 600; font-size: 1.1rem; color: var(--vino); text-underline-offset: 4px; border-top: 1px solid rgba(198, 164, 92, .4); }
 .modal.ancho .foto-grande { margin: auto; padding: 12px; max-height: 100%; }
 
 /* Visor de fotos: la foto como tarjeta de papel sobre fondo oscuro, sin franja de título */
@@ -32,3 +30,33 @@
 .visor-ctrl { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 20px; font-weight: 600; font-size: 1.2rem; color: #fff; }
 .visor-ctrl button { width: 60px; height: 60px; border-radius: 50%; border: 0; background: rgba(253, 251, 248, .95); color: var(--vino-osc); font-size: 2.4rem; line-height: 1; padding-bottom: 6px; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
 .visor-ctrl button:hover { background: #fff; }
+
+/* Confirmación de asistencia (formulario propio que guarda en la hoja) */
+.rsvp-para { margin-bottom: 14px; text-align: center; font-size: 1.15rem; color: var(--tinta-suave); }
+.rsvp-para b { color: var(--vino-osc); }
+.rsvp-form { display: grid; gap: 22px; text-align: center; }
+.rsvp-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.rsvp-form legend { width: 100%; margin-bottom: 12px; font-weight: 600; font-size: 1.35rem; color: var(--vino-osc); }
+.rsvp-form .ayuda, .rsvp-gracias .ayuda { margin: -4px 0 12px; font-size: 1.05rem; color: var(--tinta-suave); }
+.rsvp-form .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rsvp-form .opciones button, .rsvp-form .cuantos button {
+  min-height: 64px; border: 1.5px solid rgba(198, 164, 92, .75); border-radius: 14px; background: #fff; cursor: pointer;
+  font-weight: 600; font-size: 1.2rem; color: var(--vino-osc); transition: background .2s, color .2s, border-color .2s;
+}
+.rsvp-form .opciones button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 6px; }
+.rsvp-form .opciones span { font-size: 1.3rem; line-height: 1; color: var(--ciruelo-osc); }
+.rsvp-form .cuantos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.rsvp-form .cuantos button { width: 64px; font-size: 1.5rem; }
+.rsvp-form button.elegida { background: var(--vino); border-color: var(--vino); color: #fff; }
+.rsvp-form button.elegida span { color: var(--ciruelo-claro); }
+.rsvp-form .campo { display: grid; gap: 8px; text-align: left; font-weight: 600; font-size: 1.1rem; color: var(--vino-osc); }
+.rsvp-form .campo small { font-weight: 400; color: var(--tinta-suave); }
+.rsvp-form textarea { width: 100%; padding: 12px 14px; border: 1.5px solid rgba(198, 164, 92, .75); border-radius: 12px; background: #fff; font: inherit; font-weight: 400; font-size: 1.15rem; color: var(--tinta); resize: vertical; }
+.rsvp-form textarea:focus { outline: 2px solid var(--ciruelo-osc); outline-offset: 1px; }
+.rsvp-form .enviar { margin: 0; width: 100%; justify-content: center; }
+.rsvp-form .enviar:disabled { opacity: .45; cursor: default; transform: none; }
+.rsvp-error { padding: 12px 14px; border-radius: 12px; background: #fbe9e9; font-size: 1.05rem; line-height: 1.4; color: #7a1f1f; }
+.rsvp-error a { color: inherit; font-weight: 600; }
+.rsvp-gracias { display: grid; gap: 10px; padding: 10px 0 4px; text-align: center; font-size: 1.2rem; }
+.rsvp-gracias .grande { font-family: var(--fuente-titulo); font-size: 2.6rem; line-height: 1.2; color: var(--vino); }
+.rsvp-gracias .btn { justify-self: center; }

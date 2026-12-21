@@ -54,7 +54,7 @@ La sección `regalos` además se oculta si `regalos.mostrar` es `false`.
 | `nombre`, `direccion`, `ciudad` | Nombre del lugar y dirección. |
 | `mapsUrl` | Enlace de Google Maps (en Maps: **Compartir → Copiar enlace**). |
 | `lat`, `lng` | Coordenadas para el botón «Cómo llegar». |
-| `fotos` | Lista de fotos del lugar, guardadas en `public/fotos/`. Ej.: `["fotos/templo-1.jpg", "fotos/templo-2.jpg"]`. Vacía `[]` si no hay. |
+| `fotos` | Lista de fotos del lugar, guardadas en `public/fotos/`. Ej.: `["fotos/ceremonia-1.webp", "fotos/ceremonia-2.webp"]` (se ven en 4:3; mejor horizontales). Vacía `[]` si no hay. |
 
 **Coordenadas exactas.** Las del salón de recepción están puestas de forma **aproximada**. Para sacarlas exactas:
 
@@ -67,16 +67,16 @@ La sección `regalos` además se oculta si `regalos.mostrar` es `false`.
 
 | Campo | Qué es |
 |-------|--------|
-| `contacto.whatsapp` | Número de WhatsApp para dudas y, si no hay formulario, para confirmar (p. ej. `"+591 78154729"`). |
-| `contacto.correo` | Correo organizador: cuenta dueña del formulario y de la lista de invitados (también se usa para confirmar si no hay formulario ni WhatsApp). |
-| `confirmacion.formularioUrl` | Dirección del Google Form (sin nada después del `?`). |
-| `confirmacion.campoNombre`, `confirmacion.campoPases` | Códigos `entry.XXXX` para prellenar nombre y pases. |
+| `contacto.whatsapp` | Número de WhatsApp para dudas y para confirmar cuando el enlace no tiene código (p. ej. `"+591 78154729"`). |
+| `contacto.correo` | Cuenta de la boda: dueña de la hoja de invitados y del script (se usa para confirmar solo si no hay hoja ni WhatsApp). |
+| `confirmacion.scriptUrl` | URL `/exec` de la aplicación web de la hoja de confirmaciones. Vacía = se confirma por WhatsApp. |
 | `confirmacion.fechaLimite` | Fecha límite para confirmar, `AAAA-MM-DD`. |
 
-Cómo obtener estos datos: ver [google-forms-y-hoja.md](google-forms-y-hoja.md). Si `formularioUrl` está vacío, se confirma por WhatsApp (o por correo si no hay número).
+Cómo crear la hoja y obtener `scriptUrl`: ver [confirmaciones-y-hoja.md](confirmaciones-y-hoja.md). La fecha límite también va en el script (`FECHA_LIMITE`).
 
-**Enlaces personales.** Cada invitado recibe su propio enlace: `https://SITIO.netlify.app/?n=Nombre&p=2`
-(`n` = nombre, `p` = pases). La hoja de Google los genera sola. Otras opciones del enlace:
+**Enlaces personales.** Cada invitado recibe su propio enlace: `https://SITIO.netlify.app/?i=K7P2Q&n=Nombre&p=2`
+(`i` = código de la invitación en la hoja, `n` = nombre, `p` = pases). La hoja los genera sola (menú **Boda**);
+al confirmar manda lo que diga la hoja, no lo que venga escrito en el enlace. Otras opciones del enlace:
 `?abierta` abre la invitación sin la animación del sobre; `?fuentes` muestra la página de comparación de fuentes.
 
 ### Textos
@@ -137,7 +137,7 @@ npm run dev      # abre http://localhost:4173
 ```
 
 Los cambios en `boda.json` se ven al instante en el navegador. Para probar un enlace personal:
-`http://localhost:4173/?n=Familia%20Rojas&p=4`.
+`http://localhost:4173/?n=Jorge%20L%C3%B3pez&p=2` (sin `i=` se confirma por WhatsApp; con `i=` y `scriptUrl` usa la hoja).
 
 Para revisar la versión final antes de publicar: `npm run build` y luego `npm run preview`.
 
@@ -153,7 +153,7 @@ El repositorio ya trae `netlify.toml` con todo configurado.
    - **Build command**: `npm run build`
    - **Publish directory**: `dist`
 4. Pulsa **Deploy**. En uno o dos minutos el sitio queda en línea.
-5. En **Site configuration → Change site name** elige un nombre fácil (p. ej. `zhou-y-abigail`) → la dirección será `https://zhou-y-abigail.netlify.app`. Usa ese nombre en lugar de `SITIO` en las fórmulas de la hoja.
+5. En **Site configuration → Change site name** elige un nombre fácil (p. ej. `zhou-y-abigail`) → la dirección será `https://zhou-y-abigail.netlify.app`. Usa esa dirección en `SITIO`, al principio del script de la hoja.
 6. Desde entonces, cada cambio que se suba a la rama configurada en Netlify se publica solo.
 
 ---
@@ -165,5 +165,5 @@ El repositorio ya trae `netlify.toml` con todo configurado.
 3. Edita `src/config/boda.json`: novios, fecha, eventos (con sus coordenadas), textos, vestimenta, regalos y contacto.
 4. Ajusta `secciones` para quitar lo que esa pareja no necesite, y elige `tema.fuenteTexto` con `?fuentes`.
 5. Si la pareja no tiene vínculo con China, deja `frasesChinas` como lista vacía `[]` y `tema.caracterSello` en `""`.
-6. Crea un formulario y una hoja nuevos desde la cuenta de la nueva pareja ([google-forms-y-hoja.md](google-forms-y-hoja.md)) y pega los datos en `confirmacion`.
+6. Crea una hoja de invitados nueva con su script desde la cuenta de la nueva pareja ([confirmaciones-y-hoja.md](confirmaciones-y-hoja.md)) y pega la URL en `confirmacion.scriptUrl`.
 7. Publica como un sitio nuevo en Netlify.

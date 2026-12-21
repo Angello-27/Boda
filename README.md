@@ -5,7 +5,8 @@ React + Vite y publicada en Netlify. Se adapta a celulares, tabletas y computado
 
 Pensada para ser fácil de usar por invitados mayores: todo ocurre dentro de la invitación (fotos
 y confirmación se abren en ventanas internas; «Cómo llegar» abre Google Maps). Cada invitado recibe un enlace personal con su
-nombre y número de pases, y confirma con un Google Form ya prellenado.
+nombre y número de pases, y confirma ahí mismo: la respuesta se guarda en una hoja de Google que no acepta
+más personas que los pases de cada invitación.
 
 Todo el contenido se edita en **`src/config/boda.json`**, por lo que sirve como plantilla para otras bodas.
 
@@ -18,7 +19,7 @@ npm run build     # versión final en dist/
 npm run preview   # probar la versión final
 ```
 
-Opciones en la dirección: `?n=Nombre&p=2` (enlace personal), `?abierta` (sin animación del sobre),
+Opciones en la dirección: `?i=K7P2Q&n=Nombre&p=2` (enlace personal: código, nombre y pases), `?abierta` (sin animación del sobre),
 `?fuentes` (comparar fuentes de texto).
 
 ## Estructura
@@ -38,5 +39,5 @@ docs/            guías y la versión HTML original
 ## Documentación
 
 - [Configuración, pruebas y publicación en Netlify](docs/configuracion.md)
-- [Google Forms y lista de invitados en Google Sheets](docs/google-forms-y-hoja.md)
-- [Plantilla CSV de invitados](docs/plantilla-invitados.csv)
+- [Lista de invitados, pases y confirmaciones en Google Sheets](docs/confirmaciones-y-hoja.md)
+- [Lista de invitados para importar](docs/invitados.csv) y [script de la hoja](docs/apps-script/Codigo.gs)

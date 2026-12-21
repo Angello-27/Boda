@@ -38,7 +38,7 @@
       "mapsUrl": "https://maps.app.goo.gl/HhmMzoCe8H38WZ997",
       "lat": -17.78886,
       "lng": -63.17108,
-      "fotos": []
+      "fotos": ["fotos/ceremonia-1.webp", "fotos/ceremonia-2.webp", "fotos/ceremonia-3.webp"]
     },
     {
       "id": "recepcion",
@@ -51,7 +51,7 @@
       "mapsUrl": "https://maps.app.goo.gl/wDQChYRv5tQZ4sNs9",
       "lat": -17.7125,
       "lng": -63.1517,
-      "fotos": []
+      "fotos": ["fotos/recepcion-1.webp", "fotos/recepcion-2.webp", "fotos/recepcion-3.webp"]
     }
   ],
   "contacto": {
@@ -116,9 +116,7 @@
     "ideasUrl": ""
   },
   "confirmacion": {
-    "formularioUrl": "",
-    "campoNombre": "",
-    "campoPases": "",
+    "scriptUrl": "",
     "fechaLimite": "2027-01-10"
   },
   "drive": {
