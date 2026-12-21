@@ -1,12 +1,11 @@
 /* Cierre: lema y despedida. */
 import C, { whatsappUrl } from '../lib/boda';
 import Icono from '../components/Iconos';
-import Escrito from '../components/Acentos';
 
 export default function Cierre() {
   return (
     <section id="cierre" className="sec cierre">
-      {C.lema && <div className="lema"><Escrito as="div" className="panel rev">{C.lema}</Escrito></div>}
+      {C.lema && <div className="lema"><p className="panel rev">{C.lema}</p></div>}
       <div className="final">
         <div className="papel rev der">
           {C.soloAdultos && (

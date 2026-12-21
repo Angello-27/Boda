@@ -33,6 +33,8 @@
 .visor-ctrl { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 20px; font-weight: 600; font-size: 1.2rem; color: #fff; }
 .visor-ctrl button { width: 60px; height: 60px; border-radius: 50%; border: 0; background: rgba(253, 251, 248, .95); color: var(--vino-osc); font-size: 2.4rem; line-height: 1; padding-bottom: 6px; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
 .visor-ctrl button:hover { background: #fff; }
+/* En pantallas táctiles se pasa de foto deslizando: las flechas sobran, queda solo el contador */
+@media (pointer: coarse) { .visor-ctrl button { display: none; } .visor-ctrl { margin-top: 10px; } }
 
 /* Confirmación de asistencia (formulario propio que guarda en la hoja) */
 .rsvp-para { margin-bottom: 14px; text-align: center; font-size: 1.15rem; color: var(--tinta-suave); }
