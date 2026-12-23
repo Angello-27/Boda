@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { instante, p2 } from '../lib/boda';
 import { useIdioma } from '../lib/idioma';
 import Escrito from '../components/Acentos';
+import Icono from '../components/Iconos';
 
 function restante() {
   let s = Math.max(0, Math.floor((instante - Date.now()) / 1000));
@@ -44,7 +45,7 @@ function Calendario() {
 }
 
 export default function Fecha() {
-  const { C, t, fecha } = useIdioma();
+  const { C, t, fecha, calendario } = useIdioma();
   return (
     <section id="fecha" className="sec fecha">
       <div className="dos">
@@ -54,6 +55,9 @@ export default function Fecha() {
           <Escrito as="p" className="gran">{t.fecha.granDia}</Escrito>
           <p className="mes">{fecha.mesAnio}</p>
           <Calendario />
+          <a className="btn principal agendar" href={calendario.url} {...(calendario.nuevaPestana ? { target: '_blank', rel: 'noopener' } : {})}>
+            <Icono nombre="fecha" className="btn-ico" />{t.fecha.agendar}
+          </a>
         </div>
         <Cuenta />
       </div>

@@ -3,6 +3,7 @@ import { useIdioma } from '../lib/idioma';
 import SobreAbierto from '../components/SobreAbierto';
 import { RamaFoto } from '../components/Ciruelo';
 import { useCancion } from '../components/Cancion';
+import Icono from '../components/Iconos';
 
 function Reproductor() {
   const { hay, sonando, avance, alternar } = useCancion();
@@ -43,6 +44,8 @@ export default function Inicio() {
           </div>
           <a className="placa rev zoom d3" href={calendario.url} {...(calendario.nuevaPestana ? { target: '_blank', rel: 'noopener' } : {})}>
             <img src="/assets/placa.png" alt="" /><span>{T.calendario[0]}<br />{T.calendario[1]}<br />{T.calendario[2]}</span>
+            {/* Sin esto la placa parecía un adorno: avisa que se toca */}
+            <em className="placa-toca"><Icono nombre="fecha" className="btn-ico" />{T.tocar}</em>
           </a>
         </div>
       </div>

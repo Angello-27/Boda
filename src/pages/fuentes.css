@@ -7,7 +7,7 @@
 
 .fz {
   --fz-fondo: #fbf7f3;
-  --fz-acento: #873a33;
+  --fz-acento: #be132d;
   --fz-tinta: #3b2a26;
   min-height: 100vh;
   margin: 0;
@@ -36,7 +36,7 @@
 .fz code {
   font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: .85em;
-  background: rgba(135, 58, 51, .08);
+  background: rgba(190, 19, 45, .08);
   padding: .1em .35em;
   border-radius: 4px;
 }
@@ -54,7 +54,7 @@
 
 .fz-tarjeta {
   background: #fff;
-  border: 1px solid rgba(135, 58, 51, .18);
+  border: 1px solid rgba(190, 19, 45, .18);
   border-radius: 14px;
   padding: 1.75rem 1.5rem 1.5rem;
   font-size: 1.15rem;
@@ -71,7 +71,7 @@
   gap: .4rem .6rem;
   padding-bottom: 1rem;
   margin-bottom: 1.25rem;
-  border-bottom: 1px solid rgba(135, 58, 51, .15);
+  border-bottom: 1px solid rgba(190, 19, 45, .15);
   font-size: .95rem;
 }
 .fz-etiqueta span { font-weight: 600; color: var(--fz-acento); }
