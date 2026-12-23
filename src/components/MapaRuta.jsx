@@ -5,6 +5,7 @@
    - Si no hay clave o Google la rechaza, el mapa se oculta y quedan los datos y el botón para abrir la ruta. */
 import { useEffect, useRef, useState } from 'react';
 import { useIdioma } from '../lib/idioma';
+import { recorridoUrl } from '../lib/boda';
 
 const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -55,9 +56,9 @@ function cargarGoogle(clave, idioma) {
   return carga;
 }
 
-/* Marcador: gota vino con el número del lugar. */
+/* Marcador: gota roja con el número del lugar. */
 const pin = n => 'data:image/svg+xml,' + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50"><path d="M20 49C20 49 3 30 3 19a17 17 0 0 1 34 0c0 11-17 30-17 30Z" fill="#873a33" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="19" r="10" fill="#fff"/><text x="20" y="24.5" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#873a33">${n}</text></svg>`);
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50"><path d="M20 49C20 49 3 30 3 19a17 17 0 0 1 34 0c0 11-17 30-17 30Z" fill="#be132d" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="19" r="10" fill="#fff"/><text x="20" y="24.5" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#be132d">${n}</text></svg>`);
 
 export default function MapaRuta({ eventos }) {
   const { C, t, idioma } = useIdioma();
@@ -90,9 +91,9 @@ export default function MapaRuta({ eventos }) {
         camino.forEach(p => limites.extend(p));
         mapa.fitBounds(limites, 36);
 
-        // Ruta: borde blanco y trazo vino encima; se dibuja de la iglesia al salón.
+        // Ruta: borde blanco y trazo rojo encima; se dibuja de la iglesia al salón.
         const borde = new g.Polyline({ map: mapa, path: [], strokeColor: '#ffffff', strokeOpacity: 1, strokeWeight: 9 });
-        const linea = new g.Polyline({ map: mapa, path: [], strokeColor: '#873a33', strokeOpacity: 1, strokeWeight: 5 });
+        const linea = new g.Polyline({ map: mapa, path: [], strokeColor: '#be132d', strokeOpacity: 1, strokeWeight: 5 });
         const pintar = n => { const tramo = camino.slice(0, n); borde.setPath(tramo); linea.setPath(tramo); };
         if (quieto) pintar(camino.length);
         else {
@@ -124,7 +125,7 @@ export default function MapaRuta({ eventos }) {
   }, []);
 
   if (!a || !b) return null;
-  const abrir = `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lng}&destination=${b.lat},${b.lng}&travelmode=driving`;
+  const abrir = recorridoUrl(a, b);
 
   return (
     <div className="ruta rev">

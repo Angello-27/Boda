@@ -24,12 +24,12 @@ const es = {
   inicio: {
     pausar: 'Pausar canción', reproducir: 'Reproducir canción',
     bendicion: ['Con la bendición de Dios y nuestros padres', 'nosotros:'],
-    honor: 'Tenemos el honor de invitarte a nuestra boda.', calendario: ['Añádelo', 'a tu', 'calendario']
+    honor: 'Tenemos el honor de invitarte a nuestra boda.', calendario: ['Añádelo', 'a tu', 'calendario'], tocar: 'Toca aquí'
   },
   nosotros: { titulo: 'Nosotros', ciruelo: 'La flor del ciruelo', conHanzi: true },
   fecha: {
     faltan: 'Faltan', unidades: d => [d === 1 ? 'Día' : 'Días', 'Horas', 'Minutos', 'Segundos'],
-    calendario: f => `Calendario de ${f.mesAnio.replace(' ', ' de ')}`,
+    calendario: f => `Calendario de ${f.mesAnio.replace(' ', ' de ')}`, agendar: 'Añadir a mi calendario',
     dias: ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'], granDia: 'El gran día'
   },
   lugares: {
@@ -115,12 +115,12 @@ const zh = {
   inicio: {
     pausar: '暂停歌曲', reproducir: '播放歌曲',
     bendicion: ['承蒙上帝与双方父母的祝福', '我们'],
-    honor: '诚挚地邀请您参加我们的婚礼。', calendario: ['添加', '到', '日历']
+    honor: '诚挚地邀请您参加我们的婚礼。', calendario: ['添加', '到', '日历'], tocar: '点击这里'
   },
   nosotros: { titulo: '我们', ciruelo: '梅花', conHanzi: false },
   fecha: {
     faltan: '倒计时', unidades: () => ['天', '小时', '分钟', '秒'],
-    calendario: f => `${f.mesAnio}日历`,
+    calendario: f => `${f.mesAnio}日历`, agendar: '添加到我的日历',
     dias: ['一', '二', '三', '四', '五', '六', '日'], granDia: '大喜之日'
   },
   lugares: {

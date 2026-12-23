@@ -26,7 +26,7 @@
 .modal.hoja[open] { animation: hoja-sube .45s var(--suave); }
 @keyframes hoja-sube { from { transform: translateY(100%); } to { transform: none; } }
 .modal.hoja .modal-in { position: relative; }
-.modal.hoja .modal-in::before { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: rgba(135, 58, 51, .22); }
+.modal.hoja .modal-in::before { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 4px; margin-left: -21px; border-radius: 2px; background: rgba(190, 19, 45, .22); }
 .modal.hoja header { padding: 22px 14px 6px 24px; border: 0; background: none; }
 .modal.hoja header h2 { font-family: var(--fuente-texto); font-style: italic; font-weight: 600; font-size: 1.75rem; letter-spacing: .01em; text-transform: none; color: var(--vino); }
 .modal.hoja .cerrar { width: 48px; padding: 0; justify-content: center; border: 0; border-radius: 50%; background: var(--ciruelo-claro); font-size: 1.3rem; }
@@ -43,6 +43,6 @@
 }
 .menu-lista button:active { transform: scale(.97); }
 .menu-lista .nav-ico { width: 30px; height: 30px; color: var(--ciruelo-osc); }
-.menu-lista button.activa { background: var(--vino); color: #fff; box-shadow: 0 6px 16px rgba(107, 42, 37, .3); }
+.menu-lista button.activa { background: var(--vino); color: #fff; box-shadow: 0 6px 16px rgba(143, 14, 34, .3); }
 .menu-lista button.activa .nav-ico { color: var(--ciruelo-claro); }
 @media (prefers-reduced-motion: reduce) { .modal.hoja[open] { animation: none; } }

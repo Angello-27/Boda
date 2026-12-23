@@ -1,6 +1,6 @@
 # Invitación de boda digital
 
-Invitación web para la boda de **Zhou & Abigail** (17 de enero de 2027, Santa Cruz, Bolivia), hecha con
+Invitación web para la boda de **Zhou & Abigail** (16 de enero de 2027, Santa Cruz, Bolivia), hecha con
 React + Vite y publicada en Netlify. Se adapta a celulares, tabletas y computadoras.
 
 Pensada para ser fácil de usar por invitados mayores: todo ocurre dentro de la invitación (fotos

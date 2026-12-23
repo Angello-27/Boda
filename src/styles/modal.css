@@ -44,7 +44,7 @@
 .modal.rsvp-modal header::after { content: ''; width: 140px; height: 1px; margin-top: 8px; background: linear-gradient(90deg, transparent, var(--oro), transparent); }
 .modal .adorno { font-family: var(--fuente-china); font-weight: 700; font-size: 1.9rem; line-height: 1; color: var(--rojo); }
 .modal.rsvp-modal header h2 { font-family: var(--fuente-titulo); font-weight: 400; font-size: 2.5rem; line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--vino); }
-.modal.rsvp-modal .cerrar { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center; border: 1.5px solid rgba(135, 58, 51, .3); border-radius: 50%; background: rgba(255, 255, 255, .8); font-size: 1.15rem; transition: background .2s, border-color .2s; }
+.modal.rsvp-modal .cerrar { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center; border: 1.5px solid rgba(190, 19, 45, .3); border-radius: 50%; background: rgba(255, 255, 255, .8); font-size: 1.15rem; transition: background .2s, border-color .2s; }
 .modal.rsvp-modal .cerrar:hover { background: #fff; border-color: var(--vino); }
 .modal.rsvp-modal .cerrar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .modal.rsvp-modal .modal-cuerpo { padding: 16px 22px 24px; }
@@ -59,26 +59,26 @@
 .rsvp-form .opciones button, .rsvp-form .cuantos button {
   min-height: 64px; border: 1.5px solid rgba(198, 164, 92, .6); border-radius: 16px; background: #fff; cursor: pointer;
   font-weight: 600; font-size: 1.2rem; color: var(--vino-osc);
-  box-shadow: 0 2px 6px rgba(107, 42, 37, .07);
+  box-shadow: 0 2px 6px rgba(143, 14, 34, .07);
   transition: background .2s, color .2s, border-color .2s, transform .15s, box-shadow .2s;
 }
-.rsvp-form .opciones button:hover, .rsvp-form .cuantos button:hover { border-color: var(--vino); box-shadow: 0 4px 12px rgba(107, 42, 37, .14); }
+.rsvp-form .opciones button:hover, .rsvp-form .cuantos button:hover { border-color: var(--vino); box-shadow: 0 4px 12px rgba(143, 14, 34, .14); }
 .rsvp-form .opciones button:active, .rsvp-form .cuantos button:active { transform: scale(.97); }
 .rsvp-form .opciones button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px 6px 14px; }
 /* El ♥ y la ✕ dentro de un círculo */
 .rsvp-form .opciones span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--ciruelo-claro); font-size: 1.3rem; line-height: 1; color: var(--ciruelo-osc); transition: background .2s, color .2s; }
 .rsvp-form .cuantos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .rsvp-form .cuantos button { width: 64px; font-size: 1.5rem; }
-.rsvp-form button.elegida { background: var(--vino); border-color: var(--vino); color: #fff; box-shadow: 0 6px 16px rgba(107, 42, 37, .3); }
+.rsvp-form button.elegida { background: var(--vino); border-color: var(--vino); color: #fff; box-shadow: 0 6px 16px rgba(143, 14, 34, .3); }
 .rsvp-form button.elegida span { background: rgba(255, 255, 255, .18); color: #fff; }
 .rsvp-form .campo { display: grid; gap: 8px; text-align: left; font-weight: 600; font-size: 1.1rem; color: var(--vino-osc); }
 .rsvp-form .campo small { font-weight: 400; color: var(--tinta-suave); }
 .rsvp-form textarea, .rsvp-form input { width: 100%; padding: 12px 14px; border: 1.5px solid rgba(198, 164, 92, .6); border-radius: 14px; background: #fff; font: inherit; font-weight: 400; font-size: 1.15rem; color: var(--tinta); resize: vertical; transition: border-color .2s, box-shadow .2s; }
 .rsvp-form input { min-height: 52px; }
-.rsvp-form textarea:focus, .rsvp-form input:focus { outline: none; border-color: var(--vino); box-shadow: 0 0 0 4px rgba(135, 58, 51, .12); }
+.rsvp-form textarea:focus, .rsvp-form input:focus { outline: none; border-color: var(--vino); box-shadow: 0 0 0 4px rgba(190, 19, 45, .12); }
 .rsvp-form .enviar { margin: 0; width: 100%; justify-content: center; }
 /* Sin respuesta todavía: el botón queda como contorno punteado, no como un vino apagado */
-.rsvp-form .enviar:disabled { background: transparent; border: 1.5px dashed rgba(135, 58, 51, .35); color: rgba(107, 42, 37, .55); cursor: default; transform: none; }
+.rsvp-form .enviar:disabled { background: transparent; border: 1.5px dashed rgba(190, 19, 45, .35); color: rgba(143, 14, 34, .55); cursor: default; transform: none; }
 .rsvp-form .enviar:disabled::after { display: none; }
 .rsvp-error { padding: 12px 14px; border-radius: 12px; background: #fbe9e9; font-size: 1.05rem; line-height: 1.4; color: #7a1f1f; }
 .rsvp-error a { color: inherit; font-weight: 600; }

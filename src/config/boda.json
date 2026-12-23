@@ -5,7 +5,7 @@
     "ella": "Abigail",
     "apellidoElla": "Helen Saire"
   },
-  "fecha": "2027-01-17T16:00",
+  "fecha": "2027-01-16T16:00",
   "zonaHoraria": "-04:00",
   "duracionHoras": 9,
   "tema": {
@@ -35,8 +35,9 @@
       "direccion": "Av. Viedma 605",
       "ciudad": "Santa Cruz, Bolivia",
       "mapsUrl": "https://maps.app.goo.gl/HhmMzoCe8H38WZ997",
-      "lat": -17.78886,
-      "lng": -63.17108,
+      "placeId": "ChIJCxXZRiDp8ZMREsD_9J2WpFI",
+      "lat": -17.788985,
+      "lng": -63.171179,
       "fotos": ["fotos/ceremonia-1.webp", "fotos/ceremonia-2.webp", "fotos/ceremonia-3.webp"]
     },
     {
@@ -48,16 +49,17 @@
       "direccion": "Zona Norte, Av. Prolongación Beni",
       "ciudad": "Santa Cruz, Bolivia",
       "mapsUrl": "https://maps.app.goo.gl/wDQChYRv5tQZ4sNs9",
-      "lat": -17.7125,
-      "lng": -63.1517,
+      "placeId": "ChIJs-zwe8rn8ZMRBlDKR0Nj3N8",
+      "lat": -17.707076,
+      "lng": -63.151627,
       "fotos": ["fotos/recepcion-1.webp", "fotos/recepcion-2.webp", "fotos/recepcion-3.webp"]
     }
   ],
   "mapa": {
-    "_nota": "Recorrido de la ceremonia a la recepción. googleKey: clave de Maps JavaScript API (restríngela a la dirección del sitio). ruta: polilínea codificada calculada una vez con OSRM (OpenStreetMap); si cambia un lugar, se vuelve a calcular.",
+    "_nota": "Recorrido de la ceremonia a la recepción. googleKey: clave de Maps JavaScript API (restríngela a la dirección del sitio). ruta: polilínea codificada calculada una vez con OSRM (OpenStreetMap); si cambia un lugar, se vuelve a calcular. En cada evento, lat/lng son el pin exacto del lugar en Google Maps y placeId su identificador: con él «Cómo llegar» abre la ruta hacia ese lugar y no hacia la dirección más cercana.",
     "googleKey": "AIzaSyCa40WscmoWiI_1qXtKJdmZBZnfTt9vF10",
-    "ruta": "jkqkBfcq`K[@c@@W?A?[BmCVoE^uBNi@DYBA?CACAC?C?C?C?A@C@C@ABA@A@Y@c@Bs@FyCToALw@H_@@M?I?ECCACAC?CAC?C@C?C@C@C@C@ABA@ABYFSD]BwAHS@C@U@{@HeBLSBK@{BNM@oAHS@C@K@C?QDcCZq@J]HWBAAAAA?GCG?G@GBEDCBI@O@i@J_ATw@Vw@ZMFQHGDIFIFi@`@o@l@A@i@n@ILYb@MPK?IBA@EDGJAJ?LBHEPIVITSn@St@Qp@Kh@CHEPWbBKr@MdAGf@AHCb@AV?D?HANAx@AtA?H?bB@vA@T?T@PBxB?J@H@\\BRDb@PtAJ`ABPO@c@DwABk@@U@]@gCDcCDkADi@@k@@{BFU@W@i@BW?W@oA?iBAuAIq@GyAKwA_@g@Mo@O]Iu@Ue@Mg@QSGyAc@{Ac@uBm@OE_@K[Iw@U}@WuAc@eCs@KEQE{C}@qDcAqBk@WICA{Ac@OGSGQEcA[eCo@a@QC?CAg@OCAKCi@KGAaA_@uAa@wBo@aAY{DiAOGMCKCUIm@SMEEAUG?AC?c@Ou@SyBm@yBo@yBo@YIW?e@MyHsB}IoCi@OUQkA]iBi@{Ac@y@UOG}C}@QEeA[aAY}Bq@GAQGKCKEi@Og@O_@KICo@QICmBi@o@IgF{A}Bq@iF{AcAa@cFuAyEsAcA[cA[}EyAeBg@[I_AQ_FyAiDaAeFyAs@WGCq@QEAo@SaBe@qA_@ICQGYIICQG[IeCs@iBi@yAc@c@M}EwAkDcAqGkBQGEA{Bo@m@Q_AYcAYiA]{Ac@i@QYIm@QoBg@a@MgCu@m@SkA[kA_@{Bm@cA[SGICKQIOM[hAeEx@sC~AqFxBuHFUJg@~AcIJa@t@qCfCoGFKRYIWQWGEuAa@uC_AaCy@}Bq@iBm@_HcC[KmC{@c@Oa@IsGn@oCT?`@PtDFFH?n@U",
-    "km": 11.4,
+    "ruta": "blqkBhcq`KKAg@@c@@W?A?[BmCVoE^uBNi@DYBA?CACAC?C?C?C?A@C@C@ABA@A@Y@c@Bs@FyCToALw@H_@@M?I?ECCACAC?CAC?C@C?C@C@C@C@ABA@ABYFSD]BwAHS@C@U@{@HeBLSBK@{BNM@oAHS@C@K@C?QDcCZq@J]HWBAAAAA?GCG?G@GBEDCBI@O@i@J_ATw@Vw@ZMFQHGDIFIFi@`@o@l@A@i@n@ILYb@MPK?IBA@EDGJAJ?LBHEPIVITSn@St@Qp@Kh@CHEPWbBKr@MdAGf@AHCb@AV?D?HANAx@AtA?H?bB@vA@T?T@PBxB?J@H@\\BRDb@PtAJ`ABPO@c@DwABk@@U@]@gCDcCDkADi@@k@@{BFU@W@i@BW?W@oA?iBAuAIq@GyAKwA_@g@Mo@O]Iu@Ue@Mg@QSGyAc@{Ac@uBm@OE_@K[Iw@U}@WuAc@eCs@KEQE{C}@qDcAqBk@WICA{Ac@OGSGQEcA[eCo@a@QC?CAg@OCAKCi@KGAaA_@uAa@wBo@aAY{DiAOGMCKCUIm@SMEEAUG?AC?c@Ou@SyBm@yBo@yBo@YIW?e@MyHsB}IoCi@OUQkA]iBi@{Ac@y@UOG}C}@QEeA[aAY}Bq@GAQGKCKEi@Og@O_@KICo@QICmBi@o@IgF{A}Bq@iF{AcAa@cFuAyEsAcA[cA[}EyAeBg@[I_AQ_FyAiDaAeFyAs@WGCq@QEAo@SaBe@qA_@ICQGYIICQG[IeCs@iBi@yAc@c@M}EwAkDcAqGkBQGEA{Bo@m@Q_AYcAYiA]{Ac@i@QYIm@QoBg@a@MgCu@m@SkA[kA_@{Bm@cA[SGICe@OKCYIKCe@O}Bk@g@OqA_@iDaAyAa@aASmBa@cAUOE]Gm@I}ASGAuAOiCU}@GG?eAGoAEgEGy@AeAA_@?q@CgBCA?A?eACK?UAcBCE?_CEqEEEo@GcAk@mMEW[m@}AcCE]ImDGuBG}BMcCMeDAUEy@Co@hFYfAE|BI`DSn@@l@HjD~@`AT@M",
+    "km": 12.1,
     "minutos": 15
   },
   "contacto": {
