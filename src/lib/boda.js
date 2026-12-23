@@ -86,9 +86,16 @@ export function navegar(url) {
 
 /* ---------- Enlaces ---------- */
 export const mapaUrl = ev => ev.mapsUrl || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${ev.nombre || ''} ${ev.direccion}, ${ev.ciudad}`);
-export const comoLlegarUrl = ev => ev.lat
-  ? `https://www.google.com/maps/dir/?api=1&destination=${ev.lat},${ev.lng}`
+/* «Cómo llegar»: ruta hacia el lugar tal como está en Google Maps (por su placeId). Con solo las coordenadas,
+   Maps elegía la dirección o el negocio más cercano al punto y mostraba otro sitio. */
+const destino = ev => encodeURIComponent(`${ev.nombre ? ev.nombre + ', ' : ''}${ev.ciudad}`);
+export const comoLlegarUrl = ev => ev.placeId
+  ? `https://www.google.com/maps/dir/?api=1&destination=${destino(ev)}&destination_place_id=${ev.placeId}`
   : mapaUrl(ev);
+/* Recorrido en auto de un lugar al otro (botón bajo el mapa). */
+export const recorridoUrl = (a, b) => 'https://www.google.com/maps/dir/?api=1&travelmode=driving' +
+  (a.placeId ? `&origin=${destino(a)}&origin_place_id=${a.placeId}` : `&origin=${a.lat},${a.lng}`) +
+  (b.placeId ? `&destination=${destino(b)}&destination_place_id=${b.placeId}` : `&destination=${b.lat},${b.lng}`);
 
 const utc = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
 const lugarTexto = ev => `${ev.nombre ? ev.nombre + ', ' : ''}${ev.direccion}, ${ev.ciudad}`;
@@ -96,8 +103,9 @@ const fin = new Date(+instante + C.duracionHoras * 36e5);
 
 /* «Añádelo a tu calendario»: en cada teléfono se abre su propia app con el evento ya escrito; solo hay que guardar.
    - iPhone/iPad: el archivo /boda.ics o /boda-zh.ics (lo genera el build, ver vite.config.js) → «Añadir al calendario».
-   - Android: intent de «nuevo evento» del calendario del teléfono (Google Calendar, Samsung…);
-     si no hay app de calendario, Chrome abre Google Calendar en la web.
+   - Android: se abre la app Google Calendar en «nuevo evento» (enlace calendar.google.com/calendar/event dirigido
+     a la app). El intent genérico de «insertar evento» no sirve desde una página: Chrome solo abre apps que aceptan
+     enlaces web, lo descartaba y mandaba siempre al navegador. Si el teléfono no tiene la app, abre Google Calendar web.
    - PC: Google Calendar en la web. */
 const ua = typeof navigator === 'object' ? navigator.userAgent : '';
 const esIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && typeof document === 'object' && 'ontouchend' in document);
@@ -112,14 +120,14 @@ export function calendarioEn(idioma) {
     lugar: lugarTexto(datos.eventos[0]),
     detalles: datos.eventos.map(e => `${e.titulo}: ${e.hora} — ${lugarTexto(e)}${e.mapsUrl ? '\n' + e.mapsUrl : ''}`).join('\n')
   };
-  const web = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(evento.titulo) +
+  const consulta = '?action=TEMPLATE&text=' + encodeURIComponent(evento.titulo) +
     `&dates=${utc(instante)}/${utc(fin)}` +
     '&location=' + encodeURIComponent(evento.lugar) + '&details=' + encodeURIComponent(evento.detalles);
+  const web = 'https://calendar.google.com/calendar/render' + consulta;
   if (esIOS) return { url: idioma === 'es' ? '/boda.ics' : `/boda-${idioma}.ics`, nuevaPestana: false };
   if (esAndroid) return {
-    url: 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;' +
-      extra('S', 'title', evento.titulo) + extra('S', 'eventLocation', evento.lugar) + extra('S', 'description', evento.detalles) +
-      `l.beginTime=${+instante};l.endTime=${+fin};` + extra('S', 'browser_fallback_url', web) + 'end',
+    url: `intent://calendar.google.com/calendar/event${consulta}#Intent;scheme=https;package=com.google.android.calendar;` +
+      extra('S', 'browser_fallback_url', web) + 'end',
     nuevaPestana: false
   };
   return { url: web, nuevaPestana: true };

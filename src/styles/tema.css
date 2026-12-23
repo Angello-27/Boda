@@ -8,9 +8,9 @@
 }
 
 :root {
-  /* Acento vino (antes "verde") */
-  --vino: #873a33;
-  --vino-osc: #6b2a25;
+  /* Acento: rojo chino, Pantone 18-1663 TCX «Chinese Red» (las variables conservan el nombre "vino") */
+  --vino: #be132d;
+  --vino-osc: #8f0e22;
   --oro: #c6a45c;
   --oro-claro: #ecd08a;
   --oro-osc: #7a5a1c;
@@ -18,7 +18,7 @@
   --ciruelo: #e88aa0;
   --ciruelo-claro: #f8dce2;
   --ciruelo-osc: #b8475f;
-  --rojo: #a8262c;
+  --rojo: #be132d;
 
   --tinta: #1d1715;
   --tinta-suave: #4f4540;
