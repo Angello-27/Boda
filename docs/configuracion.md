@@ -16,7 +16,7 @@ Para cambiar textos, fechas, lugares o fotos no hace falta tocar código.
 |-------|--------|---------|
 | `novios.el`, `novios.ella` | Nombres que se muestran en grande | `"Zhou"`, `"Abigail"` |
 | `novios.apellidoEl`, `novios.apellidoElla` | Apellidos (aparecen en el texto formal) | `"Qun Min"` |
-| `fecha` | Fecha y hora de inicio, formato `AAAA-MM-DDTHH:MM` | `"2027-01-17T16:00"` |
+| `fecha` | Fecha y hora de inicio, formato `AAAA-MM-DDTHH:MM` | `"2027-01-16T16:00"` |
 | `zonaHoraria` | Diferencia con UTC del lugar de la boda (Bolivia: `-04:00`) | `"-04:00"` |
 | `duracionHoras` | Duración del evento para «Agregar al calendario» | `9` |
 
