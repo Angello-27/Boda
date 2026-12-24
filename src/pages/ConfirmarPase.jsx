@@ -43,11 +43,14 @@ function Bienvenida({ datos, alConfirmar, alDeclinar }) {
   const T = t.confirmar;
   const no = datos.estado === 'No';
   return (
-    <>
-      <p className="cp-sup">{T.casamos}</p>
-      <h1 className="cp-nombres">{nombres.el} <span>&amp;</span> {nombres.ella}</h1>
-      <p className="cp-para"><Rico texto={T.para(datos.nombre)} /></p>
-      <p className="cp-texto">{no ? T.noVienes : T.invita}</p>
+    <div className="cp-dos">
+      <div className="cp-col">
+        <p className="cp-sup">{T.casamos}</p>
+        <h1 className="cp-nombres">{nombres.el} <span>&amp;</span> {nombres.ella}</h1>
+        <p className="cp-para"><Rico texto={T.para(datos.nombre)} /></p>
+        <p className="cp-texto">{no ? T.noVienes : T.invita}</p>
+      </div>
+      <div className="cp-col">
       <dl className="cp-datos">
         <div className="ancho"><dt>{T.fecha}</dt><dd>{T.fechaLarga(fecha)}</dd></div>
         {C.eventos.map(ev => (
@@ -68,7 +71,8 @@ function Bienvenida({ datos, alConfirmar, alDeclinar }) {
           {!no && <button type="button" className="btn enlace cp-secundario" onClick={alDeclinar}>{T.noPodre}</button>}
         </>
       )}
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -106,6 +110,8 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
         <p className="ayuda cp-valida"><Rico texto={T.valida(T.personas(pases))} /></p>
       </div>
 
+      <div className={`cp-dos arriba ${asiste ? '' : 'una'}`}>
+      <div className="cp-col">
       <fieldset>
         <legend>{T.podras}</legend>
         <div className="opciones">
@@ -131,8 +137,10 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
         </fieldset>
       )}
 
-      {/* Siempre lo indica el invitado; si la hoja ya lo tenía, viene marcado y lo puede corregir */}
+      </div>
       {asiste && (
+      <div className="cp-col">
+        {/* Siempre lo indica el invitado; si la hoja ya lo tenía, viene marcado y lo puede corregir */}
         <fieldset>
           <legend>{T.lado}</legend>
           <div className="opciones cp-lados">
@@ -142,16 +150,15 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
             ))}
           </div>
         </fieldset>
-      )}
-
-      {asiste && (
         <label className="campo">
           <span>{T.titular}</span>
           <input type="text" required minLength="3" maxLength="80" autoComplete="name" placeholder={T.titularEj}
             value={titular} onChange={e => setTitular(e.target.value)} />
           <small>{T.titularAyuda}</small>
         </label>
+      </div>
       )}
+      </div>
 
       {estado === 'error' && <p className="rsvp-error" role="alert"><Rico texto={T.error(!!whatsappUrl)} href={whatsappUrl} /></p>}
       {estado === 'cerrado' && <p className="rsvp-error" role="alert"><Rico texto={T.cerrado(fecha.limite, !!whatsappUrl)} href={whatsappUrl} /></p>}
@@ -193,7 +200,9 @@ function Pase({ datos, alCambiar }) {
     <>
       <p className="cp-sup">{T.confirmada}</p>
       <h1 className="cp-nombres cp-espera">{T.teEsperamos}</h1>
-      {/* Primero los datos de la confirmación; el QR va al final */}
+      {/* Primero los datos de la confirmación; el QR va al final (en pantallas anchas, a la derecha) */}
+      <div className="cp-dos">
+      <div className="cp-col">
       <dl className="cp-ficha">
         <div><dt>{T.fInvitacion}</dt><dd>{datos.nombre}</dd></div>
         <div><dt>{T.fTitular}</dt><dd><b>{datos.titular}</b></dd></div>
@@ -201,6 +210,11 @@ function Pase({ datos, alCambiar }) {
         <div><dt>{T.fCupo}</dt><dd>{T.cupo(datos.asistiran, datos.pases)}</dd></div>
         <div><dt>{T.fEstado}</dt><dd className={datos.ingresaron ? 'entro' : 'espera'}>{datos.ingresaron ? T.ingresaron(datos.ingresaron) : T.porIngresar}</dd></div>
       </dl>
+      {!datos.cerrado && !datos.ingresaron && (
+        <button type="button" className="btn cp-ancho cp-cambiar" onClick={alCambiar}>{T.cambiar}</button>
+      )}
+      </div>
+      <div className="cp-col">
       <h2 className="cp-qr-titulo">{T.tuPase}</h2>
       <figure className="cp-qr">
         <CodigoQR texto={datos.qr} titulo={T.qrAlt} />
@@ -210,9 +224,8 @@ function Pase({ datos, alCambiar }) {
       <button type="button" className="btn principal cp-ancho" onClick={descargar} disabled={creando}>
         <Icono nombre="descargar" className="btn-ico" />{T.descargar}
       </button>
-      {!datos.cerrado && !datos.ingresaron && (
-        <button type="button" className="btn cp-ancho cp-cambiar" onClick={alCambiar}>{T.cambiar}</button>
-      )}
+      </div>
+      </div>
     </>
   );
 }

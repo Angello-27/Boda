@@ -273,11 +273,23 @@ export default function Control() {
         ))}
       </div>
 
+      <p className="ct-cuenta" role="status">{visibles.length} de {(lista || []).length} invitaciones</p>
       <ul className="ct-lista">
+        {/* En la computadora la lista se ve como tabla, con una columna por dato */}
+        <li className="ct-encabezado" aria-hidden="true">
+          <span>Invitación</span><span>Pase a nombre de</span><span>De parte de</span><span>Confirmó</span><span>Ingresaron</span><span>Código</span>
+        </li>
         {visibles.map(i => (
           <li key={i.codigo}>
             <button type="button" onClick={() => { setErrorFicha(''); setFicha({ inv: i, porQr: false }); }}>
               <span className="ct-nom"><b>{i.nombre}</b><small>{i.titular ? `Pase: ${i.titular}` : 'Sin titular'} · {i.codigo}</small></span>
+              <span className="ct-col">{i.titular || '—'}</span>
+              <span className="ct-col">{LADO[i.lado] || '—'}</span>
+              <span className={`ct-col ${i.estado === 'Sí' ? 'si' : i.estado === 'No' ? 'no' : 'pend'}`}>
+                {i.estado === 'Sí' ? `${i.asistiran} de ${i.pases} pases` : i.estado === 'No' ? 'No asistirá' : `Sin responder (${i.pases})`}
+              </span>
+              <span className="ct-col">{i.estado === 'Sí' ? `${i.ingresaron} de ${i.asistiran}` : i.ingresaron || '—'}</span>
+              <span className="ct-col ct-mono">{i.codigo}</span>
               <span className={`ct-est ${i.estado === 'Sí' ? 'si' : i.estado === 'No' ? 'no' : 'pend'}`}>
                 {i.estado === 'Sí' ? `${i.ingresaron}/${i.asistiran}` : i.estado === 'No' ? 'No' : 'Pend.'}
                 <small>{i.estado === 'Sí' ? `de ${i.pases} pases` : `${i.pases} pases`}</small>
