@@ -55,13 +55,23 @@ export const nombres = {
   pareja: `${C.novios.el} & ${C.novios.ella}`
 };
 
-/* Invitado: el enlace personal lleva ?n=Nombre&p=2 (lo genera la hoja de Google). */
+/* Invitado: el enlace personal solo lleva el código (?i=K7P2Q, lo genera la hoja de Google). El nombre y los
+   pases salen siempre de la hoja (ver src/lib/invitacion.js): lo que alguien escriba en la dirección (?n=…&p=…)
+   no se toma en cuenta, y se quita de la barra si venía en un enlace antiguo.
+   Solo cuando todavía no hay hoja conectada (scriptUrl vacío) se muestran ?n= y ?p= tal cual, para probar. */
 const q = new URLSearchParams(location.search);
-const pases = Math.max(0, Math.min(20, parseInt(q.get('p'), 10) || 0));
-/* El código (?i=K7P2Q) identifica la invitación en la hoja; nombre y pases del enlace solo se usan para mostrar
-   al instante (la hoja es la que manda al confirmar). */
+const sinHoja = !(C.confirmacion.scriptUrl || '').trim();
 const codigo = (q.get('i') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
-export const invitado = { nombre: (q.get('n') || '').trim().slice(0, 60), pases, codigo };
+export const invitado = {
+  codigo,
+  nombre: sinHoja ? (q.get('n') || '').trim().slice(0, 60) : '',
+  pases: sinHoja ? Math.max(0, Math.min(20, parseInt(q.get('p'), 10) || 0)) : 0
+};
+if (!sinHoja && (q.has('n') || q.has('p'))) {
+  const u = new URL(location.href);
+  u.searchParams.delete('n'); u.searchParams.delete('p');
+  history.replaceState(history.state, '', u);
+}
 export const abrirDirecto = q.has('abierta');
 /* Idioma al abrir: el que eligió antes en este teléfono, si no el del enlace (?l=zh, lo pone la hoja) y si no el del teléfono. */
 const GUARDADO_IDIOMA = 'boda-idioma';
@@ -77,8 +87,12 @@ export function guardarIdioma(idioma) {
 }
 export const verFuentes = q.has('fuentes');
 /* /subir: página para que los invitados suban sus fotos y videos (ver src/pages/SubirFotos.jsx).
-   Se abre dentro de la misma app (sin recargar) para que la canción siga sonando. */
-export const esSubir = () => location.pathname.replace(/\/+$/, '') === '/subir';
+   Se abre dentro de la misma app (sin recargar) para que la canción siga sonando.
+   /confirmar: confirmación y pase QR (src/pages/ConfirmarPase.jsx). /control: panel de la entrada (src/pages/Control.jsx). */
+const PAGINAS = ['subir', 'confirmar', 'control'];
+export const pagina = () => { const p = location.pathname.replace(/^\/+|\/+$/g, ''); return PAGINAS.includes(p) ? p : ''; };
+/* Dirección de una página interna con el código y el idioma del invitado. */
+export const rutaInterna = (pag, idioma, cod = codigo) => `/${pag}?${new URLSearchParams({ ...(cod ? { i: cod } : {}), l: idioma })}`;
 export function navegar(url) {
   history.pushState({ interno: true }, '', url);
   dispatchEvent(new PopStateEvent('popstate', { state: { interno: true } }));
@@ -141,38 +155,30 @@ export const whatsappEn = idioma => !numeroWa ? '' : wa(idioma === 'zh'
   : `¡Hola! Tengo una consulta sobre la boda de ${nombres.pareja}.`);
 
 
-/* Confirmación (siempre en el formulario de la invitación, que guarda en la hoja de Google):
-   - 'hoja': enlace personal (?i=CÓDIGO) → la hoja conoce sus pases y su respuesta anterior;
-   - 'abierta': enlace sin código → el invitado escribe su nombre (va a la pestaña «Sin enlace» de la hoja);
-   - 'pendiente': todavía no hay hoja (confirmacion.scriptUrl vacío).
-   WhatsApp queda solo para dudas (soporte), no para confirmar. */
+/* Hoja de invitados (Apps Script, ver docs/apps-script/Codigo.gs). GET consulta una invitación por su código;
+   POST guarda. El POST va como text/plain para que el navegador no haga una consulta previa (CORS).
+   Sin código válido no hay nada que consultar ni guardar: la invitación queda de solo lectura. */
 const scriptUrl = (C.confirmacion.scriptUrl || '').trim();
-export const MAX_SIN_CODIGO = Math.max(1, C.confirmacion.maxSinCodigo || 4);
-export const confirmacion = { tipo: !scriptUrl ? 'pendiente' : codigo ? 'hoja' : 'abierta' };
-
-/* Hoja de confirmaciones (Apps Script). GET consulta la invitación; POST guarda la respuesta.
-   El POST va como text/plain para que el navegador no haga una consulta previa (CORS). */
-async function pedir(opciones) {
-  const r = await fetch(opciones ? scriptUrl : `${scriptUrl}?i=${codigo}`, opciones);
-  if (!r.ok) throw new Error('red');
-  return r.json();
-}
-export const consultarInvitacion = () => pedir();
 export const hayHoja = !!scriptUrl;
+const json = r => { if (!r.ok) throw new Error('red'); return r.json(); };
+const enviar = cuerpo => fetch(scriptUrl, { method: 'POST', body: JSON.stringify(cuerpo) }).then(json);
 
-/* Fotos de los invitados: van a una carpeta privada del Drive de los novios, a través del mismo Apps Script.
-   Solo con el código personal de la invitación; nadie ve lo que suben los demás. */
-export const consultarCodigo = cod => fetch(`${scriptUrl}?i=${encodeURIComponent(cod)}`).then(r => r.json());
-export const subirArchivo = ({ i, nombre, tipo, datos }) =>
-  fetch(scriptUrl, { method: 'POST', body: JSON.stringify({ accion: 'subir', i, nombre, tipo, datos }) })
-    .then(r => { if (!r.ok) throw new Error('red'); return r.json(); });
+export const consultarCodigo = cod => fetch(`${scriptUrl}?i=${encodeURIComponent(cod)}`).then(json);
+/* Confirmación: {asiste, pases, titular, lado}. Devuelve la invitación actualizada (con su QR si asiste). */
+export const enviarRespuesta = (cod, datos) => enviar({ i: cod, ...datos });
+/* Fotos de los invitados: van a una carpeta privada del Drive de los novios. */
+export const subirArchivo = ({ i, nombre, tipo, datos }) => enviar({ accion: 'subir', i, nombre, tipo, datos });
+/* Panel de control de pases (/control): op = 'lista' | 'escanear' | 'ingreso'. */
+export const control = (clave, op, extra = {}) => enviar({ accion: 'control', clave, op, ...extra });
+
+/* Quien avisa que no irá puede, si quiere, contar el motivo por WhatsApp (el mensaje queda escrito, sin enviar). */
+export const whatsappMotivo = (idioma, nombre) => !numeroWa ? '' : wa(idioma === 'zh'
+  ? `你好！我是${nombre}。很遗憾我无法出席${nombres.pareja}的婚礼，因为……`
+  : `¡Hola! Soy ${nombre}. Lamentablemente no podré asistir a la boda de ${nombres.pareja} porque…`);
 
 /* «2027-01-16» → «16 de enero» / «1月16日». */
 export function diaTexto(iso, idioma) {
   const [, m, d] = String(iso).match(/\d+/g).map(Number);
   return idioma === 'zh' ? `${m}月${d}日` : `${d} de ${MESES.es[m - 1]}`;
 }
-export const enviarRespuesta = ({ asiste, pases, mensaje, nombre }) =>
-  pedir({ method: 'POST', body: JSON.stringify(codigo ? { i: codigo, asiste, pases, mensaje } : { nombre, asiste, pases, mensaje }) });
-
 export default C;

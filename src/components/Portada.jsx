@@ -1,7 +1,8 @@
 /* Portada: sobre cerrado con sello. Al tocarlo se funde en el sobre abierto en arco (el mismo de Inicio),
    el sello baja a su sitio, sale una foto de los novios, caen pétalos y aparece la invitación. */
 import { useState } from 'react';
-import { nombres, invitado } from '../lib/boda';
+import { nombres } from '../lib/boda';
+import { useInvitacion } from '../lib/invitacion';
 import { useIdioma, SelectorIdioma } from '../lib/idioma';
 import { RamaFoto } from './Ciruelo';
 import Petalos from './Petalos';
@@ -25,7 +26,7 @@ export default function Portada({ alAbrir, quieto }) {
     setTimeout(alAbrir, 3300);   // la foto queda a la vista algo más de un segundo antes del fundido
   }
 
-  const { pases, nombre } = invitado;
+  const { pases, nombre } = useInvitacion();   // de la hoja, por el código del enlace
   const carta = C.fotos.carta || {};
   return (
     <div className="portada" aria-hidden={false}>

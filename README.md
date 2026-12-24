@@ -19,7 +19,7 @@ npm run build     # versión final en dist/
 npm run preview   # probar la versión final
 ```
 
-Opciones en la dirección: `?i=K7P2Q&n=Nombre&p=2` (enlace personal: código, nombre y pases), `?abierta` (sin animación del sobre),
+Opciones en la dirección: `?i=K7P2Q` (enlace personal: solo el código; nombre y pases salen de la hoja), `/confirmar` (confirmación y pase QR), `/control` (panel de la entrada), `?abierta` (sin animación del sobre),
 `?fuentes` (comparar fuentes de texto).
 
 ## Estructura

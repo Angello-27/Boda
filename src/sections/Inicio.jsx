@@ -1,5 +1,6 @@
 import { nombres } from '../lib/boda';
 import { useIdioma } from '../lib/idioma';
+import { useInvitacion } from '../lib/invitacion';
 import SobreAbierto from '../components/SobreAbierto';
 import { RamaFoto } from '../components/Ciruelo';
 import { useCancion } from '../components/Cancion';
@@ -21,6 +22,7 @@ function Reproductor() {
 
 export default function Inicio() {
   const { C, t, calendario } = useIdioma();
+  const { puede } = useInvitacion();
   const T = t.inicio;
   return (
     <section id="inicio" className="sec inicio">
@@ -42,11 +44,14 @@ export default function Inicio() {
             </p>
             <p className="honor">{T.honor}</p>
           </div>
-          <a className="placa rev zoom d3" href={calendario.url} {...(calendario.nuevaPestana ? { target: '_blank', rel: 'noopener' } : {})}>
-            <img src="/assets/placa.png" alt="" /><span>{T.calendario[0]}<br />{T.calendario[1]}<br />{T.calendario[2]}</span>
-            {/* Sin esto la placa parecía un adorno: avisa que se toca */}
-            <em className="placa-toca"><Icono nombre="fecha" className="btn-ico" />{T.tocar}</em>
-          </a>
+          {/* Solo con el enlace personal: sin código la invitación es de solo lectura */}
+          {puede && (
+            <a className="placa rev zoom d3" href={calendario.url} {...(calendario.nuevaPestana ? { target: '_blank', rel: 'noopener' } : {})}>
+              <img src="/assets/placa.png" alt="" /><span>{T.calendario[0]}<br />{T.calendario[1]}<br />{T.calendario[2]}</span>
+              {/* Sin esto la placa parecía un adorno: avisa que se toca */}
+              <em className="placa-toca"><Icono nombre="fecha" className="btn-ico" />{T.tocar}</em>
+            </a>
+          )}
         </div>
       </div>
     </section>
