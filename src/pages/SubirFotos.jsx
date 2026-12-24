@@ -3,7 +3,7 @@
    - Los archivos van a una carpeta privada del Drive de los novios (Apps Script): nadie ve lo que suben los demás.
    - Las fotos se achican en el teléfono antes de subir (2400 px, JPG); los videos van tal cual, hasta MAX_MB.
    - Fechas: el Apps Script decide desde y hasta cuándo se reciben (FOTOS_DESDE / FOTOS_HASTA). */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { invitado, nombres, hayHoja, consultarCodigo, subirArchivo, diaTexto, navegar } from '../lib/boda';
 import { useCancion } from '../components/Cancion';
 import { useIdioma, SelectorIdioma } from '../lib/idioma';
@@ -13,11 +13,10 @@ import './subir.css';
 
 const MAX_MB = 30;          // igual que MAX_MB en Codigo.gs (Apps Script no acepta envíos mucho más grandes)
 const LADO = 2400;          // lado mayor de las fotos al achicarlas
-/* Cada archivo sube por su cuenta, en su propio envío, apenas se elige: no hay turnos de 2 o 3.
-   TOPE es solo un seguro: Google atiende unas 30 ejecuciones del script a la vez entre TODOS los invitados y el
-   teléfono tiene que tener en memoria cada archivo mientras lo envía; con cientos de envíos juntos, fallarían.
-   Si Google rechaza un envío por estar ocupado, se reintenta solo (REINTENTOS veces, esperando un poco más cada vez). */
-const TOPE = 12;
+/* Todos los archivos suben a la vez, cada uno en su propio envío, apenas se eligen: no hay turnos ni tope
+   (así lo pidieron los novios). Google atiende unas 30 ejecuciones del script a la vez entre TODOS los invitados:
+   si rechaza un envío por estar ocupado, se reintenta solo (REINTENTOS veces, esperando un poco más cada vez)
+   antes de mostrar el error con su botón «Reintentar». */
 const REINTENTOS = [2000, 5000, 10000, 20000];
 const espera = ms => new Promise(ok => setTimeout(ok, ms));
 
@@ -80,7 +79,6 @@ export default function SubirFotos() {
   const [estado, setEstado] = useState(hayHoja ? (invitado.codigo ? 'cargando' : 'codigo') : 'sinHoja');
   const [items, setItems] = useState([]);
   const [subidas, setSubidas] = useState(0);
-  const activos = useRef(0);
   const [encima, setEncima] = useState(false);   // hay archivos arrastrándose sobre la zona
 
   const cancion = useCancion();
@@ -120,7 +118,6 @@ export default function SubirFotos() {
   const cambiar = (id, cambios) => setItems(lista => lista.map(it => (it.id === id ? { ...it, ...cambios } : it)));
 
   async function subir(it) {
-    activos.current++;
     cambiar(it.id, { estado: 'subiendo' });
     try {
       const listo = await achicar(it.archivo);
@@ -144,16 +141,12 @@ export default function SubirFotos() {
       cambiar(it.id, { estado: 'error', error: mensaje, reintentable: !['tamano', 'tipo', 'limite', 'fotos-cerrado', 'codigo'].includes(r.error) });
     } catch {
       cambiar(it.id, { estado: 'error', error: T.errores.red, reintentable: true });
-    } finally {
-      activos.current--;
-      setItems(lista => [...lista]);   // vuelve a mirar la cola
     }
   }
 
-  // Todos los archivos en espera arrancan de inmediato, cada uno en su envío (hasta TOPE al mismo tiempo).
+  // Todos los archivos en espera arrancan de inmediato, cada uno en su envío.
   useEffect(() => {
-    const libres = TOPE - activos.current;
-    items.filter(it => it.estado === 'espera').slice(0, Math.max(0, libres)).forEach(subir);
+    items.filter(it => it.estado === 'espera').forEach(subir);
   }, [items]);
 
   function agregar(archivos) {
