@@ -1,0 +1,63 @@
+/* ============ /confirmar: confirmación de asistencia y pase QR ============
+   Misma página de papel que /subir (subir.css): aquí solo va lo propio. */
+.confirmar-pag .subir-tarjeta { margin-top: 70px; padding: 62px 18px 28px; }
+.confirmar-pag .estado + .btn { margin-top: 16px; }
+
+.cp-sup { font-weight: 600; font-size: 1rem; letter-spacing: .28em; text-transform: uppercase; color: var(--oro-osc); }
+.subir-tarjeta h1.cp-nombres { margin-top: 6px; font-family: var(--fuente-titulo); font-weight: 400; font-size: clamp(2.6rem, 13vw, 3.6rem); line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--vino); }
+.cp-nombres span { color: var(--oro); }
+.cp-nombres::after { content: ''; display: block; width: 140px; height: 1px; margin: 10px auto 0; background: linear-gradient(90deg, transparent, var(--oro), transparent); }
+.subir-tarjeta h1.cp-titulo { font-family: var(--fuente-titulo); font-weight: 400; font-size: 2.5rem; line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--vino); }
+.cp-para { margin-top: 14px; font-size: 1.1rem; color: var(--tinta-suave); }
+.cp-para b { display: block; margin-top: 2px; font-style: italic; font-weight: 600; font-size: 1.5rem; line-height: 1.25; color: var(--vino-osc); }
+.cp-texto { margin-top: 12px; font-size: 1.2rem; line-height: 1.4; text-wrap: balance; }
+
+/* Fecha y lugares */
+.cp-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin: 20px 0 0; padding: 16px 14px; border: 1.5px solid rgba(198, 164, 92, .55); border-radius: 18px; background: rgba(255, 255, 255, .72); text-align: left; }
+.cp-datos .ancho { grid-column: 1 / -1; padding-bottom: 12px; border-bottom: 1px solid rgba(198, 164, 92, .4); }
+.cp-datos dt { font-weight: 600; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oro-osc); }
+.cp-datos dd { margin: 2px 0 0; font-size: 1.1rem; line-height: 1.3; }
+.cp-datos dd b { display: block; font-weight: 600; font-size: 1.25rem; color: var(--vino-osc); }
+.cp-datos .ancho dd { font-weight: 600; font-size: 1.25rem; color: var(--vino-osc); }
+.cp-datos .ancho dd::first-letter { text-transform: uppercase; }
+
+/* Cuenta regresiva */
+.cp-cuenta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+.cp-cuenta div { padding: 10px 2px 8px; border: 1.5px solid rgba(198, 164, 92, .45); border-radius: 14px; background: rgba(255, 255, 255, .72); }
+.cp-cuenta b { display: block; font-weight: 500; font-size: 1.9rem; line-height: 1; color: var(--vino-osc); font-variant-numeric: lining-nums tabular-nums; }
+.cp-cuenta small { font-weight: 600; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-suave); }
+
+.cp-ancho { width: 100%; }
+.confirmar-pag .btn.cp-secundario { margin-top: 6px; min-height: 44px; font-size: 1.05rem; color: var(--tinta-suave); }
+.confirmar-pag .btn:disabled { opacity: .6; cursor: default; transform: none; }
+.confirmar-pag .rsvp-error { margin-top: 16px; }
+
+/* Formulario (los estilos base de .rsvp-form están en styles/modal.css) */
+.cp-form { gap: 22px; }
+.cp-form .cp-valida { margin: 8px 0 0; }
+.cp-form .cp-nota { margin: 12px 0 0; }
+.cp-form .cp-lados button { flex-direction: row; padding: 14px 6px; font-family: var(--fuente-titulo); font-size: 1.9rem; line-height: 1.2; }
+.cp-form .campo small { font-size: .98rem; line-height: 1.35; }
+.cp-form input::placeholder { color: rgba(79, 69, 64, .4); }
+.cp-botones { display: grid; justify-items: center; }
+.cp-form .rsvp-error { margin-top: 0; }
+
+/* Pase */
+.subir-tarjeta h1.cp-espera { font-size: clamp(2.4rem, 12vw, 3.2rem); }
+.cp-qr-titulo { margin-top: 24px; font-weight: 600; font-size: 1.35rem; color: var(--vino-osc); }
+.cp-qr-titulo::before { content: ''; display: block; width: 140px; height: 1px; margin: 0 auto 18px; background: linear-gradient(90deg, transparent, var(--oro), transparent); }
+.cp-qr { width: min(100%, 270px); margin: 12px auto 0; padding: 12px 12px 10px; border: 1.5px solid var(--oro); border-radius: 18px; background: #fff; box-shadow: 0 8px 20px rgba(143, 14, 34, .12); }
+.cp-qr svg { display: block; width: 100%; height: auto; }
+.cp-qr figcaption { margin-top: 4px; font: 700 1.2rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; color: var(--tinta); }
+.cp-ficha { display: grid; margin: 18px 0 0; padding: 4px 14px; border: 1.5px solid rgba(198, 164, 92, .55); border-radius: 18px; background: rgba(255, 255, 255, .72); }
+.cp-ficha div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 0; }
+.cp-ficha div + div { border-top: 1px solid rgba(198, 164, 92, .3); }
+.cp-ficha dt { flex: none; font-size: 1.02rem; color: var(--tinta-suave); }
+.cp-ficha dd { margin: 0; text-align: right; font-size: 1.12rem; overflow-wrap: anywhere; }
+.cp-ficha dd b { font-weight: 600; color: var(--vino-osc); }
+.cp-ficha .espera { font-weight: 600; color: #b7791f; }
+.cp-ficha .entro { font-weight: 600; color: #38761d; }
+.cp-ayuda { margin-top: 12px; font-size: 1.02rem; line-height: 1.35; color: var(--tinta-suave); }
+.confirmar-pag .btn.cp-cambiar { margin-top: 10px; }
+.cp-motivo { margin-top: 10px; font-size: 1.08rem; color: var(--tinta-suave); }
+.confirmar-pag .rsvp-gracias .btn { margin-top: 4px; }

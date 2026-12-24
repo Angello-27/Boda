@@ -1,6 +1,6 @@
 /* La invitación completa en una sola página: portada con el sobre, secciones y menú fijo. */
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { abrirDirecto, verFuentes, esSubir, nombres } from './lib/boda';
+import { abrirDirecto, verFuentes, pagina, nombres } from './lib/boda';
 import Cancion from './components/Cancion';
 import { ProveedorIdioma, useIdioma } from './lib/idioma';
 import Portada from './components/Portada';
@@ -13,6 +13,8 @@ import { seccionesActivas } from './sections';
 
 const Fuentes = lazy(() => import('./pages/Fuentes'));
 const SubirFotos = lazy(() => import('./pages/SubirFotos'));
+const ConfirmarPase = lazy(() => import('./pages/ConfirmarPase'));
+const Control = lazy(() => import('./pages/Control'));
 const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* Fondo fijo: la rama de ciruelo a tinta china y la rama roja con pétalos se alternan al avanzar,
@@ -150,26 +152,32 @@ export default function App() {
   if (verFuentes) {
     return <Suspense fallback={null}><Fuentes /></Suspense>;
   }
+  // /control: panel de la entrada (solo para los novios); no carga la invitación ni la canción.
+  if (pagina() === 'control') {
+    return <Suspense fallback={null}><Control /></Suspense>;
+  }
   return <ProveedorIdioma><Rutas /></ProveedorIdioma>;
 }
 
-/* Invitación y /subir en la misma app: /subir es una capa encima de la invitación, que queda montada debajo
-   (se vuelve al mismo lugar y la canción no se corta). Si se entra directo a /subir, la invitación se monta
-   recién al volver. */
+/* Invitación, /subir y /confirmar en la misma app: esas páginas son una capa encima de la invitación, que queda
+   montada debajo (se vuelve al mismo lugar y la canción no se corta). Si se entra directo a una de ellas, la
+   invitación se monta recién al volver. */
+const CAPAS = { subir: SubirFotos, confirmar: ConfirmarPase };
 function Rutas() {
-  const [subir, setSubir] = useState(esSubir);
-  const [conInvitacion, setConInvitacion] = useState(() => !esSubir());
+  const [capa, setCapa] = useState(pagina);
+  const [conInvitacion, setConInvitacion] = useState(() => !pagina());
   useEffect(() => {
-    const ver = () => { const s = esSubir(); setSubir(s); if (!s) setConInvitacion(true); };
+    const ver = () => { const p = pagina(); setCapa(p); if (!p) setConInvitacion(true); };
     addEventListener('popstate', ver);
     return () => removeEventListener('popstate', ver);
   }, []);
-  useLayoutEffect(() => { document.body.classList.toggle('en-subir', subir); }, [subir]);
+  useLayoutEffect(() => { document.body.classList.toggle('en-subir', !!capa); }, [capa]);
+  const Capa = CAPAS[capa];
   return (
     <>
       <Cancion />
       {conInvitacion && <Invitacion />}
-      {subir && <Suspense fallback={null}><SubirFotos /></Suspense>}
+      {Capa && <Suspense fallback={null}><Capa /></Suspense>}
     </>
   );
 }

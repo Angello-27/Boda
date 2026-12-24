@@ -121,8 +121,7 @@
   },
   "confirmacion": {
     "scriptUrl": "https://script.google.com/macros/s/AKfycbzAtzC4zbUMaE0aATeaZXyUFA3zmcVyEvQl0Fc7KABgbz7yzVDAx5X3qrwBNH01p9w/exec",
-    "fechaLimite": "2027-01-10",
-    "maxSinCodigo": 4
+    "fechaLimite": "2027-01-10"
   },
   "regalos": {
     "mostrar": true,

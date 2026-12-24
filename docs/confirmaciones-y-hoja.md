@@ -6,16 +6,21 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
 ## Cómo funciona
 
 - Cada **invitación** es una fila de la hoja: normalmente una persona, con **1 pase** o **2 pases** si viene con acompañante.
-- La hoja le da a cada invitación un **código** (p. ej. `K7P2Q`) y arma su **enlace personal**:
-  `https://SITIO.netlify.app/?i=K7P2Q&n=Jorge%20L%C3%B3pez&p=2`.
-- El invitado abre su enlace, pulsa **Confirmar aquí** y responde dentro de la invitación:
-  **¿Podrás acompañarnos?** (Sí / No) → **¿Cuántas personas vendrán?** (de 1 hasta sus pases) → un mensaje opcional.
+- La hoja le da a cada invitación un **código** (p. ej. `K7P2Q`) y arma su **enlace personal**, que solo lleva
+  ese código: `https://SITIO.netlify.app/?i=K7P2Q`. El nombre y los pases **salen siempre de la hoja**: aunque
+  alguien escriba otra cosa en la dirección (`&p=10`, otro nombre), la invitación no lo toma en cuenta.
+- El invitado abre su enlace, pulsa **Confirmar aquí** y pasa a la página `/confirmar`:
+  **¿Podrás acompañarnos?** (Sí / No) → **¿Cuántos pases usarán?** (de 1 hasta sus pases; no puede agregar
+  acompañantes) → **de parte de quién** es su invitación (novia o novio) → **a nombre de quién estará el pase**.
+- Al guardar recibe su **pase con código QR**, que puede descargar como imagen. El QR está firmado con una clave
+  secreta que solo conoce el script: no se puede inventar ni adivinar, y no lleva datos personales.
+- Si avisa que **no irá**, la página le ofrece (opcional) escribir por WhatsApp para contar el motivo.
 - La respuesta se guarda sola en la hoja. **Control de pases**: la hoja no acepta más personas que los pases de esa fila.
-  Aunque alguien cambie el `p=2` del enlace por `p=10`, la invitación consulta la hoja y solo ofrece sus 2 pases.
-- Si el invitado vuelve a abrir su enlace, ve lo que respondió («Confirmaste 2 personas de 2 pases») y puede cambiarlo hasta la fecha límite. Vale la última respuesta; todas quedan en el historial.
-- Después de la fecha límite ya no se aceptan respuestas y la invitación ofrece escribir por WhatsApp.
-- Si alguien abre la invitación **sin código** (un enlace genérico), escribe su nombre en el mismo formulario y su
-  respuesta va a la pestaña **Sin enlace** para que la revisen.
+- Si vuelve a abrir su enlace ve su pase y puede cambiar la respuesta hasta la fecha límite (y mientras no haya
+  ingresado nadie con ese pase). Vale la última respuesta; todas quedan en el historial.
+- Quien abre la invitación **sin código** (o con uno que no existe) la ve en **solo lectura**: no puede confirmar,
+  agendar, abrir los mapas ni subir fotos.
+- El día de la boda, el **panel de control** (`/control`, parte G) escanea los pases en la entrada.
 
 ---
 
@@ -26,20 +31,23 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
 3. **Archivo → Importar → Subir** y elige el archivo de la lista (`Boda - Invitados.xlsx`).
    En «Ubicación de importación» elige **Reemplazar hoja de cálculo** y pulsa **Importar datos**.
 4. Cambia el nombre de la pestaña de abajo a **Invitados** (doble clic sobre el nombre). Tiene que llamarse exactamente así.
-5. Revisa la lista (las filas con algo en **Notas** son las que hay que confirmar) y completa:
+5. La fila 1 solo necesita estas columnas (el orden es libre; no cambien los títulos):
 
-   | Columna | Qué poner |
-   |---------|-----------|
-   | **Invitación** | El nombre que verá el invitado en la portada: «Jorge López», «Eliseo y Jacoba». |
-   | **Pases** | Cuántas personas pueden venir con esa invitación. |
-   | **De parte de** | Novia o Novio (opcional: colorea el nombre). |
-   | **Grupo** | Familia, Amigos, Iglesia, Trabajo… (opcional, para ordenar). |
-   | **WhatsApp** | El número con código de país: `591 71234567`. Espacios o «+» no molestan. La hoja lo convierte en enlace para enviar la invitación. |
-   | **Notas** | Lo que quieran recordar (opcional). |
-   | **Idioma** | Columna opcional: `Español` o `Chino`. Si no existe o está vacía, la hoja usa chino cuando el nombre está escrito en caracteres chinos (王伟). |
+   | Columna | Quién la llena |
+   |---------|----------------|
+   | **Código** | La hoja (menú Boda → Generar códigos y enlaces). |
+   | **Invitación** | Ustedes: el nombre que verá el invitado («Jorge López», «Familia Saire Guarachi»). |
+   | **Pases** | Ustedes: cuántas personas pueden venir con esa invitación. |
+   | **De parte de** | El invitado al confirmar (Novia / Novio). Si ya la escribieron ustedes, viene marcada y él puede corregirla. |
+   | **Asistirán** | La hoja: cuántos pases confirmó. |
+   | **Estado** | La hoja: Pendiente / Sí / No. |
+   | **Respondió el** | La hoja. |
+   | **Enlace** | La hoja. |
 
-   **No escriban nada** en Estado, Asistirán, Mensaje, Respondió el, Código ni Enlace: eso lo llena la hoja.
-   No cambien los títulos de la fila 1 (el script busca las columnas por su nombre; el orden sí se puede cambiar).
+   El script agrega solo, al final, **Titular del pase** (a nombre de quién va el QR) e **Ingresaron** (lo que
+   registra el panel en la entrada). Las columnas Grupo, WhatsApp, Mensaje y Notas ya no se usan: se pueden borrar.
+   Opcionales: **WhatsApp** (si existe, el número se vuelve un botón que abre el chat con la invitación escrita) e
+   **Idioma** (`Español` o `Chino`; sin ella, la hoja usa chino cuando el nombre está en caracteres chinos).
 
 ## B. Pegar el script (una sola vez)
 
@@ -82,25 +90,24 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 
 1. Vuelve a la hoja y recárgala (F5). Aparece el menú **Boda** junto a «Ayuda».
 2. **Boda → Generar códigos y enlaces**. La primera vez Google vuelve a pedir permiso (igual que arriba).
-3. Se llenan **Código**, **Enlace** y **Estado** = Pendiente, y cada número de **WhatsApp** se vuelve un enlace.
-   Aparece la pestaña **Resumen**.
+3. Se llenan **Código**, **Enlace** y **Estado** = Pendiente. Aparece la pestaña **Resumen**.
    La hoja queda con formato: encabezado verde pistacho fijo, filas en gris alternado, la invitación en vino (novia)
    o azul (novio), el Estado en verde/rojo/ámbar, y filtro. Si se desordena, **Boda → Dar formato a la hoja**.
    Las invitaciones en chino llevan `&l=zh` en el enlace (la invitación abre en chino simplificado) y su
-   mensaje de WhatsApp va en chino. En la portada cada invitado puede cambiar entre **Español** y **中文**.
-4. Para enviar: toca el **número de WhatsApp** de la fila. Se abre WhatsApp con el mensaje y el enlace ya escritos; solo hay que pulsar enviar.
+   mensaje de WhatsApp va en chino (si usan la columna WhatsApp). En la portada cada invitado puede cambiar entre **Español** y **中文**.
+4. Para enviar: copia el **Enlace** de la fila y mándalo al invitado (o, con la columna opcional WhatsApp, toca su número).
 5. Si agregas invitados o cambias pases o nombres, vuelve a usar **Boda → Generar códigos y enlaces**:
    los códigos ya creados **no cambian** (los enlaces enviados siguen sirviendo) y las respuestas se conservan.
    Si a alguien le cambias los pases después de enviarle el enlace, el enlace viejo sigue funcionando: la hoja usa los pases nuevos.
 
 ## E. Seguir las confirmaciones
 
-- Pestaña **Invitados**: **Estado** (Pendiente / Sí / No), **Asistirán** (cuántas personas), **Mensaje** y **Respondió el**.
-  Consejo: **Formato → Formato condicional** sobre la columna Estado: verde «Sí», rojo «No», amarillo «Pendiente».
+- Pestaña **Invitados**: **Estado** (Pendiente / Sí / No), **Asistirán** (cuántos pases usará), **De parte de**,
+  **Titular del pase** y **Respondió el**.
 - Pestaña **Resumen** (se actualiza con cada respuesta): invitaciones y personas en total, cuántas vienen, pases que no
   se usarán, quiénes no vienen y quiénes faltan por responder. Para el salón y el catering, la cifra es **Confirmaron que vienen → Personas**.
 - Pestaña **Historial**: cada respuesta con fecha y hora, incluso las que luego se cambiaron.
-- Para recordar a los que faltan: filtra Estado = Pendiente y toca otra vez su número de WhatsApp.
+- Para recordar a los que faltan: filtra Estado = Pendiente y vuelve a enviarles su enlace.
 
 **Compartir con los novios:** botón **Compartir** → correo de cada novio → **Lector** (o **Editor** si van a agregar invitados).
 **No** la compartas con «Cualquier persona con el enlace»: tiene teléfonos.
@@ -112,13 +119,17 @@ personal; si llega sin él, la página se lo pide) y sube fotos y videos. Nadie 
 
 - Las fotos se achican en el teléfono antes de subirse (2400 px). Los videos pueden pesar **hasta 30 MB**
   (de 20 a 40 segundos de celular); los más pesados se rechazan con un aviso.
-- Todo se guarda en la carpeta privada **Boda – Fotos de invitados** del Drive de la cuenta de la boda, con una
+- Todo se guarda en la carpeta de Drive indicada en `CARPETA_FOTOS` (arriba del script: el texto que sigue a
+  `/folders/` en la dirección de la carpeta; vacío = crea **Boda – Fotos de invitados**). Debe ser de la cuenta de la boda. Lleva una
   subcarpeta por invitación («Jorge López (K7P2Q)»). La pestaña **Fotos** de la hoja anota cada archivo: quién, cuándo y el enlace.
 - **Boda → Carpeta de fotos de los invitados** abre la carpeta (y la crea la primera vez).
 
 **Activarlo (una vez, después de pegar el script nuevo):**
 1. En la hoja: **Boda → Carpeta de fotos de los invitados**. Google pide permiso para usar Drive: acéptalo (igual que en la parte C).
 2. En Apps Script: **Implementar → Gestionar implementaciones** → lápiz → **Nueva versión** → **Implementar**.
+
+> Si la página dice «Muy pronto podrás subir tus fotos aquí» aunque el script ya esté pegado, falta el paso 2:
+> la aplicación web sigue publicada con la versión anterior.
 
 **Fechas** (arriba del script):
 - `FOTOS_DESDE = ''` → abierta ya (para probar). Para la boda, ciérrala hasta un día antes: `FOTOS_DESDE = '2027-01-16'`.
@@ -128,12 +139,31 @@ personal; si llega sin él, la página se lo pide) y sube fotos y videos. Nadie 
 
 > Las fotos de prueba quedan en la carpeta y en la pestaña Fotos: bórralas antes de la boda.
 
+## G. Panel de control de pases (el día de la boda)
+
+1. En la hoja: **Boda → Enlace del panel de control de pases**. Muestra un enlace secreto
+   (`…/control#k=…`). Envíalo a cada persona que estará en la entrada: quien lo abre entra **sin contraseña**.
+   El teléfono lo recuerda; después basta abrir `/control`.
+2. En el panel: **Escanear pase QR** (pide permiso para la cámara) y apunta al QR del invitado. Muestra:
+   - si el pase es válido (un QR inventado o de otra boda sale como **no válido**);
+   - **a nombre de quién** está (pídanle su documento si hay dudas: así un pase reenviado no sirve a otra persona);
+   - si **confirmó**, cuántos pases usará y si **usa todos** o deja libres;
+   - cuántas personas de esa invitación **ya ingresaron**.
+3. Elige cuántas personas ingresan y pulsa **Registrar ingreso**. Se anota en la columna **Ingresaron** y en la
+   pestaña **Ingresos** (con fecha y hora). Nunca deja pasar más personas que los pases de la invitación, y avisa
+   si entran más de las confirmadas. **Deshacer 1 ingreso** corrige un error.
+4. Si alguien no trae su QR: búscalo en la lista por nombre, titular o código y registra el ingreso a mano.
+5. Si el enlace llega a quien no debe: **Boda → Renovar el enlace del panel** (el anterior deja de servir).
+
+> El panel necesita internet (consulta la hoja en cada escaneo). Pruébenlo antes con los teléfonos que usarán.
+
 ## Problemas frecuentes
 
 | Qué pasa | Qué hacer |
 |----------|-----------|
 | No aparece el menú **Boda** | Recarga la hoja. Revisa que el script esté guardado en esta misma hoja (Extensiones → Apps Script). |
-| «Falta la columna …» | Algún título de la fila 1 de **Invitados** cambió. Deben estar exactamente: Invitación, Pases, WhatsApp, Estado, Asistirán, Mensaje, Respondió el, Código y Enlace. |
+| «Falta la columna …» | Algún título de la fila 1 de **Invitados** cambió. Deben estar exactamente: Código, Invitación, Pases, Estado, Asistirán, Respondió el y Enlace. |
 | El invitado ve «No pudimos guardar tu respuesta» | Revisa que `scriptUrl` termine en `/exec`, que la implementación diga **Cualquier persona** y que la pestaña se llame **Invitados**. |
-| La invitación pide confirmar por WhatsApp en vez de mostrar el formulario | El enlace no tiene `?i=CÓDIGO` o `scriptUrl` está vacío. |
+| La invitación no deja confirmar, agendar ni abrir mapas | El enlace no tiene `?i=CÓDIGO` o el código no existe en la hoja: sin código válido es de solo lectura. |
+| El panel dice «Este enlace ya no es válido» | Se renovó el enlace: Boda → Enlace del panel de control de pases y envía el nuevo. |
 | Alguien confirmó por error | Que vuelva a abrir su enlace y pulse **Cambiar mi respuesta**, o corrige la fila a mano (Estado y Asistirán). |

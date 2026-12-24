@@ -2,6 +2,7 @@
    Las fotos del carrusel se abren en grande y se pueden acercar (pellizcar o tocar dos veces). */
 import { useState } from 'react';
 import { comoLlegarUrl } from '../lib/boda';
+import { useInvitacion } from '../lib/invitacion';
 import { useIdioma } from '../lib/idioma';
 import Icono, { Icono3D } from '../components/Iconos';
 import Carrusel from '../components/Carrusel';
@@ -52,6 +53,7 @@ function FotosLugar({ ev }) {
 
 export default function Lugares() {
   const { C, t } = useIdioma();
+  const { puede } = useInvitacion();   // sin enlace personal no se abren los mapas
   return (
     <section id="lugares" className="sec lugar">
       <div className="papel lugar-papel ancho rev">
@@ -68,16 +70,18 @@ export default function Lugares() {
                 {ev.nombre && ev.direccion && <span>{ev.direccion}</span>}
                 <span className="ciu">{ev.ciudad}</span>
               </p>
-              <div className="acciones">
-                <a className="btn principal" href={comoLlegarUrl(ev)} target="_blank" rel="noopener">
-                  <Icono nombre="auto" className="btn-ico" />{t.lugares.comoLlegar}
-                </a>
-              </div>
+              {puede && (
+                <div className="acciones">
+                  <a className="btn principal" href={comoLlegarUrl(ev)} target="_blank" rel="noopener">
+                    <Icono nombre="auto" className="btn-ico" />{t.lugares.comoLlegar}
+                  </a>
+                </div>
+              )}
               <FotosLugar ev={ev} />
             </article>
           ))}
         </div>
-        <MapaRuta eventos={C.eventos} />
+        <MapaRuta eventos={C.eventos} puede={puede} />
       </div>
     </section>
   );
