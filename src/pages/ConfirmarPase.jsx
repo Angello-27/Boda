@@ -131,9 +131,8 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
         </fieldset>
       )}
 
-      {asiste && (datos.lado ? (
-        <p className="cp-lado-fijo"><Rico texto={T.ladoDe(nombreLado(datos.lado))} /></p>
-      ) : (
+      {/* Siempre lo indica el invitado; si la hoja ya lo tenía, viene marcado y lo puede corregir */}
+      {asiste && (
         <fieldset>
           <legend>{T.lado}</legend>
           <div className="opciones cp-lados">
@@ -143,7 +142,7 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
             ))}
           </div>
         </fieldset>
-      ))}
+      )}
 
       {asiste && (
         <label className="campo">
@@ -192,12 +191,9 @@ function Pase({ datos, alCambiar }) {
 
   return (
     <>
-      <p className="cp-sup">{T.paseListo}</p>
+      <p className="cp-sup">{T.confirmada}</p>
       <h1 className="cp-nombres cp-espera">{T.teEsperamos}</h1>
-      <figure className="cp-qr">
-        <CodigoQR texto={datos.qr} titulo={T.qrAlt} />
-        <figcaption>{invitado.codigo}</figcaption>
-      </figure>
+      {/* Primero los datos de la confirmación; el QR va al final */}
       <dl className="cp-ficha">
         <div><dt>{T.fInvitacion}</dt><dd>{datos.nombre}</dd></div>
         <div><dt>{T.fTitular}</dt><dd><b>{datos.titular}</b></dd></div>
@@ -205,6 +201,11 @@ function Pase({ datos, alCambiar }) {
         <div><dt>{T.fCupo}</dt><dd>{T.cupo(datos.asistiran, datos.pases)}</dd></div>
         <div><dt>{T.fEstado}</dt><dd className={datos.ingresaron ? 'entro' : 'espera'}>{datos.ingresaron ? T.ingresaron(datos.ingresaron) : T.porIngresar}</dd></div>
       </dl>
+      <h2 className="cp-qr-titulo">{T.tuPase}</h2>
+      <figure className="cp-qr">
+        <CodigoQR texto={datos.qr} titulo={T.qrAlt} />
+        <figcaption>{invitado.codigo}</figcaption>
+      </figure>
       <p className="cp-ayuda">{T.paseAyuda}</p>
       <button type="button" className="btn principal cp-ancho" onClick={descargar} disabled={creando}>
         <Icono nombre="descargar" className="btn-ico" />{T.descargar}

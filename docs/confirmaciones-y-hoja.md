@@ -38,7 +38,7 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
    | **Código** | La hoja (menú Boda → Generar códigos y enlaces). |
    | **Invitación** | Ustedes: el nombre que verá el invitado («Jorge López», «Familia Saire Guarachi»). |
    | **Pases** | Ustedes: cuántas personas pueden venir con esa invitación. |
-   | **De parte de** | El invitado al confirmar (Novia / Novio). Si ya la escribieron ustedes, se respeta. |
+   | **De parte de** | El invitado al confirmar (Novia / Novio). Si ya la escribieron ustedes, viene marcada y él puede corregirla. |
    | **Asistirán** | La hoja: cuántos pases confirmó. |
    | **Estado** | La hoja: Pendiente / Sí / No. |
    | **Respondió el** | La hoja. |

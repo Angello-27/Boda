@@ -35,7 +35,7 @@ const COL = {
   respondio: 'Respondió el', enlace: 'Enlace'
 };
 // Columnas del pase: si faltan, el script las agrega solo al final de la fila 1.
-// «De parte de» (Novia / Novio) la llena el invitado al confirmar. «Titular del pase» es a nombre de quién va el QR
+// «De parte de» (Novia / Novio) la llena el invitado al confirmar (si ya tenía algo, viene marcado y lo puede corregir). «Titular del pase» es a nombre de quién va el QR
 // e «Ingresaron» la escribe el panel de control en la entrada: las dos hacen falta para controlar los pases.
 const CREAR = { lado: 'De parte de', titular: 'Titular del pase', ingresaron: 'Ingresaron' };
 // Columnas opcionales: si existen se usan para el formato, si no, no pasa nada.
@@ -146,7 +146,7 @@ function doGet(e) {
 /* POST {i, asiste: true|false, pases, titular, lado} → guarda la respuesta (la última es la que vale).
    - pases: cuántos de sus pases usará (1…los de su invitación).
    - titular: a nombre de quién va el pase QR (obligatorio si asiste).
-   - lado: 'Novia' o 'Novio'; solo se toma si la hoja no lo tiene ya escrito.
+   - lado: 'Novia' o 'Novio', de parte de quién viene (lo indica el invitado al confirmar).
    Sin un código válido no se guarda nada. Otras acciones: {accion:'subir'} (fotos) y {accion:'control'} (panel). */
 function doPost(e) {
   let d;
@@ -171,7 +171,7 @@ function doPost(e) {
       titular = seguro_(texto_(d.titular).replace(/\s+/g, ' ').slice(0, 80));
       if (titular.length < 3) return json_({ ok: false, error: 'titular' });
     }
-    const lado = r.lado || (LADOS.indexOf(d.lado) >= 0 ? d.lado : '');
+    const lado = LADOS.indexOf(d.lado) >= 0 ? d.lado : r.lado;   // lo indica el invitado; si no lo manda, queda el de la hoja
     if (asiste && !lado) return json_({ ok: false, error: 'lado' });
     const ahora = new Date();
     const fila = r.sh.getRange(r.fila, 1, 1, r.sh.getLastColumn());

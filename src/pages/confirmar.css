@@ -37,7 +37,6 @@
 .cp-form .cp-valida { margin: 8px 0 0; }
 .cp-form .cp-nota { margin: 12px 0 0; }
 .cp-form .cp-lados button { flex-direction: row; padding: 14px 6px; font-family: var(--fuente-titulo); font-size: 1.9rem; line-height: 1.2; }
-.cp-lado-fijo { padding: 10px 12px; border-radius: 12px; background: var(--ciruelo-claro); font-size: 1.1rem; color: var(--vino-osc); }
 .cp-form .campo small { font-size: .98rem; line-height: 1.35; }
 .cp-form input::placeholder { color: rgba(79, 69, 64, .4); }
 .cp-botones { display: grid; justify-items: center; }
@@ -45,7 +44,9 @@
 
 /* Pase */
 .subir-tarjeta h1.cp-espera { font-size: clamp(2.4rem, 12vw, 3.2rem); }
-.cp-qr { width: min(100%, 270px); margin: 18px auto 0; padding: 12px 12px 10px; border: 1.5px solid var(--oro); border-radius: 18px; background: #fff; box-shadow: 0 8px 20px rgba(143, 14, 34, .12); }
+.cp-qr-titulo { margin-top: 24px; font-weight: 600; font-size: 1.35rem; color: var(--vino-osc); }
+.cp-qr-titulo::before { content: ''; display: block; width: 140px; height: 1px; margin: 0 auto 18px; background: linear-gradient(90deg, transparent, var(--oro), transparent); }
+.cp-qr { width: min(100%, 270px); margin: 12px auto 0; padding: 12px 12px 10px; border: 1.5px solid var(--oro); border-radius: 18px; background: #fff; box-shadow: 0 8px 20px rgba(143, 14, 34, .12); }
 .cp-qr svg { display: block; width: 100%; height: auto; }
 .cp-qr figcaption { margin-top: 4px; font: 700 1.2rem ui-monospace, Menlo, Consolas, monospace; letter-spacing: .2em; color: var(--tinta); }
 .cp-ficha { display: grid; margin: 18px 0 0; padding: 4px 14px; border: 1.5px solid rgba(198, 164, 92, .55); border-radius: 18px; background: rgba(255, 255, 255, .72); }
