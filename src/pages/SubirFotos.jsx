@@ -13,7 +13,7 @@ import './subir.css';
 
 const MAX_MB = 30;          // igual que MAX_MB en Codigo.gs (Apps Script no acepta envíos mucho más grandes)
 const LADO = 2400;          // lado mayor de las fotos al achicarlas
-const A_LA_VEZ = 2;
+const A_LA_VEZ = 3;          // archivos que suben al mismo tiempo por invitado (el resto espera en la cola)
 
 async function achicar(archivo) {
   if (!archivo.type.startsWith('image/') || archivo.type === 'image/gif') return archivo;
