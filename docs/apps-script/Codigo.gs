@@ -43,6 +43,8 @@ const CREAR = { lado: 'De parte de', titular: 'Titular del pase', ingresaron: 'I
 // «WhatsApp»: número del invitado, se vuelve un botón que abre el chat con la invitación escrita. «Idioma»: Chino / Español.
 const OPCIONAL = { whatsapp: 'WhatsApp', idioma: 'Idioma' };
 const LADOS = ['Novia', 'Novio'];
+// Encabezado de todas las pestañas: rojo suave de la invitación con letra rojo oscuro.
+const ENCABEZADO = '#f8dce2', ENCABEZADO_LETRA = '#8f0e22';
 const PREFIJO_QR = 'BODA';
 
 // ---------- Menú de la hoja ----------
@@ -96,7 +98,7 @@ function generarEnlaces() {
   actualizarResumen();
 }
 
-/* Estilo de «Invitados»: encabezado verde pistacho fijo, filas alternadas en gris, sin negritas salvo
+/* Estilo de «Invitados»: encabezado rojo suave fijo (el de la invitación), filas alternadas en gris, sin negritas salvo
    «Pases»; la invitación se escribe en vino si es de la novia y en azul si es del novio; el Estado se
    colorea en el texto (verde Sí, rojo No, ámbar Pendiente). Columnas a la medida y filtro.
    Se puede repetir sin problema (menú Boda → Dar formato a la hoja). */
@@ -109,7 +111,7 @@ function darFormato() {
     .setVerticalAlignment('middle').setBackground(null).setBorder(false, false, false, false, false, false);
   sh.setFrozenRows(1);
   sh.setRowHeight(1, 34);
-  sh.getRange(1, 1, 1, cols).setBackground('#b9d98e').setFontColor('#2f4a1c').setFontWeight('bold').setHorizontalAlignment('center');
+  sh.getRange(1, 1, 1, cols).setBackground(ENCABEZADO).setFontColor(ENCABEZADO_LETRA).setFontWeight('bold').setHorizontalAlignment('center');
   sh.getBandings().forEach(b => b.remove());
   sh.getRange(2, 1, n, cols).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false)
     .setFirstRowColor('#ffffff').setSecondRowColor('#f3f3f3');
@@ -437,7 +439,7 @@ function ordenarHoja() {
   rehacerResumen();
 }
 
-/* Mismo estilo de «Invitados» para las pestañas de registro: encabezado verde fijo, filas alternadas, fechas legibles. */
+/* Mismo estilo de «Invitados» para las pestañas de registro: encabezado rojo suave fijo, filas alternadas, fechas legibles. */
 function formatoLista_(sh, anchos, centradas) {
   const filas = sh.getMaxRows(), cols = anchos.length;
   if (sh.getMaxColumns() < cols) sh.insertColumnsAfter(sh.getMaxColumns(), cols - sh.getMaxColumns());
@@ -445,7 +447,7 @@ function formatoLista_(sh, anchos, centradas) {
     .setVerticalAlignment('middle').setHorizontalAlignment('left');
   sh.setFrozenRows(1);
   sh.setRowHeight(1, 34);
-  sh.getRange(1, 1, 1, cols).setBackground('#b9d98e').setFontColor('#2f4a1c').setFontWeight('bold').setHorizontalAlignment('center');
+  sh.getRange(1, 1, 1, cols).setBackground(ENCABEZADO).setFontColor(ENCABEZADO_LETRA).setFontWeight('bold').setHorizontalAlignment('center');
   sh.getBandings().forEach(b => b.remove());
   if (filas > 1) {
     sh.getRange(2, 1, filas - 1, cols).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false)
@@ -557,7 +559,7 @@ function resumen_(rehacer) {
   sh.getRange('A1').setFontSize(18).setFontWeight('bold').setFontColor('#8f0e22');
   sh.getRange('A2').setFontColor('#8a8a8a').setFontStyle('italic');
   [[4, 3], [13, 2], [19, 2], [26, 4], [32, 2], [37, 3]].forEach(([fila, cols]) =>
-    sh.getRange(fila, 1, 1, cols).setBackground('#b9d98e').setFontColor('#2f4a1c').setFontWeight('bold'));
+    sh.getRange(fila, 1, 1, cols).setBackground(ENCABEZADO).setFontColor(ENCABEZADO_LETRA).setFontWeight('bold'));
   sh.getRange('A6:C6').setBackground('#d9ead3').setFontWeight('bold');
   sh.getRange('A8:C8').setBackground('#f4cccc');
   sh.getRange('A9:C9').setBackground('#fff2cc');
@@ -578,7 +580,7 @@ function resumen_(rehacer) {
   const PASTEL = Charts.ChartType.PIE, BARRAS = Charts.ChartType.COLUMN;
   grafica(PASTEL, 'A13:B16', 3, 6, 'Respuestas de las invitaciones', { colors: [VERDE, ROJO, AMBAR], pieHole: 0.45, pieSliceText: 'value' });
   grafica(PASTEL, 'A19:B23', 3, 11, 'Uso de los pases (personas)', { colors: [VERDE, GRIS, ROJO, AMBAR], pieHole: 0.45, pieSliceText: 'value' });
-  grafica(BARRAS, 'A26:D29', 18, 6, 'De parte de la novia y del novio', { colors: ['#b9d98e', AMBAR, VERDE], legend: { position: 'bottom' } });
+  grafica(BARRAS, 'A26:D29', 18, 6, 'De parte de la novia y del novio', { colors: ['#e88aa0', AMBAR, VERDE], legend: { position: 'bottom' } });
   grafica(PASTEL, 'A32:B34', 18, 11, 'Ingreso el día de la boda', { colors: [VERDE, GRIS], pieSliceText: 'value' });
   grafica(BARRAS, 'A37:C' + (37 + DIAS), 33, 6, 'Respuestas por día', { colors: [VINO, AZUL], width: 950, legend: { position: 'bottom' } });
 }
