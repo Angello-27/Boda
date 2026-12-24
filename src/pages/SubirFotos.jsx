@@ -13,7 +13,13 @@ import './subir.css';
 
 const MAX_MB = 30;          // igual que MAX_MB en Codigo.gs (Apps Script no acepta envíos mucho más grandes)
 const LADO = 2400;          // lado mayor de las fotos al achicarlas
-const A_LA_VEZ = 3;          // archivos que suben al mismo tiempo por invitado (el resto espera en la cola)
+/* Cada archivo sube por su cuenta, en su propio envío, apenas se elige: no hay turnos de 2 o 3.
+   TOPE es solo un seguro: Google atiende unas 30 ejecuciones del script a la vez entre TODOS los invitados y el
+   teléfono tiene que tener en memoria cada archivo mientras lo envía; con cientos de envíos juntos, fallarían.
+   Si Google rechaza un envío por estar ocupado, se reintenta solo (REINTENTOS veces, esperando un poco más cada vez). */
+const TOPE = 12;
+const REINTENTOS = [2000, 5000, 10000, 20000];
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
 
 async function achicar(archivo) {
   if (!archivo.type.startsWith('image/') || archivo.type === 'image/gif') return archivo;
@@ -75,6 +81,7 @@ export default function SubirFotos() {
   const [items, setItems] = useState([]);
   const [subidas, setSubidas] = useState(0);
   const activos = useRef(0);
+  const [encima, setEncima] = useState(false);   // hay archivos arrastrándose sobre la zona
 
   const cancion = useCancion();
   useEffect(() => {
@@ -121,7 +128,15 @@ export default function SubirFotos() {
         cambiar(it.id, { estado: 'error', error: T.errores.tamano(MAX_MB), reintentable: false });
         return;
       }
-      const r = await subirArchivo({ i: codigo, nombre: listo.name, tipo: listo.type || it.archivo.type, datos: await base64(listo) });
+      const envio = { i: codigo, nombre: listo.name, tipo: listo.type || it.archivo.type, datos: await base64(listo) };
+      let r;
+      for (let intento = 0; ; intento++) {
+        try { r = await subirArchivo(envio); break; } catch (e) {
+          // Sin respuesta (red) o Google ocupado: se vuelve a intentar solo antes de molestar al invitado.
+          if (intento >= REINTENTOS.length) throw e;
+          await espera(REINTENTOS[intento] + Math.random() * 1500);
+        }
+      }
       // Solo cuenta como subido si la hoja confirma el archivo (devuelve cuántos lleva la invitación).
       if (r.ok && typeof r.subidas === 'number') { cambiar(it.id, { estado: 'listo' }); setSubidas(r.subidas); return; }
       const mensaje = { tamano: T.errores.tamano(r.max || MAX_MB), tipo: T.errores.tipo, limite: T.errores.limite,
@@ -135,14 +150,14 @@ export default function SubirFotos() {
     }
   }
 
-  // Cola: A_LA_VEZ archivos subiendo al mismo tiempo.
+  // Todos los archivos en espera arrancan de inmediato, cada uno en su envío (hasta TOPE al mismo tiempo).
   useEffect(() => {
-    const libres = A_LA_VEZ - activos.current;
+    const libres = TOPE - activos.current;
     items.filter(it => it.estado === 'espera').slice(0, Math.max(0, libres)).forEach(subir);
   }, [items]);
 
-  function elegir(e) {
-    const nuevos = [...e.target.files].map(archivo => {
+  function agregar(archivos) {
+    const nuevos = [...archivos].map(archivo => {
       const valido = /^(image|video)\//.test(archivo.type);
       return {
         id: ++siguienteId, archivo,
@@ -150,9 +165,11 @@ export default function SubirFotos() {
         estado: valido ? 'espera' : 'error', error: valido ? '' : T.errores.tipo, reintentable: false
       };
     });
-    e.target.value = '';
-    setItems(lista => [...nuevos.reverse(), ...lista]);
+    if (nuevos.length) setItems(lista => [...nuevos.reverse(), ...lista]);
   }
+  function elegir(e) { agregar(e.target.files); e.target.value = ''; }
+  // En la computadora también se pueden arrastrar los archivos a la zona.
+  function soltar(e) { e.preventDefault(); setEncima(false); agregar(e.dataTransfer?.files || []); }
 
   const total = items.filter(it => it.estado !== 'error').length;
   const hechos = items.filter(it => it.estado === 'listo').length;
@@ -182,13 +199,15 @@ export default function SubirFotos() {
       <>
         {info?.nombre && <p className="hola">{T.hola(info.nombre)}</p>}
         <p className="intro">{T.intro}</p>
-        <label className="zona">
+        <label className={`zona ${encima ? 'encima' : ''}`} onDragOver={e => { e.preventDefault(); setEncima(true); }}
+          onDragLeave={() => setEncima(false)} onDrop={soltar}>
           <input type="file" accept="image/*,video/*" multiple onChange={elegir} />
           <Icono nombre="fotos" className="ico" />
           <b>{T.elegir}</b>
+          <span className="zona-arrastra">{T.arrastra}</span>
           <small>{T.limite(MAX_MB)}</small>
         </label>
-        {pendientes > 0 && <p className="progreso" role="status">{T.pendientes(Math.min(hechos + 1, total), total)}</p>}
+        {pendientes > 0 && <p className="progreso" role="status">{T.pendientes(hechos, total)}</p>}
         {pendientes === 0 && subidas > 0 && <p className="progreso hecho" role="status">{T.subidas(subidas)}</p>}
         <Cola items={items} T={T}
           alReintentar={id => cambiar(id, { estado: 'espera', error: '' })}
@@ -198,7 +217,7 @@ export default function SubirFotos() {
   }
 
   return (
-    <div className="subir-pag">
+    <div className={`subir-pag fotos-pag ${items.length ? 'con-cola' : ''}`}>
       {cancion.hay && (
         <button type="button" className={`musica-flotante ${cancion.sonando ? 'on' : ''}`} onClick={cancion.alternar}
           aria-label={cancion.sonando ? t.inicio.pausar : t.inicio.reproducir} aria-pressed={cancion.sonando}>
