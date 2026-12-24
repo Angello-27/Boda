@@ -44,6 +44,11 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
    | **Respondió el** | La hoja. |
    | **Enlace** | La hoja. |
 
+   **Para dejar la hoja así de una vez:** menú **Boda → Ordenar la hoja y quitar lo que ya no se usa**. Ordena las
+   columnas (Código · Invitación · Pases · De parte de · Estado · Asistirán · Titular del pase · Ingresaron ·
+   Respondió el · Enlace), **borra** Grupo, WhatsApp, Mensaje y Notas y la pestaña **Sin enlace** (ya no aplica), y
+   da formato a todas las pestañas. Códigos, enlaces y respuestas se conservan. Pide confirmación antes.
+
    El script agrega solo, al final, **Titular del pase** (a nombre de quién va el QR) e **Ingresaron** (lo que
    registra el panel en la entrada). Las columnas Grupo, WhatsApp, Mensaje y Notas ya no se usan: se pueden borrar.
    Opcionales: **WhatsApp** (si existe, el número se vuelve un botón que abre el chat con la invitación escrita) e
@@ -92,7 +97,7 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 2. **Boda → Generar códigos y enlaces**. La primera vez Google vuelve a pedir permiso (igual que arriba).
 3. Se llenan **Código**, **Enlace** y **Estado** = Pendiente. Aparece la pestaña **Resumen**.
    La hoja queda con formato: encabezado verde pistacho fijo, filas en gris alternado, la invitación en vino (novia)
-   o azul (novio), el Estado en verde/rojo/ámbar, y filtro. Si se desordena, **Boda → Dar formato a la hoja**.
+   o azul (novio), el Estado en verde/rojo/ámbar, y filtro. Si se desordena, **Boda → Dar formato a las pestañas**.
    Las invitaciones en chino llevan `&l=zh` en el enlace (la invitación abre en chino simplificado) y su
    mensaje de WhatsApp va en chino (si usan la columna WhatsApp). En la portada cada invitado puede cambiar entre **Español** y **中文**.
 4. Para enviar: copia el **Enlace** de la fila y mándalo al invitado (o, con la columna opcional WhatsApp, toca su número).
@@ -104,9 +109,13 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 
 - Pestaña **Invitados**: **Estado** (Pendiente / Sí / No), **Asistirán** (cuántos pases usará), **De parte de**,
   **Titular del pase** y **Respondió el**.
-- Pestaña **Resumen** (se actualiza con cada respuesta): invitaciones y personas en total, cuántas vienen, pases que no
-  se usarán, quiénes no vienen y quiénes faltan por responder. Para el salón y el catering, la cifra es **Confirmaron que vienen → Personas**.
+- Pestaña **Resumen** (los números se actualizan con cada respuesta y cada ingreso): totales de invitaciones y
+  personas, y cinco gráficas: respuestas (sí / no / sin responder), uso de los pases, novia y novio, ingreso el día
+  de la boda y respuestas por día. Para el salón y el catering, la cifra es **Confirmaron que vienen → Personas**.
+  Si se desordena o falta una gráfica: **Boda → Actualizar resumen y gráficas**.
 - Pestaña **Historial**: cada respuesta con fecha y hora, incluso las que luego se cambiaron.
+- Pestaña **Ingresos**: cada registro de la entrada. Pestaña **Fotos**: cada archivo subido.
+  Todas llevan el mismo formato que **Invitados** (**Boda → Dar formato a las pestañas** lo repone).
 - Para recordar a los que faltan: filtra Estado = Pendiente y vuelve a enviarles su enlace.
 
 **Compartir con los novios:** botón **Compartir** → correo de cada novio → **Lector** (o **Editor** si van a agregar invitados).
@@ -153,6 +162,8 @@ personal; si llega sin él, la página se lo pide) y sube fotos y videos. Nadie 
    pestaña **Ingresos** (con fecha y hora). Nunca deja pasar más personas que los pases de la invitación, y avisa
    si entran más de las confirmadas. **Deshacer 1 ingreso** corrige un error.
 4. Si alguien no trae su QR: búscalo en la lista por nombre, titular o código y registra el ingreso a mano.
+   En la computadora la lista se ve como tabla (invitación, titular, de parte de, confirmó, ingresaron, código):
+   sirve para revisar las confirmaciones después de la fiesta.
 5. Si el enlace llega a quien no debe: **Boda → Renovar el enlace del panel** (el anterior deja de servir).
 
 > El panel necesita internet (consulta la hoja en cada escaneo). Pruébenlo antes con los teléfonos que usarán.
