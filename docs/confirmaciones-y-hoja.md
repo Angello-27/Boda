@@ -96,7 +96,7 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 1. Vuelve a la hoja y recárgala (F5). Aparece el menú **Boda** junto a «Ayuda».
 2. **Boda → Generar códigos y enlaces**. La primera vez Google vuelve a pedir permiso (igual que arriba).
 3. Se llenan **Código**, **Enlace** y **Estado** = Pendiente. Aparece la pestaña **Resumen**.
-   La hoja queda con formato: encabezado verde pistacho fijo, filas en gris alternado, la invitación en vino (novia)
+   La hoja queda con formato: encabezado rojo suave fijo, filas en gris alternado, la invitación en vino (novia)
    o azul (novio), el Estado en verde/rojo/ámbar, y filtro. Si se desordena, **Boda → Dar formato a las pestañas**.
    Las invitaciones en chino llevan `&l=zh` en el enlace (la invitación abre en chino simplificado) y su
    mensaje de WhatsApp va en chino (si usan la columna WhatsApp). En la portada cada invitado puede cambiar entre **Español** y **中文**.
