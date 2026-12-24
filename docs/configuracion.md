@@ -74,9 +74,9 @@ La sección `regalos` además se oculta si `regalos.mostrar` es `false`.
 
 Cómo crear la hoja y obtener `scriptUrl`: ver [confirmaciones-y-hoja.md](confirmaciones-y-hoja.md). La fecha límite también va en el script (`FECHA_LIMITE`).
 
-**Enlaces personales.** Cada invitado recibe su propio enlace: `https://SITIO.netlify.app/?i=K7P2Q&n=Nombre&p=2`
-(`i` = código de la invitación en la hoja, `n` = nombre, `p` = pases). La hoja los genera sola (menú **Boda**);
-al confirmar manda lo que diga la hoja, no lo que venga escrito en el enlace. Otras opciones del enlace:
+**Enlaces personales.** Cada invitado recibe su propio enlace: `https://SITIO.netlify.app/?i=K7P2Q` (solo el código; el nombre y los pases salen de la hoja)
+(`i` = código de la invitación en la hoja). La hoja los genera sola (menú **Boda**). Sin un código válido la
+invitación es de solo lectura. Otras opciones del enlace:
 `?abierta` abre la invitación sin la animación del sobre; `?fuentes` muestra la página de comparación de fuentes.
 
 ### Textos
@@ -120,7 +120,7 @@ npm run dev      # abre http://localhost:4173
 ```
 
 Los cambios en `boda.json` se ven al instante en el navegador. Para probar un enlace personal:
-`http://localhost:4173/?n=Jorge%20L%C3%B3pez&p=2` (sin `i=` se confirma por WhatsApp; con `i=` y `scriptUrl` usa la hoja).
+`http://localhost:4173/?i=K7P2Q` (con un código de la hoja; sin `i=` la invitación es de solo lectura. `?n=` y `?p=` solo se muestran si `scriptUrl` está vacío).
 
 Para revisar la versión final antes de publicar: `npm run build` y luego `npm run preview`.
 

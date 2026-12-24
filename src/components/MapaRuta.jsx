@@ -60,7 +60,7 @@ function cargarGoogle(clave, idioma) {
 const pin = n => 'data:image/svg+xml,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 50"><path d="M20 49C20 49 3 30 3 19a17 17 0 0 1 34 0c0 11-17 30-17 30Z" fill="#be132d" stroke="#fff" stroke-width="2.5"/><circle cx="20" cy="19" r="10" fill="#fff"/><text x="20" y="24.5" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#be132d">${n}</text></svg>`);
 
-export default function MapaRuta({ eventos }) {
+export default function MapaRuta({ eventos, puede = true }) {
   const { C, t, idioma } = useIdioma();
   const T = t.lugares;
   const m = C.mapa || {};
@@ -132,7 +132,7 @@ export default function MapaRuta({ eventos }) {
       <h3>{T.ruta}</h3>
       {m.km && <p className="ruta-info">{T.rutaInfo(m.km, m.minutos)}</p>}
       {estado !== 'sin' && (
-        <div className="ruta-mapa">
+        <div className="ruta-mapa" style={puede ? undefined : { pointerEvents: 'none' }} inert={puede ? undefined : true}>
           {/* Google se adueña de este div: React no le pone hijos */}
           <div className="ruta-lienzo" ref={caja} role="region" aria-label={T.ruta} />
           {estado !== 'listo' && <span className="ruta-cargando">{T.cargandoMapa}</span>}
@@ -143,7 +143,7 @@ export default function MapaRuta({ eventos }) {
           <li key={i}><span className="num">{i + 1}</span><span><b>{ev.titulo}</b> · {ev.nombre || ev.direccion}</span></li>
         ))}
       </ol>
-      <a className="btn" href={abrir} target="_blank" rel="noopener">{T.abrirRuta}</a>
+      {puede && <a className="btn" href={abrir} target="_blank" rel="noopener">{T.abrirRuta}</a>}
     </div>
   );
 }

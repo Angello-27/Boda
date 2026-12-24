@@ -92,8 +92,10 @@ export default function SubirFotos() {
         if (!r.ok) { setEstado(invitado.codigo === codigo ? 'noExiste' : 'codigoMal'); return; }
         setInfo(r);
         setSubidas(r.fotos?.subidas || 0);
+        // Si la hoja no habla de fotos, el Apps Script publicado es una versión anterior: no se ofrece subir
+        // (antes la página decía «Subido» y no llegaba nada al Drive).
         const f = r.fotos;
-        setEstado(!f || f.abierta ? 'lista' : f.antes ? 'antes' : 'cerrada');
+        setEstado(!f ? 'sinHoja' : f.abierta ? 'lista' : f.antes ? 'antes' : 'cerrada');
         const u = new URL(location.href); u.searchParams.set('i', codigo); history.replaceState(history.state, '', u);
       })
       .catch(() => setEstado('red'));
@@ -120,7 +122,8 @@ export default function SubirFotos() {
         return;
       }
       const r = await subirArchivo({ i: codigo, nombre: listo.name, tipo: listo.type || it.archivo.type, datos: await base64(listo) });
-      if (r.ok) { cambiar(it.id, { estado: 'listo' }); setSubidas(n => r.subidas || n + 1); return; }
+      // Solo cuenta como subido si la hoja confirma el archivo (devuelve cuántos lleva la invitación).
+      if (r.ok && typeof r.subidas === 'number') { cambiar(it.id, { estado: 'listo' }); setSubidas(r.subidas); return; }
       const mensaje = { tamano: T.errores.tamano(r.max || MAX_MB), tipo: T.errores.tipo, limite: T.errores.limite,
         'fotos-cerrado': T.errores.cerrado, codigo: T.errores.codigo }[r.error] || T.errores.red;
       cambiar(it.id, { estado: 'error', error: mensaje, reintentable: !['tamano', 'tipo', 'limite', 'fotos-cerrado', 'codigo'].includes(r.error) });
@@ -153,7 +156,7 @@ export default function SubirFotos() {
 
   const total = items.filter(it => it.estado !== 'error').length;
   const hechos = items.filter(it => it.estado === 'listo').length;
-  const volver = `/?${new URLSearchParams({ ...(codigo ? { i: codigo } : {}), l: idioma })}`;
+  const volver = `/?${new URLSearchParams({ ...(invitado.codigo ? { i: invitado.codigo } : {}), l: idioma })}`;
 
   let cuerpo;
   if (estado === 'cargando') cuerpo = <p className="estado">{T.cargando}</p>;

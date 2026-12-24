@@ -2,9 +2,14 @@
  *
  * Se pega en la hoja «Boda – Invitados» → Extensiones → Apps Script (ver docs/confirmaciones-y-hoja.md).
  * - Menú «Boda» en la hoja: genera el código, el enlace personal y el botón de WhatsApp de cada invitación.
- * - La invitación consulta (GET) y envía (POST) la confirmación a esta aplicación web.
- * - Control de pases: nadie puede confirmar más personas que los pases de su invitación; el código del
- *   enlace (?i=K7P2Q) es lo que manda, no el número que venga escrito en el enlace.
+ * - El enlace solo lleva el código (…/?i=K7P2Q): el nombre y los pases salen SIEMPRE de esta hoja, así que
+ *   cambiar la dirección a mano no cambia nada. Sin un código válido la invitación es de solo lectura.
+ * - La invitación consulta (GET) y envía (POST) la confirmación a esta aplicación web. Nadie puede confirmar
+ *   más personas que los pases de su invitación.
+ * - Pase QR: al confirmar, el invitado dice cuántos pases usará y a nombre de quién va el pase, y recibe un QR
+ *   firmado con una clave secreta que solo conoce este script (no se puede inventar ni adivinar).
+ * - Panel de control (/control en el sitio, con un enlace secreto que da el menú Boda): escanea el QR en la puerta, muestra la invitación,
+ *   el titular y los pases confirmados, y registra cuántas personas ingresaron (columna «Ingresaron»).
  * - Fotos de los invitados (página /subir): cada invitado sube con su código; los archivos van a una carpeta
  *   privada de este Drive, una subcarpeta por invitación, y quedan anotados en la pestaña «Fotos».
  */
@@ -13,23 +18,31 @@
 const SITIO = 'https://zhou-y-abigail.netlify.app';  // dirección de la invitación, sin «/» al final
 const FECHA_LIMITE = '2027-01-10';           // último día para confirmar o cambiar la respuesta (hora de Bolivia)
 const ZONA = 'America/La_Paz';
-const MAX_SIN_CODIGO = 4;                    // personas que puede confirmar quien abre la invitación sin enlace personal
 
 // ===== Fotos de los invitados =====
 const FOTOS_DESDE = '';           // primer día para subir ('' = ya abierta). Para la boda: '2027-01-16'
 const FOTOS_HASTA = '';           // último día para subir ('' = sin cierre), p. ej. '2027-02-17'
-const CARPETA_FOTOS = '';         // id de una carpeta de Drive; '' = la crea sola («Boda – Fotos de invitados»)
+// Carpeta de Drive donde van las fotos: lo que sigue a /folders/ en su dirección. '' = la crea sola («Boda – Fotos de invitados»).
+// Debe ser de la misma cuenta de Google que publica este script (o estar compartida con ella como editora).
+const CARPETA_FOTOS = '1H0ptgRrCUefGPh66rh0UUvcolg9zf7Ln';
 const MAX_MB = 30;                // tamaño máximo por archivo (igual que en src/pages/SubirFotos.jsx)
 const MAX_ARCHIVOS = 300;         // archivos por invitación
 
 // ===== Nombres de pestañas y columnas (la fila 1 de «Invitados» debe tener estos encabezados; el orden es libre) =====
-const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', SIN_ENLACE = 'Sin enlace', FOTOS = 'Fotos';
+const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', FOTOS = 'Fotos', INGRESOS = 'Ingresos';
 const COL = {
-  invitacion: 'Invitación', pases: 'Pases', whatsapp: 'WhatsApp', estado: 'Estado', asistiran: 'Asistirán',
-  mensaje: 'Mensaje', respondio: 'Respondió el', codigo: 'Código', enlace: 'Enlace'
+  codigo: 'Código', invitacion: 'Invitación', pases: 'Pases', estado: 'Estado', asistiran: 'Asistirán',
+  respondio: 'Respondió el', enlace: 'Enlace'
 };
+// Columnas del pase: si faltan, el script las agrega solo al final de la fila 1.
+// «De parte de» (Novia / Novio) la llena el invitado al confirmar. «Titular del pase» es a nombre de quién va el QR
+// e «Ingresaron» la escribe el panel de control en la entrada: las dos hacen falta para controlar los pases.
+const CREAR = { lado: 'De parte de', titular: 'Titular del pase', ingresaron: 'Ingresaron' };
 // Columnas opcionales: si existen se usan para el formato, si no, no pasa nada.
-const OPCIONAL = { lado: 'De parte de', grupo: 'Grupo', notas: 'Notas', idioma: 'Idioma' };
+// «WhatsApp»: número del invitado, se vuelve un botón que abre el chat con la invitación escrita. «Idioma»: Chino / Español.
+const OPCIONAL = { whatsapp: 'WhatsApp', idioma: 'Idioma' };
+const LADOS = ['Novia', 'Novio'];
+const PREFIJO_QR = 'BODA';
 
 // ---------- Menú de la hoja ----------
 function onOpen() {
@@ -39,11 +52,14 @@ function onOpen() {
     .addItem('Dar formato a la hoja', 'darFormato')
     .addSeparator()
     .addItem('Carpeta de fotos de los invitados', 'verCarpetaFotos')
+    .addSeparator()
+    .addItem('Enlace del panel de control de pases', 'verPanelControl')
+    .addItem('Renovar el enlace del panel', 'renovarEnlaceControl')
     .addToUi();
 }
 
-/* Completa Código (si falta), Enlace y Estado de cada fila con «Invitación», y convierte el número de
-   la columna WhatsApp en un enlace que abre el chat con la invitación ya escrita (solo falta pulsar enviar).
+/* Completa Código (si falta), Enlace y Estado de cada fila con «Invitación». Si la hoja tiene la columna
+   opcional «WhatsApp», convierte el número en un enlace que abre el chat con la invitación ya escrita.
    Se puede ejecutar todas las veces que haga falta: los códigos existentes no cambian. */
 function generarEnlaces() {
   const { sh, c, datos } = leer_();
@@ -52,17 +68,17 @@ function generarEnlaces() {
   const ricos = [];
   datos.forEach(f => {
     const nombre = texto_(f[c.invitacion]);
-    if (!nombre) { ricos.push([SpreadsheetApp.newRichTextValue().setText(texto_(f[c.whatsapp])).build()]); return; }
+    const numero = c.whatsapp >= 0 ? texto_(f[c.whatsapp]) : '';
+    if (!nombre) { ricos.push([SpreadsheetApp.newRichTextValue().setText(numero).build()]); return; }
     let cod = texto_(f[c.codigo]).toUpperCase();
     if (!cod) { do { cod = codigoNuevo_(); } while (usados.has(cod)); usados.add(cod); }
     const pases = Math.max(1, parseInt(f[c.pases], 10) || 1);
     const zh = esChino_(f, c, nombre);
-    const enlace = `${SITIO}/?i=${cod}&n=${encodeURIComponent(nombre)}&p=${pases}${zh ? '&l=zh' : ''}`;
+    const enlace = `${SITIO}/?i=${cod}${zh ? '&l=zh' : ''}`;   // solo el código: nombre y pases salen de la hoja
     f[c.codigo] = cod;
     f[c.pases] = pases;
     f[c.enlace] = enlace;
     if (!texto_(f[c.estado])) f[c.estado] = 'Pendiente';
-    const numero = texto_(f[c.whatsapp]);
     const tel = numero.replace(/\D/g, '');
     const msg = zh
       ? `${nombre}，您好！我们诚挚地邀请您参加我们的婚礼。我们为您预留了${pases}个席位。请在这里打开您的请柬：${enlace}`
@@ -73,7 +89,7 @@ function generarEnlaces() {
       : SpreadsheetApp.newRichTextValue().setText('').build()]);
   });
   sh.getRange(2, 1, datos.length, datos[0].length).setValues(datos);
-  sh.getRange(2, c.whatsapp + 1, datos.length, 1).setRichTextValues(ricos);
+  if (c.whatsapp >= 0) sh.getRange(2, c.whatsapp + 1, datos.length, 1).setRichTextValues(ricos);
   darFormato();
   actualizarResumen();
 }
@@ -96,14 +112,12 @@ function darFormato() {
   sh.getRange(2, 1, n, cols).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false)
     .setFirstRowColor('#ffffff').setSecondRowColor('#f3f3f3');
   col(c.pases).setFontWeight('bold');
-  [c.pases, c.estado, c.asistiran, c.respondio, c.codigo, c.lado].filter(i => i >= 0).forEach(i => col(i).setHorizontalAlignment('center'));
+  [c.pases, c.estado, c.asistiran, c.respondio, c.codigo, c.lado, c.ingresaron].filter(i => i >= 0).forEach(i => col(i).setHorizontalAlignment('center'));
   col(c.codigo).setFontFamily('Roboto Mono');
   col(c.respondio).setNumberFormat('dd/mm/yyyy hh:mm');
-  col(c.mensaje).setWrap(true);
   col(c.enlace).setFontColor('#8a8a8a');
-  if (c.notas >= 0) col(c.notas).setFontStyle('italic').setFontColor('#9a6b2f');
-  const anchos = { invitacion: 280, pases: 60, whatsapp: 140, estado: 95, asistiran: 85, mensaje: 280, respondio: 130,
-    codigo: 80, enlace: 170, lado: 105, grupo: 150, notas: 260, idioma: 90 };
+  const anchos = { invitacion: 280, pases: 60, whatsapp: 140, estado: 95, asistiran: 85, respondio: 130,
+    codigo: 80, enlace: 170, lado: 105, titular: 200, ingresaron: 95, idioma: 90 };
   Object.keys(anchos).forEach(k => { if (c[k] >= 0) sh.setColumnWidth(c[k] + 1, anchos[k]); });
 
   // Colores en el texto (sin pintar celdas)
@@ -129,35 +143,46 @@ function doGet(e) {
   return json_(Object.assign({ ok: true }, publico_(r), { fotos: Object.assign(fotosEstado_(), { subidas: contarFotos_(r.codigo) }) }));
 }
 
-/* POST {i, asiste: true|false, pases, mensaje} → guarda la respuesta (la última es la que vale).
-   Sin código (enlace general): POST {nombre, asiste, pases, mensaje} → una fila nueva en «Sin enlace». */
+/* POST {i, asiste: true|false, pases, titular, lado} → guarda la respuesta (la última es la que vale).
+   - pases: cuántos de sus pases usará (1…los de su invitación).
+   - titular: a nombre de quién va el pase QR (obligatorio si asiste).
+   - lado: 'Novia' o 'Novio'; solo se toma si la hoja no lo tiene ya escrito.
+   Sin un código válido no se guarda nada. Otras acciones: {accion:'subir'} (fotos) y {accion:'control'} (panel). */
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'datos' }); }
+  if (!d || typeof d !== 'object') return json_({ ok: false, error: 'datos' });
   if (d.accion === 'subir') return subirFoto_(d);   // las fotos tienen sus propias fechas
+  if (d.accion === 'control') return control_(d);
+  // Una confirmación siempre dice asiste: true o false. Cualquier otra cosa no toca la hoja.
+  if (d.accion || typeof d.asiste !== 'boolean') return json_({ ok: false, error: 'datos' });
   if (cerrado_()) return json_({ ok: false, error: 'cerrado' });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    if (!limpiar_(d.i)) return guardarSinEnlace_(d);
     const r = buscar_(limpiar_(d.i));
     if (!r) return json_({ ok: false, error: 'codigo' });
-    const asiste = d.asiste === true;
-    let cant = 0;
+    if (r.ingresaron > 0) return json_({ ok: false, error: 'ingreso' });   // ya entraron: no se cambia
+    const asiste = d.asiste;
+    let cant = 0, titular = '';
     if (asiste) {
       cant = parseInt(d.pases, 10);
       if (!(cant >= 1 && cant <= r.pases)) return json_({ ok: false, error: 'pases', pases: r.pases });
+      titular = seguro_(texto_(d.titular).replace(/\s+/g, ' ').slice(0, 80));
+      if (titular.length < 3) return json_({ ok: false, error: 'titular' });
     }
-    const mensaje = seguro_(String(d.mensaje || '').trim().slice(0, 500));
+    const lado = r.lado || (LADOS.indexOf(d.lado) >= 0 ? d.lado : '');
+    if (asiste && !lado) return json_({ ok: false, error: 'lado' });
     const ahora = new Date();
     const fila = r.sh.getRange(r.fila, 1, 1, r.sh.getLastColumn());
     const v = fila.getValues()[0];
     v[r.c.estado] = asiste ? 'Sí' : 'No';
     v[r.c.asistiran] = cant;
-    v[r.c.mensaje] = mensaje;
     v[r.c.respondio] = ahora;
+    v[r.c.titular] = titular;
+    v[r.c.lado] = lado;
     fila.setValues([v]);
-    historial_().appendRow([ahora, r.codigo, r.nombre, asiste ? 'Sí' : 'No', cant, r.pases, mensaje]);
+    historial_().appendRow([ahora, r.codigo, r.nombre, asiste ? 'Sí' : 'No', cant, r.pases, titular]);
     actualizarResumen();
     return json_(Object.assign({ ok: true }, publico_(buscar_(r.codigo))));
   } finally {
@@ -165,31 +190,121 @@ function doPost(e) {
   }
 }
 
-/* Respuesta de quien abrió la invitación sin enlace personal: no hay pases que controlar, así que se anota
-   aparte para que los novios la revisen (y, si quieren, la pasen a «Invitados»). */
-function guardarSinEnlace_(d) {
-  const nombre = seguro_(texto_(d.nombre).slice(0, 80));
-  if (!nombre) return json_({ ok: false, error: 'nombre' });
-  const asiste = d.asiste === true;
-  let cant = 0;
-  if (asiste) {
-    cant = parseInt(d.pases, 10);
-    if (!(cant >= 1 && cant <= MAX_SIN_CODIGO)) return json_({ ok: false, error: 'pases', pases: MAX_SIN_CODIGO });
+// ---------- Pase QR ----------
+/* El QR dice «BODA.CÓDIGO.FIRMA». La firma es un HMAC-SHA256 del código con una clave secreta que se crea sola
+   la primera vez y vive en las propiedades de este script (no está en el sitio ni en el repositorio). Sin esa
+   clave nadie puede fabricar un QR válido aunque conozca los códigos. El QR no lleva datos personales: el
+   nombre, el titular y los pases se leen de la hoja en el momento de escanear. */
+function secreto_() {
+  const props = PropertiesService.getScriptProperties();
+  let s = props.getProperty('secretoQR');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('secretoQR', s); }
+  return s;
+}
+function firma_(codigo) {
+  const bytes = Utilities.computeHmacSha256Signature('pase:' + codigo, secreto_());
+  return Utilities.base64EncodeWebSafe(bytes.slice(0, 12)).replace(/=+$/, '');
+}
+function qr_(codigo) { return [PREFIJO_QR, codigo, firma_(codigo)].join('.'); }
+
+/* Texto leído del QR → invitación, o null si no es un pase de esta boda o la firma no coincide. */
+function leerQr_(texto) {
+  const p = texto_(texto).split('.');
+  if (p.length !== 3 || p[0] !== PREFIJO_QR) return null;
+  const codigo = limpiar_(p[1]);
+  if (!codigo || p[2] !== firma_(codigo)) return null;
+  return buscar_(codigo);
+}
+
+// ---------- Panel de control (página /control del sitio) ----------
+/* POST {accion:'control', clave, op, …}. La clave es la llave del enlace secreto (menú Boda → Enlace del panel).
+   - op 'lista': todas las invitaciones con su estado.
+   - op 'escanear' {qr}: valida el QR y devuelve la invitación.
+   - op 'ingreso' {i, cantidad}: suma (o resta, si es negativa, para corregir) personas que ingresaron. */
+function control_(d) {
+  const clave = PropertiesService.getScriptProperties().getProperty('llaveControl');
+  if (!clave) return json_({ ok: false, error: 'sin-clave' });
+  // La llave tiene 32 caracteres al azar: no se puede adivinar probando, así que no hace falta bloquear intentos
+  // (un bloqueo permitiría a cualquiera dejar el panel fuera de servicio el día de la boda).
+  if (texto_(d.clave) !== clave) return json_({ ok: false, error: 'clave' });
+  if (d.op === 'lista') return json_({ ok: true, invitaciones: lista_() });
+  if (d.op === 'escanear') {
+    const r = leerQr_(d.qr);
+    return r ? json_({ ok: true, invitacion: admin_(r) }) : json_({ ok: false, error: 'qr' });
   }
-  const mensaje = seguro_(String(d.mensaje || '').trim().slice(0, 500));
-  const ahora = new Date();
+  if (d.op === 'ingreso') {
+    const cantidad = parseInt(d.cantidad, 10);
+    if (!cantidad) return json_({ ok: false, error: 'datos' });
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const r = buscar_(limpiar_(d.i));
+      if (!r) return json_({ ok: false, error: 'codigo' });
+      const total = r.ingresaron + cantidad;
+      if (total < 0 || total > r.pases) return json_({ ok: false, error: 'cupo', invitacion: admin_(r) });
+      r.sh.getRange(r.fila, r.c.ingresaron + 1).setValue(total);
+      hojaIngresos_().appendRow([new Date(), r.codigo, r.nombre, r.titular, cantidad, total, r.asistiran, r.pases]);
+      return json_({ ok: true, invitacion: admin_(buscar_(r.codigo)) });
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  return json_({ ok: false, error: 'datos' });
+}
+
+function admin_(r) {
+  return { codigo: r.codigo, nombre: r.nombre, pases: r.pases, estado: r.estado, asistiran: r.asistiran,
+    titular: r.titular, lado: r.lado, ingresaron: r.ingresaron };
+}
+
+function lista_() {
+  const { c, datos } = leer_();
+  return datos.filter(f => texto_(f[c.invitacion]) && texto_(f[c.codigo])).map(f => admin_(fila_(f, c)));
+}
+
+function hojaIngresos_() {
   const libro = SpreadsheetApp.getActive();
-  let sh = libro.getSheetByName(SIN_ENLACE);
+  let sh = libro.getSheetByName(INGRESOS);
   if (!sh) {
-    sh = libro.insertSheet(SIN_ENLACE);
-    sh.appendRow(['Fecha', 'Nombre', '¿Asiste?', 'Personas', 'Mensaje']);
-    sh.getRange('A1:E1').setFontWeight('bold');
+    sh = libro.insertSheet(INGRESOS);
+    sh.appendRow(['Fecha', 'Código', 'Invitación', 'Titular', 'Personas', 'Total ingresado', 'Confirmados', 'Pases']);
+    sh.getRange('A1:H1').setFontWeight('bold');
     sh.setFrozenRows(1);
   }
-  sh.appendRow([ahora, nombre, asiste ? 'Sí' : 'No', cant, mensaje]);
-  historial_().appendRow([ahora, '(sin enlace)', nombre, asiste ? 'Sí' : 'No', cant, '', mensaje]);
-  actualizarResumen();
-  return json_({ ok: true, nombre, estado: asiste ? 'Sí' : 'No', asistiran: cant, pases: MAX_SIN_CODIGO, mensaje, cerrado: false });
+  return sh;
+}
+
+/* Llave del panel: 32 letras y números al azar que viajan en el enlace (…/control#k=LLAVE). Se crea sola. */
+function llaveControl_() {
+  const props = PropertiesService.getScriptProperties();
+  let llave = props.getProperty('llaveControl');
+  if (!llave) {
+    llave = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32);
+    props.setProperty('llaveControl', llave);
+  }
+  return llave;
+}
+function enlaceControl_() { return `${SITIO}/control#k=${llaveControl_()}`; }
+
+/* Menú Boda → Enlace del panel de control: el enlace secreto para quienes reciben a los invitados. */
+function verPanelControl() {
+  const url = enlaceControl_();
+  const html = HtmlService.createHtmlOutput(
+    `<div style="font-family:Arial;font-size:14px;line-height:1.5">` +
+    `<p>Envía este enlace a cada persona que estará en la entrada. Quien lo abre puede escanear los pases y registrar ingresos, sin contraseña:</p>` +
+    `<p><textarea readonly rows="3" style="width:100%;font-family:monospace;font-size:13px" onclick="this.select()">${url}</textarea></p>` +
+    `<p><a href="${url}" target="_blank">Abrir el panel</a></p>` +
+    `<p style="color:#777">No lo publiques. Si llega a manos equivocadas: Boda → Renovar el enlace del panel (el anterior deja de servir).</p></div>`)
+    .setWidth(480).setHeight(300);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Panel de control de pases');
+}
+
+function renovarEnlaceControl() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.alert('Renovar el enlace del panel', 'El enlace actual dejará de funcionar y tendrás que enviar el nuevo a quienes estén en la entrada. ¿Continuar?', ui.ButtonSet.OK_CANCEL);
+  if (r !== ui.Button.OK) return;
+  PropertiesService.getScriptProperties().deleteProperty('llaveControl');
+  verPanelControl();
 }
 
 // ---------- Fotos de los invitados ----------
@@ -290,8 +405,6 @@ function actualizarResumen() {
   const si = filas.filter(f => texto_(f[c.estado]) === 'Sí');
   const no = filas.filter(f => texto_(f[c.estado]) === 'No');
   const pend = filas.filter(f => !['Sí', 'No'].includes(texto_(f[c.estado])));
-  const shSin = SpreadsheetApp.getActive().getSheetByName(SIN_ENLACE);
-  const sinEnlace = shSin && shSin.getLastRow() > 1 ? shSin.getRange(2, 1, shSin.getLastRow() - 1, 5).getValues() : [];
   const tabla = [
     ['', 'Invitaciones', 'Personas'],
     ['Total invitado', filas.length, suma(filas, pases)],
@@ -299,7 +412,7 @@ function actualizarResumen() {
     ['   pases que no usarán', '', suma(si, f => pases(f) - (parseInt(f[c.asistiran], 10) || 0))],
     ['No podrán venir', no.length, suma(no, pases)],
     ['Sin responder', pend.length, suma(pend, pases)],
-    ['Sin enlace personal (revisar)', sinEnlace.length, suma(sinEnlace, f => f[2] === 'Sí' ? parseInt(f[3], 10) : 0)],
+    ['Ingresaron (día de la boda)', filas.filter(f => parseInt(f[c.ingresaron], 10) > 0).length, suma(filas, f => parseInt(f[c.ingresaron], 10))],
     ['', '', ''],
     ['Actualizado', Utilities.formatDate(new Date(), ZONA, 'dd/MM/yyyy HH:mm'), '']
   ];
@@ -327,6 +440,14 @@ function leer_() {
     c[k] = i;
   });
   Object.keys(OPCIONAL).forEach(k => { c[k] = enc.indexOf(OPCIONAL[k]); });
+  Object.keys(CREAR).forEach(k => {
+    c[k] = enc.indexOf(CREAR[k]);
+    if (c[k] >= 0) return;
+    if (enc.length >= sh.getMaxColumns()) sh.insertColumnAfter(sh.getMaxColumns());
+    sh.getRange(1, enc.length + 1).setValue(CREAR[k]);
+    c[k] = enc.length;
+    enc.push(CREAR[k]);
+  });
   const n = sh.getLastRow() - 1;
   const datos = n > 0 ? sh.getRange(2, 1, n, enc.length).getValues() : [];
   return { sh, c, datos };
@@ -337,19 +458,28 @@ function buscar_(codigo) {
   const { sh, c, datos } = leer_();
   const i = datos.findIndex(f => texto_(f[c.codigo]).toUpperCase() === codigo);
   if (i < 0) return null;
-  const f = datos[i];
+  return Object.assign(fila_(datos[i], c), { sh, c, fila: i + 2 });
+}
+
+function fila_(f, c) {
+  const lado = texto_(f[c.lado]);
   return {
-    sh, c, fila: i + 2, codigo,
+    codigo: texto_(f[c.codigo]).toUpperCase(),
     nombre: texto_(f[c.invitacion]),
     pases: Math.max(1, parseInt(f[c.pases], 10) || 1),
     estado: texto_(f[c.estado]) || 'Pendiente',
     asistiran: parseInt(f[c.asistiran], 10) || 0,
-    mensaje: texto_(f[c.mensaje])
+    lado: LADOS.indexOf(lado) >= 0 ? lado : '',
+    titular: texto_(f[c.titular]),
+    ingresaron: parseInt(f[c.ingresaron], 10) || 0
   };
 }
 
+/* Lo que ve el invitado de su propia invitación. El QR solo existe si confirmó que asiste. */
 function publico_(r) {
-  return { nombre: r.nombre, pases: r.pases, estado: r.estado, asistiran: r.asistiran, mensaje: r.mensaje, cerrado: cerrado_() };
+  return { nombre: r.nombre, pases: r.pases, estado: r.estado, asistiran: r.asistiran,
+    lado: r.lado, titular: r.titular, ingresaron: r.ingresaron, cerrado: cerrado_(),
+    qr: r.estado === 'Sí' ? qr_(r.codigo) : '' };
 }
 
 function historial_() {
@@ -357,8 +487,10 @@ function historial_() {
   let sh = libro.getSheetByName(HISTORIAL);
   if (!sh) {
     sh = libro.insertSheet(HISTORIAL);
-    sh.appendRow(['Fecha', 'Código', 'Invitación', '¿Asiste?', 'Personas', 'Pases', 'Mensaje']);
+    sh.appendRow(['Fecha', 'Código', 'Invitación', '¿Asiste?', 'Personas', 'Pases', 'Titular']);
     sh.getRange('A1:G1').setFontWeight('bold');
+  } else if (texto_(sh.getRange('G1').getValue()) === 'Mensaje') {
+    sh.getRange('G1').setValue('Titular');   // historial de la versión anterior: esa columna pasa a ser el titular
   }
   return sh;
 }
