@@ -111,10 +111,9 @@ function Ficha({ inv, porQr, ocupado, error, alIngresar, alCerrar }) {
     <div className="ct-capa" role="dialog" aria-label={inv.nombre}>
       <div className={`ct-ficha ${tono}`}>
         <p className="ct-veredicto">{titulo}</p>
-        <p className="ct-etq">Pase a nombre de</p>
-        <p className="ct-titular">{inv.titular || '— sin titular —'}</p>
+        <p className="ct-etq">Invitación</p>
+        <p className="ct-invitado">{inv.nombre}</p>
         <dl>
-          {inv.titular !== inv.nombre && <div><dt>Invitación</dt><dd>{inv.nombre}</dd></div>}
           <div><dt>De parte de</dt><dd>{LADO[inv.lado] ? `${LADO[inv.lado]} (${inv.lado.toLowerCase()})` : '—'}</dd></div>
           <div><dt>Confirmó</dt><dd>{si ? `${inv.asistiran} de ${inv.pases} pases` : inv.estado === 'No' ? 'No asistirá' : 'Sin respuesta'}</dd></div>
           {si && <div><dt>Usa todos los pases</dt><dd>{inv.asistiran >= inv.pases ? 'Sí' : `No, deja ${inv.pases - inv.asistiran} libre${inv.pases - inv.asistiran === 1 ? '' : 's'}`}</dd></div>}
@@ -232,7 +231,7 @@ export default function Control() {
 
   const visibles = useMemo(() => {
     const q = sinTildes(busca.trim()), pasa = FILTROS.find(f => f[0] === filtro)[2];
-    return (lista || []).filter(i => pasa(i) && (!q || sinTildes(`${i.nombre} ${i.titular} ${i.codigo}`).includes(q)));
+    return (lista || []).filter(i => pasa(i) && (!q || sinTildes(`${i.nombre} ${i.codigo}`).includes(q)));
   }, [lista, busca, filtro]);
 
   if (!hayHoja) return <main className="ct"><p className="ct-error">Falta conectar la hoja de Google (confirmacion.scriptUrl en boda.json).</p></main>;
@@ -266,7 +265,7 @@ export default function Control() {
       <button type="button" className="ct-btn principal ct-escanear" onClick={() => { setError(''); setEscaner(true); }}>Escanear pase QR</button>
       {error && <p className="ct-error" role="alert">{error}</p>}
 
-      <input className="ct-buscar" type="search" placeholder="Buscar por invitación, titular o código" value={busca} onChange={e => setBusca(e.target.value)} aria-label="Buscar invitación" />
+      <input className="ct-buscar" type="search" placeholder="Buscar por invitación o código" value={busca} onChange={e => setBusca(e.target.value)} aria-label="Buscar invitación" />
       <div className="ct-filtros" role="group" aria-label="Filtrar">
         {FILTROS.map(([id, nombre]) => (
           <button type="button" key={id} className={filtro === id ? 'on' : ''} aria-pressed={filtro === id} onClick={() => setFiltro(id)}>{nombre}</button>
@@ -277,13 +276,12 @@ export default function Control() {
       <ul className="ct-lista">
         {/* En la computadora la lista se ve como tabla, con una columna por dato */}
         <li className="ct-encabezado" aria-hidden="true">
-          <span>Invitación</span><span>Pase a nombre de</span><span>De parte de</span><span>Confirmó</span><span>Ingresaron</span><span>Código</span>
+          <span>Invitación</span><span>De parte de</span><span>Confirmó</span><span>Ingresaron</span><span>Código</span>
         </li>
         {visibles.map(i => (
           <li key={i.codigo}>
             <button type="button" onClick={() => { setErrorFicha(''); setFicha({ inv: i, porQr: false }); }}>
-              <span className="ct-nom"><b>{i.nombre}</b><small>{i.titular && i.titular !== i.nombre ? `Pase: ${i.titular} · ` : ''}{i.codigo}</small></span>
-              <span className="ct-col">{i.titular || '—'}</span>
+              <span className="ct-nom"><b>{i.nombre}</b><small>{i.codigo}</small></span>
               <span className="ct-col">{LADO[i.lado] || '—'}</span>
               <span className={`ct-col ${i.estado === 'Sí' ? 'si' : i.estado === 'No' ? 'no' : 'pend'}`}>
                 {i.estado === 'Sí' ? `${i.asistiran} de ${i.pases} pases` : i.estado === 'No' ? 'No asistirá' : `Sin responder (${i.pases})`}
