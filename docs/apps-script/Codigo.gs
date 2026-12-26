@@ -143,14 +143,11 @@ function darFormato() {
     codigo: 80, enlace: 170, lado: 105, titular: 200, ingresaron: 95, idioma: 90, grupo: 110 };
   Object.keys(anchos).forEach(k => { if (c[k] >= 0) sh.setColumnWidth(c[k] + 1, anchos[k]); });
 
-  // Listas desplegables: «Grupo» (se puede escribir otro) y «De parte de» (solo Novia o Novio)
-  const lista = (i, opciones, otros) => {
-    if (i < 0) return;
-    sh.getRange(2, i + 1, sh.getMaxRows() - 1, 1).setDataValidation(
-      SpreadsheetApp.newDataValidation().requireValueInList(opciones, true).setAllowInvalid(otros).build());
-  };
-  lista(c.grupo, GRUPOS, true);
-  lista(c.lado, LADOS, false);
+  // «Grupo» con lista desplegable (se puede escribir otro)
+  if (c.grupo >= 0) {
+    sh.getRange(2, c.grupo + 1, sh.getMaxRows() - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(GRUPOS, true).setAllowInvalid(true).build());
+  }
 
   // Colores en el texto (sin pintar celdas)
   const letra = rango => SpreadsheetApp.newConditionalFormatRule().setRanges([rango]);
@@ -454,7 +451,7 @@ function ordenarHoja() {
     const nueva = todo.map(f => orden.map(i => f[i]));
     if (sh.getFilter()) sh.getFilter().remove();
     sh.clear();
-    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();   // las de «Grupo» y «De parte de» se reponen en darFormato
+    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();   // la de «Grupo» se repone en darFormato
     sh.getRange(1, 1, nueva.length, orden.length).setValues(nueva);
     const sobra = sh.getMaxColumns() - orden.length;
     if (sobra > 0) sh.deleteColumns(orden.length + 1, sobra);
