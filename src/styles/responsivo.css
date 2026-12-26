@@ -2,6 +2,22 @@
    Móvil (≤699px): columna de 520px.  iPad (700–1079px): columna de 680px con todo más grande.
    PC (≥1080px): lienzo de 1160px; los bloques .dos pasan a dos columnas y el resto se centra. */
 
+/* ---------- Una sola columna (teléfono y tableta vertical): todo centrado ----------
+   En la PC varias piezas van corridas a un lado para jugar con las dos columnas; aquí se verían descentradas. */
+@media (max-width: 1079px) {
+  .invita > .papel, .final .papel, .regalo .panel, .regalo .cuenta, .vest .panel { margin-left: auto; margin-right: auto; }
+  .invita .placa { width: 36%; margin: 12px auto 0; }
+  .nosotros + .frase-china { margin-left: auto; }
+  .lugar .sello-suelto { left: 50%; right: auto; margin-left: -42px; }
+  .vest .panel { width: 88%; }
+  .vest .fila { display: grid; justify-items: center; gap: 18px; margin-top: 26px; min-height: 0; }
+  .vest .fila .placa { position: relative; left: auto; }
+  .vest .fila .papel { top: 0; width: 88%; margin: 0; padding: 16px 10px; }
+  /* Versículo: texto centrado y el ramo abajo, al medio, sobre el borde del cuadro */
+  .lema .verso { padding: 40px 22px 110px; text-align: center; text-wrap: pretty; }
+  .lema .flores { position: relative; display: block; left: auto; top: auto; width: min(46%, 180px); margin: -96px auto 0; translate: none; }
+}
+
 /* ---------- iPad ---------- */
 @media (min-width: 700px) {
   body { font-size: 1.3rem; }

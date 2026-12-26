@@ -6,11 +6,13 @@
  *   cambiar la dirección a mano no cambia nada. Sin un código válido la invitación es de solo lectura.
  * - La invitación consulta (GET) y envía (POST) la confirmación a esta aplicación web. Nadie puede confirmar
  *   más personas que los pases de su invitación.
- * - Pase QR: al confirmar, el invitado dice cuántos pases usará y a nombre de quién va el pase, y recibe un QR
+ * - Pase QR: al confirmar, el invitado dice cuántos pases usará y recibe un QR a nombre de su invitación,
  *   firmado con una clave secreta que solo conoce este script (no se puede inventar ni adivinar).
  * - Panel de control (/control en el sitio, con un enlace secreto que da el menú Boda): escanea el QR en la puerta, muestra la invitación,
  *   el titular y los pases confirmados, y registra cuántas personas ingresaron (columna «Ingresaron»).
- * - Pestaña «Resumen»: totales y gráficas (respuestas, pases, novia/novio, ingreso y respuestas por día).
+ * - Pestaña «Lista por grupo»: Familiares, Amigos, Iglesia… con subtotales. Se arma sola con la columna «Grupo» de
+ *   «Invitados» cada vez que alguien edita esa pestaña: no se escribe a mano.
+ * - Pestaña «Resumen»: cuántas personas vienen, no vienen y faltan responder, por grupo y por novia/novio.
  * - Fotos de los invitados (página /subir): cada invitado sube con su código; los archivos van a una carpeta
  *   privada de este Drive, una subcarpeta por invitación, y quedan anotados en la pestaña «Fotos».
  */
@@ -30,18 +32,21 @@ const MAX_MB = 30;                // tamaño máximo por archivo (igual que en s
 const MAX_ARCHIVOS = 300;         // archivos por invitación
 
 // ===== Nombres de pestañas y columnas (la fila 1 de «Invitados» debe tener estos encabezados; el orden es libre) =====
-const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', FOTOS = 'Fotos', INGRESOS = 'Ingresos';
+const HOJA = 'Invitados', HISTORIAL = 'Historial', RESUMEN = 'Resumen', FOTOS = 'Fotos', INGRESOS = 'Ingresos', LISTA = 'Lista por grupo';
 const COL = {
   codigo: 'Código', invitacion: 'Invitación', pases: 'Pases', estado: 'Estado', asistiran: 'Asistirán',
   respondio: 'Respondió el', enlace: 'Enlace'
 };
 // Columnas del pase: si faltan, el script las agrega solo al final de la fila 1.
-// «De parte de» (Novia / Novio) la llena el invitado al confirmar (si ya tenía algo, viene marcado y lo puede corregir). «Titular del pase» es a nombre de quién va el QR
+// «De parte de» (Novia / Novio) la llena el invitado al confirmar (si ya tenía algo, viene marcado y lo puede corregir). «Titular del pase» es el nombre de la invitación
 // e «Ingresaron» la escribe el panel de control en la entrada: las dos hacen falta para controlar los pases.
 const CREAR = { lado: 'De parte de', titular: 'Titular del pase', ingresaron: 'Ingresaron' };
 // Columnas opcionales: si existen se usan para el formato, si no, no pasa nada.
 // «WhatsApp»: número del invitado, se vuelve un botón que abre el chat con la invitación escrita. «Idioma»: Chino / Español.
-const OPCIONAL = { whatsapp: 'WhatsApp', idioma: 'Idioma' };
+// «Grupo»: de ella sale la pestaña «Lista por grupo» (la crea prepararGrupo_, junto a «Pases»).
+const OPCIONAL = { whatsapp: 'WhatsApp', idioma: 'Idioma', grupo: 'Grupo' };
+// Grupos en el orden en que se muestran. En la hoja se puede escribir otro: aparece solo, después de estos.
+const GRUPOS = ['Familiares', 'Amigos', 'Iglesia'], SIN_GRUPO = 'Sin grupo';
 const LADOS = ['Novia', 'Novio'];
 // Encabezado de todas las pestañas: rojo suave de la invitación con letra rojo oscuro.
 const ENCABEZADO = '#f8dce2', ENCABEZADO_LETRA = '#8f0e22';
@@ -51,7 +56,7 @@ const PREFIJO_QR = 'BODA';
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Boda')
     .addItem('Generar códigos y enlaces', 'generarEnlaces')
-    .addItem('Actualizar resumen y gráficas', 'rehacerResumen')
+    .addItem('Actualizar lista por grupo y resumen', 'rehacerTodo')
     .addItem('Dar formato a las pestañas', 'darFormato')
     .addItem('Ordenar la hoja y quitar lo que ya no se usa', 'ordenarHoja')
     .addSeparator()
@@ -60,12 +65,26 @@ function onOpen() {
     .addItem('Enlace del panel de control de pases', 'verPanelControl')
     .addItem('Renovar el enlace del panel', 'renovarEnlaceControl')
     .addToUi();
+  // Al abrir se pone todo al día (p. ej. si se borró una fila entera, que Google no avisa como edición).
+  try { prepararGrupo_(); actualizarTodo_(); } catch (err) { console.error('Al abrir: ' + err); }
+}
+
+/* Google lo ejecuta solo con cada cambio hecho a mano: si fue en «Invitados», rearma la lista por grupo y el resumen. */
+function onEdit(e) {
+  try {
+    const pestana = e.range.getSheet().getName();
+    if (pestana === LISTA) SpreadsheetApp.getActive().toast('Esta lista se arma sola: haz el cambio en la pestaña «Invitados».', 'Lista por grupo', 8);
+    else if (pestana !== HOJA) return;
+    prepararGrupo_();
+    actualizarTodo_();
+  } catch (err) { console.error('Al editar: ' + err); }
 }
 
 /* Completa Código (si falta), Enlace y Estado de cada fila con «Invitación». Si la hoja tiene la columna
    opcional «WhatsApp», convierte el número en un enlace que abre el chat con la invitación ya escrita.
    Se puede ejecutar todas las veces que haga falta: los códigos existentes no cambian. */
 function generarEnlaces() {
+  prepararGrupo_();
   const { sh, c, datos } = leer_();
   if (!datos.length) return;
   const usados = new Set(datos.map(f => texto_(f[c.codigo]).toUpperCase()).filter(Boolean));
@@ -95,7 +114,7 @@ function generarEnlaces() {
   sh.getRange(2, 1, datos.length, datos[0].length).setValues(datos);
   if (c.whatsapp >= 0) sh.getRange(2, c.whatsapp + 1, datos.length, 1).setRichTextValues(ricos);
   darFormato();
-  actualizarResumen();
+  actualizarTodo_();
 }
 
 /* Estilo de «Invitados»: encabezado rojo suave fijo (el de la invitación), filas alternadas en gris, sin negritas salvo
@@ -116,13 +135,19 @@ function darFormato() {
   sh.getRange(2, 1, n, cols).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY, false, false)
     .setFirstRowColor('#ffffff').setSecondRowColor('#f3f3f3');
   col(c.pases).setFontWeight('bold');
-  [c.pases, c.estado, c.asistiran, c.respondio, c.codigo, c.lado, c.ingresaron].filter(i => i >= 0).forEach(i => col(i).setHorizontalAlignment('center'));
+  [c.pases, c.estado, c.asistiran, c.respondio, c.codigo, c.lado, c.grupo, c.ingresaron].filter(i => i >= 0).forEach(i => col(i).setHorizontalAlignment('center'));
   col(c.codigo).setFontFamily('Roboto Mono');
   col(c.respondio).setNumberFormat('dd/mm/yyyy hh:mm');
   col(c.enlace).setFontColor('#8a8a8a');
   const anchos = { invitacion: 280, pases: 60, whatsapp: 140, estado: 95, asistiran: 85, respondio: 130,
-    codigo: 80, enlace: 170, lado: 105, titular: 200, ingresaron: 95, idioma: 90 };
+    codigo: 80, enlace: 170, lado: 105, titular: 200, ingresaron: 95, idioma: 90, grupo: 110 };
   Object.keys(anchos).forEach(k => { if (c[k] >= 0) sh.setColumnWidth(c[k] + 1, anchos[k]); });
+
+  // «Grupo» con lista desplegable (se puede escribir otro)
+  if (c.grupo >= 0) {
+    sh.getRange(2, c.grupo + 1, sh.getMaxRows() - 1, 1).setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(GRUPOS, true).setAllowInvalid(true).build());
+  }
 
   // Colores en el texto (sin pintar celdas)
   const letra = rango => SpreadsheetApp.newConditionalFormatRule().setRanges([rango]);
@@ -150,7 +175,7 @@ function doGet(e) {
 
 /* POST {i, asiste: true|false, pases, titular, lado} → guarda la respuesta (la última es la que vale).
    - pases: cuántos de sus pases usará (1…los de su invitación).
-   - titular: a nombre de quién va el pase QR (obligatorio si asiste).
+   - titular: ya no se usa; el pase va siempre a nombre de la invitación.
    - lado: 'Novia' o 'Novio', de parte de quién viene (lo indica el invitado al confirmar).
    Sin un código válido no se guarda nada. Otras acciones: {accion:'subir'} (fotos) y {accion:'control'} (panel). */
 function doPost(e) {
@@ -173,8 +198,7 @@ function doPost(e) {
     if (asiste) {
       cant = parseInt(d.pases, 10);
       if (!(cant >= 1 && cant <= r.pases)) return json_({ ok: false, error: 'pases', pases: r.pases });
-      titular = seguro_(texto_(d.titular).replace(/\s+/g, ' ').slice(0, 80));
-      if (titular.length < 3) return json_({ ok: false, error: 'titular' });
+      titular = seguro_(r.nombre);
     }
     const lado = LADOS.indexOf(d.lado) >= 0 ? d.lado : r.lado;   // lo indica el invitado; si no lo manda, queda el de la hoja
     if (asiste && !lado) return json_({ ok: false, error: 'lado' });
@@ -401,31 +425,33 @@ function verCarpetaFotos() {
 }
 
 // ---------- Orden y formato de las pestañas ----------
-const ORDEN = ['codigo', 'invitacion', 'pases', 'lado', 'estado', 'asistiran', 'titular', 'ingresaron', 'respondio', 'enlace'];
-const SOBRAN = ['Grupo', 'WhatsApp', 'Mensaje', 'Notas'];   // columnas de la versión anterior que ya no se controlan
+const ORDEN = ['codigo', 'invitacion', 'pases', 'grupo', 'lado', 'estado', 'asistiran', 'titular', 'ingresaron', 'respondio', 'enlace'];
+const SOBRAN = ['WhatsApp', 'Mensaje', 'Notas'];   // columnas de la versión anterior que ya no se controlan
 
 /* Menú Boda → Ordenar la hoja: deja «Invitados» solo con las columnas que se usan, en este orden:
-   Código · Invitación · Pases · De parte de · Estado · Asistirán · Titular del pase · Ingresaron · Respondió el · Enlace
-   (más «Idioma» u otra columna propia, al final). Borra Grupo, WhatsApp, Mensaje y Notas, y la pestaña «Sin enlace»,
+   Código · Invitación · Pases · Grupo · De parte de · Estado · Asistirán · Titular del pase · Ingresaron · Respondió el · Enlace
+   (más «Idioma» u otra columna propia, al final). Borra WhatsApp, Mensaje y Notas, y la pestaña «Sin enlace»,
    que ya no aplica. Códigos, enlaces y respuestas se conservan. */
 function ordenarHoja() {
   const ui = SpreadsheetApp.getUi();
   const r = ui.alert('Ordenar la hoja',
-    'Se ordenarán las columnas de «Invitados» y se BORRARÁN las que ya no se usan (Grupo, WhatsApp, Mensaje y Notas) ' +
+    'Se ordenarán las columnas de «Invitados» y se BORRARÁN las que ya no se usan (WhatsApp, Mensaje y Notas) ' +
     'y la pestaña «Sin enlace». Los códigos, enlaces y respuestas se conservan.\n\n' +
     'Para volver atrás solo queda Archivo → Historial de versiones. ¿Continuar?', ui.ButtonSet.OK_CANCEL);
   if (r !== ui.Button.OK) return;
+  prepararGrupo_();
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const { sh, c } = leer_();
     const todo = sh.getDataRange().getValues();
     const enc = todo[0].map(t => texto_(t));
-    const orden = ORDEN.map(k => c[k]);
+    const orden = ORDEN.map(k => c[k]).filter(i => i >= 0);
     enc.forEach((t, i) => { if (t && orden.indexOf(i) < 0 && SOBRAN.indexOf(t) < 0) orden.push(i); });
     const nueva = todo.map(f => orden.map(i => f[i]));
     if (sh.getFilter()) sh.getFilter().remove();
     sh.clear();
+    sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).clearDataValidations();   // la de «Grupo» se repone en darFormato
     sh.getRange(1, 1, nueva.length, orden.length).setValues(nueva);
     const sobra = sh.getMaxColumns() - orden.length;
     if (sobra > 0) sh.deleteColumns(orden.length + 1, sobra);
@@ -436,7 +462,7 @@ function ordenarHoja() {
     lock.releaseLock();
   }
   darFormato();
-  rehacerResumen();
+  rehacerTodo();
 }
 
 /* Mismo estilo de «Invitados» para las pestañas de registro: encabezado rojo suave fijo, filas alternadas, fechas legibles. */
@@ -467,122 +493,223 @@ function formatoPestanas_() {
   dar(FOTOS, [140, 80, 260, 300, 70, 60, 320], [5, 6]);
 }
 
+// ---------- Lista por grupo ----------
+/* Rearma lo que sale de «Invitados»: la lista por grupo y el resumen. */
+function actualizarTodo_() {
+  try { listaPorGrupo_(false); } catch (err) { console.error('Lista por grupo: ' + err); }
+  actualizarResumen();
+}
+function rehacerTodo() {
+  prepararGrupo_();
+  listaPorGrupo_(true);
+  resumen_(true);
+}
+
+/* La primera vez: agrega la columna «Grupo» a «Invitados» (junto a «Pases») y la llena con lo que ya decía «Lista por
+   grupo». Una invitación que allí no está con ese nombre (se renombró, se dividió o es nueva) toma el grupo de la
+   fila de arriba, porque la lista está ordenada por grupos. Después de esa vez, el grupo se elige a mano. */
+function prepararGrupo_() {
+  const listo = l => l.c.grupo >= 0 && l.datos.some(f => texto_(f[l.c.grupo]));
+  if (listo(leer_())) return;
+  const lock = LockService.getScriptLock();   // el mismo de las confirmaciones: no se corren columnas a mitad de una
+  lock.waitLock(20000);
+  try {
+    let l = leer_();
+    if (listo(l)) return;
+    if (l.c.grupo < 0) {
+      l.sh.insertColumnAfter(l.c.pases + 1);
+      l.sh.getRange(1, l.c.pases + 2).setValue(OPCIONAL.grupo);
+      l = leer_();
+    }
+    const { sh, c, datos } = l;
+    const conocidos = gruposAnteriores_();
+    const grupos = datos.map(f => conocidos[clave_(f[c.invitacion])] || '');
+    let actual = grupos.find(g => g);
+    if (!actual) return;   // no hay lista anterior: se elige a mano
+    const valores = datos.map((f, i) => { actual = grupos[i] || actual; return [texto_(f[c.invitacion]) ? actual : '']; });
+    sh.getRange(2, c.grupo + 1, valores.length, 1).setValues(valores);
+  } finally {
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+  }
+  darFormato();
+}
+
+/* «Lista por grupo» tal como está escrita → { nombre: grupo }. El título de un grupo es una fila con texto solo en la columna A. */
+function gruposAnteriores_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(LISTA);
+  const r = {};
+  if (!sh || sh.getLastRow() < 2) return r;
+  let grupo = '';
+  sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(([a, b]) => {
+    if (texto_(a) && !texto_(b)) grupo = texto_(a) === SIN_GRUPO ? '' : texto_(a);
+    else if (texto_(b) && grupo) r[clave_(b)] = grupo;
+  });
+  return r;
+}
+function clave_(v) { return texto_(v).toLowerCase().replace(/\s+/g, ' '); }
+
+/* Invitaciones con nombre repartidas por grupo: primero GRUPOS, luego los que se hayan escrito a mano y al final las que no tienen. */
+function porGrupo_(filas, c) {
+  const de = f => {
+    const g = c.grupo >= 0 ? texto_(f[c.grupo]) : '';
+    return GRUPOS.find(x => clave_(x) === clave_(g)) || g || SIN_GRUPO;
+  };
+  const nombres = GRUPOS.slice();
+  filas.forEach(f => { const g = de(f); if (g !== SIN_GRUPO && nombres.indexOf(g) < 0) nombres.push(g); });
+  if (filas.some(f => de(f) === SIN_GRUPO)) nombres.push(SIN_GRUPO);
+  return nombres.map(nombre => ({ nombre, filas: filas.filter(f => de(f) === nombre) }));
+}
+
+function listaPorGrupo_(rehacer) {
+  const { c, datos } = leer_();
+  const filas = datos.filter(f => texto_(f[c.invitacion]));
+  const pases = f => Math.max(1, parseInt(f[c.pases], 10) || 1);
+  const suma = fs => fs.reduce((t, f) => t + pases(f), 0);
+  const T = [['N.º', 'Invitación', 'Pases']], tipos = ['encabezado'];
+  const poner = (tipo, fila) => { T.push(fila); tipos.push(tipo); };
+  let n = 0;
+  porGrupo_(filas, c).forEach(g => {
+    poner('grupo', [g.nombre, '', '']);
+    g.filas.forEach(f => poner('fila', [++n, texto_(f[c.invitacion]), pases(f)]));
+    poner('subtotal', [g.filas.length, 'Subtotal ' + g.nombre, suma(g.filas)]);
+    poner('', ['', '', '']);
+  });
+  poner('total', [filas.length, 'TOTAL', suma(filas)]);
+  poner('', ['', '', '']);
+  poner('nota', ['', 'Se arma sola con la pestaña «Invitados» (columna «Grupo»): los cambios se hacen allí.', '']);
+
+  const libro = SpreadsheetApp.getActive();
+  const sh = libro.getSheetByName(LISTA) || libro.insertSheet(LISTA);
+  if (!rehacer && sh.getLastRow() === T.length &&
+      JSON.stringify(sh.getRange(1, 1, T.length, 3).getValues()) === JSON.stringify(T)) return;   // nada cambió
+
+  const ESTILO = {
+    encabezado: [ENCABEZADO, ENCABEZADO_LETRA, 'bold'], grupo: [ENCABEZADO_LETRA, '#ffffff', 'bold'],
+    fila: ['#ffffff', '#3c3c3c', 'normal'], subtotal: ['#fceef1', ENCABEZADO_LETRA, 'bold'],
+    total: [ENCABEZADO_LETRA, '#ffffff', 'bold'], nota: ['#ffffff', '#8a8a8a', 'normal'], '': ['#ffffff', '#3c3c3c', 'normal']
+  };
+  const cada = i => tipos.map(t => [0, 1, 2].map(() => ESTILO[t][i]));
+  if (sh.getMaxRows() < T.length) sh.insertRowsAfter(sh.getMaxRows(), T.length - sh.getMaxRows());
+  sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).breakApart();
+  sh.clear();
+  sh.getRange(1, 1, T.length, 3).setValues(T).setFontFamily('Arial').setFontSize(11).setVerticalAlignment('middle')
+    .setBackgrounds(cada(0)).setFontColors(cada(1)).setFontWeights(cada(2))
+    .setHorizontalAlignments(tipos.map(t => [t === 'grupo' ? 'left' : 'center', t === 'encabezado' ? 'center' : 'left', 'center']));
+  sh.setFrozenRows(1);
+  sh.setColumnWidth(1, 95);
+  sh.setColumnWidth(2, 320);
+  sh.setColumnWidth(3, 80);
+}
+
 // ---------- Resumen ----------
-/* Pestaña «Resumen»: los totales en tablas (columna A–D) y, a la derecha, cinco gráficas que se dibujan con esas
-   tablas: respuestas, uso de los pases, novia y novio, ingreso el día de la boda y respuestas por día.
-   - Con cada confirmación o ingreso solo se reescriben los números (rápido); las gráficas se actualizan solas.
-   - Menú Boda → Actualizar resumen y gráficas: vuelve a armar todo (formato y gráficas incluidos). */
-const GRAFICAS = 5, DIAS = 30;
+/* Pestaña «Resumen». Todo se cuenta en PERSONAS y con las mismas columnas de arriba abajo:
+     Invitaciones · Personas invitadas · Vienen · No vienen · Sin responder   (las tres últimas suman las invitadas)
+   Arriba el total en grande, luego por grupo, de parte de quién y el día de la boda; a la derecha, una gráfica de
+   barras al lado de cada una de las dos primeras tablas, con los mismos colores.
+   - Con cada cambio solo se reescriben los números; si aparece un grupo nuevo (o falta una gráfica) se vuelve a armar. */
+const GRAFICAS = 2;
 
 /* Lo llaman las confirmaciones: si el resumen falla, la respuesta del invitado igual queda guardada. */
 function actualizarResumen() {
   try { resumen_(false); } catch (err) { console.error('Resumen: ' + err); }
 }
-function rehacerResumen() { resumen_(true); }
 
 function resumen_(rehacer) {
   const { c, datos } = leer_();
   const filas = datos.filter(f => texto_(f[c.invitacion]));
   const num = v => parseInt(v, 10) || 0;
-  const suma = (lista, fn) => lista.reduce((t, f) => t + (fn(f) || 0), 0);
+  const suma = (lista, fn) => lista.reduce((t, f) => t + fn(f), 0);
   const pases = f => Math.max(1, num(f[c.pases]));
-  const van = f => num(f[c.asistiran]);
   const estado = f => texto_(f[c.estado]);
-  const si = filas.filter(f => estado(f) === 'Sí');
-  const no = filas.filter(f => estado(f) === 'No');
-  const pend = filas.filter(f => estado(f) !== 'Sí' && estado(f) !== 'No');
-  const confirmados = suma(si, van);
-  const libres = suma(si, f => Math.max(0, pases(f) - van(f)));
+  const vienen = f => (estado(f) === 'Sí' ? num(f[c.asistiran]) : 0);
+  const faltan = f => (estado(f) === 'Sí' || estado(f) === 'No' ? 0 : pases(f));
+  // «No vienen» incluye los pases que sobran de quienes sí vienen
+  const linea = (titulo, fs) => {
+    const p = suma(fs, pases), v = suma(fs, vienen), s = suma(fs, faltan);
+    return [titulo, fs.length, p, v, Math.max(0, p - v - s), s];
+  };
+  const lado = f => (LADOS.indexOf(texto_(f[c.lado])) >= 0 ? texto_(f[c.lado]) : '');
+  const total = linea('Total', filas);
+  const parte = i => (total[2] ? total[i] / total[2] : 0);
   const dentro = suma(filas, f => num(f[c.ingresaron]));
-  const deLado = l => filas.filter(f => (LADOS.indexOf(texto_(f[c.lado])) >= 0 ? texto_(f[c.lado]) : '') === l);
-  const lado = (titulo, l) => { const fs = deLado(l); return [titulo, fs.length, suma(fs, pases), suma(fs.filter(f => estado(f) === 'Sí'), van)]; };
+  const COLUMNAS = ['Invitaciones', 'Personas invitadas', 'Vienen', 'No vienen', 'Sin responder'];
+  const VACIA = ['', '', '', '', '', ''];
 
-  // Respuestas por día (según «Respondió el»): los últimos DIAS días con alguna respuesta
-  const porDia = {};
-  filas.forEach(f => {
-    const d = f[c.respondio];
-    if (Object.prototype.toString.call(d) !== '[object Date]' || isNaN(d)) return;
-    const k = Utilities.formatDate(d, ZONA, 'yyyy-MM-dd');
-    if (!porDia[k]) porDia[k] = [0, 0];
-    porDia[k][0]++;
-    if (estado(f) === 'Sí') porDia[k][1] += van(f);
-  });
-  const dias = Object.keys(porDia).sort().slice(-DIAS).map(k => [k.slice(8) + '/' + k.slice(5, 7), porDia[k][0], porDia[k][1], '']);
-  while (dias.length < DIAS) dias.push(['', '', '', '']);
-
-  const T = [
-    ['Resumen de la boda', '', '', ''],                                                    // 1
-    ['Actualizado: ' + Utilities.formatDate(new Date(), ZONA, 'dd/MM/yyyy HH:mm'), '', '', ''],
-    ['', '', '', ''],
-    ['Totales', 'Invitaciones', 'Personas', ''],                                           // 4
-    ['Total invitado', filas.length, suma(filas, pases), ''],
-    ['Confirmaron que vienen', si.length, confirmados, ''],
-    ['   pases que no usarán', '', libres, ''],
-    ['No podrán venir', no.length, suma(no, pases), ''],
-    ['Sin responder', pend.length, suma(pend, pases), ''],
-    ['Ingresaron (día de la boda)', filas.filter(f => num(f[c.ingresaron]) > 0).length, dentro, ''],
-    ['', '', '', ''], ['', '', '', ''],
-    ['Respuestas', 'Invitaciones', '', ''],                                                // 13
-    ['Sí asisten', si.length, '', ''],
-    ['No asisten', no.length, '', ''],
-    ['Sin responder', pend.length, '', ''],
-    ['', '', '', ''], ['', '', '', ''],
-    ['Uso de los pases', 'Personas', '', ''],                                              // 19
-    ['Confirmados', confirmados, '', ''],
-    ['Libres (de quienes sí vienen)', libres, '', ''],
-    ['De quienes no vienen', suma(no, pases), '', ''],
-    ['Sin responder', suma(pend, pases), '', ''],
-    ['', '', '', ''], ['', '', '', ''],
-    ['De parte de', 'Invitaciones', 'Pases', 'Confirmados'],                               // 26
-    lado('Novia', 'Novia'),
-    lado('Novio', 'Novio'),
-    lado('Sin indicar', ''),
-    ['', '', '', ''], ['', '', '', ''],
-    ['Ingreso el día de la boda', 'Personas', '', ''],                                     // 32
-    ['Ya ingresaron', dentro, '', ''],
-    ['Confirmados por ingresar', Math.max(0, confirmados - dentro), '', ''],
-    ['', '', '', ''], ['', '', '', ''],
-    ['Respuestas por día', 'Respuestas', 'Personas confirmadas', '']                       // 37
-  ].concat(dias);
+  const T = [], tipos = [];
+  const poner = (tipo, fila) => { T.push(fila); tipos.push(tipo); return T.length; };   // devuelve el número de fila
+  poner('titulo', ['Resumen de la boda', '', '', '', '', '']);
+  poner('nota', ['Actualizado: ' + Utilities.formatDate(new Date(), ZONA, 'dd/MM/yyyy HH:mm'), '', '', '', '', '']);
+  poner('espacio', VACIA);
+  poner('etiquetas', ['En total'].concat(COLUMNAS));
+  poner('cifras', [''].concat(total.slice(1)));
+  poner('partes', ['', '', '', parte(3), parte(4), parte(5)]);
+  poner('espacio', VACIA);
+  const grupos = porGrupo_(filas, c);
+  const g1 = poner('encabezado', ['Por grupo'].concat(COLUMNAS));
+  grupos.forEach(g => poner('fila', linea(g.nombre, g.filas)));
+  poner('total', total);
+  poner('espacio', VACIA);
+  const l1 = poner('encabezado', ['De parte de'].concat(COLUMNAS));
+  poner('fila', linea('Novia', filas.filter(f => lado(f) === 'Novia')));
+  poner('fila', linea('Novio', filas.filter(f => lado(f) === 'Novio')));
+  poner('fila', linea('Sin indicar', filas.filter(f => !lado(f))));
+  poner('total', total);
+  poner('espacio', VACIA);
+  poner('encabezado', ['Día de la boda', '', 'Personas', '', '', '']);
+  poner('fila', ['Ya ingresaron', '', dentro, '', '', '']);
+  poner('fila', ['Faltan por llegar', '', Math.max(0, total[3] - dentro), '', '', '']);
+  poner('espacio', VACIA);
+  poner('nota', ['Para el salón y la comida, la cifra es «Vienen». «No vienen» incluye los pases que sobran de quienes sí vienen.', '', '', '', '', '']);
 
   const libro = SpreadsheetApp.getActive();
   const sh = libro.getSheetByName(RESUMEN) || libro.insertSheet(RESUMEN);
-  const armar = rehacer || sh.getCharts().length !== GRAFICAS;
-  if (armar) { sh.getCharts().forEach(g => sh.removeChart(g)); sh.clear(); }
-  sh.getRange(1, 1, T.length, 4).setValues(T);
-  if (!armar) return;
+  const igual = sh.getLastRow() === T.length && sh.getCharts().length === GRAFICAS &&
+    sh.getRange(1, 1, T.length, 1).getValues().every((f, i) => i === 1 || texto_(f[0]) === T[i][0]);
+  if (!rehacer && igual) { sh.getRange(1, 1, T.length, 6).setValues(T); return; }
 
   // Formato
+  const VERDE = '#5b9a68', GRIS = '#b9b1ab', AMBAR = '#e3b04b';
+  sh.getCharts().forEach(g => sh.removeChart(g));
+  if (sh.getMaxColumns() < 8) sh.insertColumnsAfter(sh.getMaxColumns(), 8 - sh.getMaxColumns());
+  sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).breakApart();
+  sh.clear();
   sh.setHiddenGridlines(true);
-  sh.getRange(1, 1, T.length, 4).setFontFamily('Arial').setFontSize(11).setFontColor('#3c3c3c').setVerticalAlignment('middle');
-  sh.getRange(1, 2, T.length, 3).setHorizontalAlignment('center');
-  sh.getRange('A1').setFontSize(18).setFontWeight('bold').setFontColor('#8f0e22');
-  sh.getRange('A2').setFontColor('#8a8a8a').setFontStyle('italic');
-  [[4, 3], [13, 2], [19, 2], [26, 4], [32, 2], [37, 3]].forEach(([fila, cols]) =>
-    sh.getRange(fila, 1, 1, cols).setBackground(ENCABEZADO).setFontColor(ENCABEZADO_LETRA).setFontWeight('bold'));
-  sh.getRange('A6:C6').setBackground('#d9ead3').setFontWeight('bold');
-  sh.getRange('A8:C8').setBackground('#f4cccc');
-  sh.getRange('A9:C9').setBackground('#fff2cc');
-  sh.getRange('A10:C10').setBackground('#cfe2f3');
-  sh.setColumnWidth(1, 250);
-  [2, 3, 4].forEach(i => sh.setColumnWidth(i, 150));
-  sh.setColumnWidth(5, 30);
+  sh.getRange(1, 1, T.length, 6).setValues(T).setFontFamily('Arial').setFontSize(11).setFontColor('#3c3c3c').setVerticalAlignment('middle');
+  sh.getRange(1, 2, T.length, 5).setHorizontalAlignment('center');
+  const ALTOS = { titulo: 44, nota: 24, espacio: 18, etiquetas: 30, cifras: 52, partes: 26, encabezado: 34, fila: 30, total: 32 };
+  tipos.forEach((t, i) => {
+    const fila = i + 1, r = sh.getRange(fila, 1, 1, 6);
+    sh.setRowHeight(fila, ALTOS[t]);
+    if (t === 'titulo') r.setFontSize(18).setFontWeight('bold').setFontColor(ENCABEZADO_LETRA);
+    if (t === 'nota') r.setFontSize(10).setFontColor('#8a8a8a');
+    if (t === 'encabezado') r.setBackground(ENCABEZADO).setFontColor(ENCABEZADO_LETRA).setFontWeight('bold');
+    if (t === 'fila') r.setBorder(null, null, true, null, null, null, '#eee4e0', SpreadsheetApp.BorderStyle.SOLID);
+    if (t === 'total') r.setBackground('#fceef1').setFontWeight('bold');
+    if (t === 'etiquetas') r.setFontWeight('bold');
+    if (t === 'cifras') r.setFontSize(26).setFontWeight('bold');
+    if (t === 'partes') r.setNumberFormat('0%').setFontSize(10);
+  });
+  // El total en grande: cada cifra con el color que tiene en las gráficas
+  [[2, '#f7f3f1', '#3c3c3c'], [3, '#f7f3f1', '#3c3c3c'], [4, '#e4f1e6', '#2f6b3b'], [5, '#eeebe9', '#5f5751'], [6, '#fdf3dc', '#8a5a0a']]
+    .forEach(([col, fondo, letra]) => sh.getRange(4, col, 3, 1).setBackground(fondo).setFontColor(letra));
+  sh.setColumnWidth(1, 170);
+  [2, 3, 4, 5, 6].forEach(i => sh.setColumnWidth(i, 140));
+  sh.setColumnWidth(7, 30);
 
-  // Gráficas (a la derecha de las tablas, desde la columna F)
-  const VERDE = '#38761d', ROJO = '#b02a2a', AMBAR = '#e0a526', GRIS = '#b7b7b7', VINO = '#be132d', AZUL = '#1c4587';
-  const grafica = (tipo, rango, fila, col, titulo, opciones) => {
-    let g = sh.newChart().setChartType(tipo).addRange(sh.getRange(rango)).setNumHeaders(1).setPosition(fila, col, 0, 0)
-      .setOption('title', titulo).setOption('width', 470).setOption('height', 290)
-      .setOption('titleTextStyle', { color: '#8f0e22', fontSize: 14, bold: true });
-    Object.keys(opciones).forEach(k => { g = g.setOption(k, opciones[k]); });
-    sh.insertChart(g.build());
+  // Gráficas: columna H, cada una a la altura de su tabla
+  const alto = (desde, hasta) => tipos.slice(desde - 1, hasta - 1).reduce((t, x) => t + ALTOS[x], 0);
+  const grafica = (fila, cuantas, titulo, desde, altura) => {
+    sh.insertChart(sh.newChart().setChartType(Charts.ChartType.BAR)
+      .addRange(sh.getRange(fila, 1, cuantas + 1, 1)).addRange(sh.getRange(fila, 4, cuantas + 1, 3)).setNumHeaders(1)
+      .setPosition(desde, 8, 0, 0)
+      .setOption('title', titulo).setOption('titleTextStyle', { color: ENCABEZADO_LETRA, fontSize: 14, bold: true })
+      .setOption('isStacked', true).setOption('colors', [VERDE, GRIS, AMBAR]).setOption('legend', { position: 'bottom' })
+      .setOption('hAxis', { minValue: 0, format: '0' })
+      .setOption('width', 520).setOption('height', altura).build());
   };
-  const PASTEL = Charts.ChartType.PIE, BARRAS = Charts.ChartType.COLUMN;
-  grafica(PASTEL, 'A13:B16', 3, 6, 'Respuestas de las invitaciones', { colors: [VERDE, ROJO, AMBAR], pieHole: 0.45, pieSliceText: 'value' });
-  grafica(PASTEL, 'A19:B23', 3, 11, 'Uso de los pases (personas)', { colors: [VERDE, GRIS, ROJO, AMBAR], pieHole: 0.45, pieSliceText: 'value' });
-  grafica(BARRAS, 'A26:D29', 18, 6, 'De parte de la novia y del novio', { colors: ['#e88aa0', AMBAR, VERDE], legend: { position: 'bottom' } });
-  grafica(PASTEL, 'A32:B34', 18, 11, 'Ingreso el día de la boda', { colors: [VERDE, GRIS], pieSliceText: 'value' });
-  grafica(BARRAS, 'A37:C' + (37 + DIAS), 33, 6, 'Respuestas por día', { colors: [VINO, AZUL], width: 950, legend: { position: 'bottom' } });
+  grafica(g1, grupos.length, 'Personas por grupo', 4, alto(4, l1) - 14);
+  grafica(l1, 3, 'Personas de parte de la novia y del novio', l1, alto(l1, T.length + 1));
 }
 
 // ---------- Utilidades ----------

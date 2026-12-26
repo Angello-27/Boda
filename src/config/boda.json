@@ -1,9 +1,9 @@
 {
   "novios": {
     "el": "Zhou",
-    "apellidoEl": "Qun Min",
+    "completoEl": "Qunmin Zhou",
     "ella": "Abigail",
-    "apellidoElla": "Helen Saire"
+    "completoElla": "Abigail Saire"
   },
   "fecha": "2027-01-16T16:00",
   "zonaHoraria": "-04:00",
@@ -68,11 +68,11 @@
   },
   "fotos": {
     "sobre": "fotos/novios-recorte.webp",
-    "carta": { "src": "fotos/novios-atardecer.webp", "enfoque": "50% 0%" },
+    "carta": { "src": "fotos/novios-caballo.webp", "enfoque": "50% 0%" },
     "novios": [
       "fotos/novios-palmeras.webp",
       "fotos/novios-arco.webp",
-      "fotos/novios-atardecer.webp"
+      "fotos/novios-caballo.webp"
     ]
   },
   "frase": {
@@ -133,7 +133,7 @@
     "texto": "4 El amor es paciente y bondadoso; no es envidioso ni jactancioso, no se envanece; 5 no hace nada impropio; no es egoísta ni se irrita; no es rencoroso; 6 no se alegra de la injusticia, sino que se une a la alegría de la verdad. 7 Todo lo sufre, todo lo cree, todo lo espera, todo lo soporta.",
     "cita": "1 Corintios 13:4-7"
   },
-  "soloAdultos": false,
+  "soloAdultos": true,
   "musica": {
     "src": "musica/hallelujah-violin.mp3",
     "titulo": "Dale play para escuchar nuestra canción"

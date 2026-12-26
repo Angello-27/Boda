@@ -11,7 +11,7 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
   alguien escriba otra cosa en la dirección (`&p=10`, otro nombre), la invitación no lo toma en cuenta.
 - El invitado abre su enlace, pulsa **Confirmar aquí** y pasa a la página `/confirmar`:
   **¿Podrás acompañarnos?** (Sí / No) → **¿Cuántos pases usarán?** (de 1 hasta sus pases; no puede agregar
-  acompañantes) → **de parte de quién** es su invitación (novia o novio) → **a nombre de quién estará el pase**.
+  acompañantes) → **de parte de quién** es su invitación (novia o novio). El pase queda a nombre de la invitación.
 - Al guardar recibe su **pase con código QR**, que puede descargar como imagen. El QR está firmado con una clave
   secreta que solo conoce el script: no se puede inventar ni adivinar, y no lleva datos personales.
 - Si avisa que **no irá**, la página le ofrece (opcional) escribir por WhatsApp para contar el motivo.
@@ -38,6 +38,7 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
    | **Código** | La hoja (menú Boda → Generar códigos y enlaces). |
    | **Invitación** | Ustedes: el nombre que verá el invitado («Jorge López», «Familia Saire Guarachi»). |
    | **Pases** | Ustedes: cuántas personas pueden venir con esa invitación. |
+   | **Grupo** | Ustedes: Familiares, Amigos o Iglesia (lista desplegable; se puede escribir otro). |
    | **De parte de** | El invitado al confirmar (Novia / Novio). Si ya la escribieron ustedes, viene marcada y él puede corregirla. |
    | **Asistirán** | La hoja: cuántos pases confirmó. |
    | **Estado** | La hoja: Pendiente / Sí / No. |
@@ -45,12 +46,12 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
    | **Enlace** | La hoja. |
 
    **Para dejar la hoja así de una vez:** menú **Boda → Ordenar la hoja y quitar lo que ya no se usa**. Ordena las
-   columnas (Código · Invitación · Pases · De parte de · Estado · Asistirán · Titular del pase · Ingresaron ·
-   Respondió el · Enlace), **borra** Grupo, WhatsApp, Mensaje y Notas y la pestaña **Sin enlace** (ya no aplica), y
+   columnas (Código · Invitación · Pases · Grupo · De parte de · Estado · Asistirán · Titular del pase · Ingresaron ·
+   Respondió el · Enlace), **borra** WhatsApp, Mensaje y Notas y la pestaña **Sin enlace** (ya no aplica), y
    da formato a todas las pestañas. Códigos, enlaces y respuestas se conservan. Pide confirmación antes.
 
-   El script agrega solo, al final, **Titular del pase** (a nombre de quién va el QR) e **Ingresaron** (lo que
-   registra el panel en la entrada). Las columnas Grupo, WhatsApp, Mensaje y Notas ya no se usan: se pueden borrar.
+   El script agrega solo, al final, **Titular del pase** (el nombre de la invitación) e **Ingresaron** (lo que
+   registra el panel en la entrada). Las columnas WhatsApp, Mensaje y Notas ya no se usan: se pueden borrar.
    Opcionales: **WhatsApp** (si existe, el número se vuelve un botón que abre el chat con la invitación escrita) e
    **Idioma** (`Español` o `Chino`; sin ella, la hoja usa chino cuando el nombre está en caracteres chinos).
 
@@ -109,10 +110,14 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 
 - Pestaña **Invitados**: **Estado** (Pendiente / Sí / No), **Asistirán** (cuántos pases usará), **De parte de**,
   **Titular del pase** y **Respondió el**.
-- Pestaña **Resumen** (los números se actualizan con cada respuesta y cada ingreso): totales de invitaciones y
-  personas, y cinco gráficas: respuestas (sí / no / sin responder), uso de los pases, novia y novio, ingreso el día
-  de la boda y respuestas por día. Para el salón y el catering, la cifra es **Confirmaron que vienen → Personas**.
-  Si se desordena o falta una gráfica: **Boda → Actualizar resumen y gráficas**.
+- Pestaña **Lista por grupo**: las invitaciones por grupo, con subtotales. **Se arma sola** con cada cambio en
+  **Invitados** (nombre, pases o **Grupo**); no se escribe en ella. Una invitación nueva sale en «Sin grupo» hasta que
+  se elige su grupo. Si se elimina una fila entera, se pone al día con el siguiente cambio o al volver a abrir la hoja.
+  La primera vez, el script crea la columna **Grupo** y la llena con lo que decía la lista anterior: revísenla.
+- Pestaña **Resumen** (se actualiza con cada cambio, respuesta e ingreso): personas invitadas, **Vienen**,
+  **No vienen** (incluye los pases que sobran) y **Sin responder**; en total, por grupo y por novia/novio, con una
+  gráfica al lado de cada tabla. Para el salón y el catering, la cifra es **Vienen**.
+  Si algo se desordena: **Boda → Actualizar lista por grupo y resumen**.
 - Pestaña **Historial**: cada respuesta con fecha y hora, incluso las que luego se cambiaron.
 - Pestaña **Ingresos**: cada registro de la entrada. Pestaña **Fotos**: cada archivo subido.
   Todas llevan el mismo formato que **Invitados** (**Boda → Dar formato a las pestañas** lo repone).
@@ -155,7 +160,7 @@ personal; si llega sin él, la página se lo pide) y sube fotos y videos. Nadie 
    El teléfono lo recuerda; después basta abrir `/control`.
 2. En el panel: **Escanear pase QR** (pide permiso para la cámara) y apunta al QR del invitado. Muestra:
    - si el pase es válido (un QR inventado o de otra boda sale como **no válido**);
-   - **a nombre de quién** está (pídanle su documento si hay dudas: así un pase reenviado no sirve a otra persona);
+   - **a nombre de quién** está (es el nombre de la invitación);
    - si **confirmó**, cuántos pases usará y si **usa todos** o deja libres;
    - cuántas personas de esa invitación **ya ingresaron**.
 3. Elige cuántas personas ingresan y pulsa **Registrar ingreso**. Se anota en la columna **Ingresaron** y en la
