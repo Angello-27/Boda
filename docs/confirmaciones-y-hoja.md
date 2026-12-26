@@ -46,11 +46,11 @@ Todo se hace con la cuenta de la boda: **zhouabiqunsaire@gmail.com** (la de `con
    | **Enlace** | La hoja. |
 
    **Para dejar la hoja así de una vez:** menú **Boda → Ordenar la hoja y quitar lo que ya no se usa**. Ordena las
-   columnas (Código · Invitación · Pases · Grupo · De parte de · Estado · Asistirán · Titular del pase · Ingresaron ·
-   Respondió el · Enlace), **borra** WhatsApp, Mensaje y Notas y la pestaña **Sin enlace** (ya no aplica), y
+   columnas (Código · Invitación · Pases · Grupo · De parte de · Estado · Asistirán · Ingresaron ·
+   Respondió el · Enlace), **borra** WhatsApp, Mensaje, Notas y Titular del pase y la pestaña **Sin enlace** (ya no aplica), y
    da formato a todas las pestañas. Códigos, enlaces y respuestas se conservan. Pide confirmación antes.
 
-   El script agrega solo, al final, **Titular del pase** (el nombre de la invitación) e **Ingresaron** (lo que
+   El script agrega solo, al final, **Ingresaron** (lo que
    registra el panel en la entrada). Las columnas WhatsApp, Mensaje y Notas ya no se usan: se pueden borrar.
    Opcionales: **WhatsApp** (si existe, el número se vuelve un botón que abre el chat con la invitación escrita) e
    **Idioma** (`Español` o `Chino`; sin ella, la hoja usa chino cuando el nombre está en caracteres chinos).
@@ -108,8 +108,8 @@ Así la URL `/exec` sigue siendo la misma y no hay que tocar la invitación.
 
 ## E. Seguir las confirmaciones
 
-- Pestaña **Invitados**: **Estado** (Pendiente / Sí / No), **Asistirán** (cuántos pases usará), **De parte de**,
-  **Titular del pase** y **Respondió el**.
+- Pestaña **Invitados**: **Estado** (Pendiente / Sí / No), **Asistirán** (cuántos pases usará), **De parte de**
+  y **Respondió el**.
 - Pestaña **Lista por grupo**: las invitaciones por grupo, con subtotales. **Se arma sola** con cada cambio en
   **Invitados** (nombre, pases o **Grupo**); no se escribe en ella. Una invitación nueva sale en «Sin grupo» hasta que
   se elige su grupo. Si se elimina una fila entera, se pone al día con el siguiente cambio o al volver a abrir la hoja.
@@ -166,8 +166,8 @@ personal; si llega sin él, la página se lo pide) y sube fotos y videos. Nadie 
 3. Elige cuántas personas ingresan y pulsa **Registrar ingreso**. Se anota en la columna **Ingresaron** y en la
    pestaña **Ingresos** (con fecha y hora). Nunca deja pasar más personas que los pases de la invitación, y avisa
    si entran más de las confirmadas. **Deshacer 1 ingreso** corrige un error.
-4. Si alguien no trae su QR: búscalo en la lista por nombre, titular o código y registra el ingreso a mano.
-   En la computadora la lista se ve como tabla (invitación, titular, de parte de, confirmó, ingresaron, código):
+4. Si alguien no trae su QR: búscalo en la lista por nombre o código y registra el ingreso a mano.
+   En la computadora la lista se ve como tabla (invitación, de parte de, confirmó, ingresaron, código):
    sirve para revisar las confirmaciones después de la fiesta.
 5. Si el enlace llega a quien no debe: **Boda → Renovar el enlace del panel** (el anterior deja de servir).
 

@@ -9,7 +9,7 @@
  * - Pase QR: al confirmar, el invitado dice cuántos pases usará y recibe un QR a nombre de su invitación,
  *   firmado con una clave secreta que solo conoce este script (no se puede inventar ni adivinar).
  * - Panel de control (/control en el sitio, con un enlace secreto que da el menú Boda): escanea el QR en la puerta, muestra la invitación,
- *   el titular y los pases confirmados, y registra cuántas personas ingresaron (columna «Ingresaron»).
+ *   y los pases confirmados, y registra cuántas personas ingresaron (columna «Ingresaron»).
  * - Pestaña «Lista por grupo»: Familiares, Amigos, Iglesia… con subtotales. Se arma sola con la columna «Grupo» de
  *   «Invitados» cada vez que alguien edita esa pestaña: no se escribe a mano.
  * - Pestaña «Resumen»: cuántas personas vienen, no vienen y faltan responder, por grupo y por novia/novio.
@@ -38,9 +38,9 @@ const COL = {
   respondio: 'Respondió el', enlace: 'Enlace'
 };
 // Columnas del pase: si faltan, el script las agrega solo al final de la fila 1.
-// «De parte de» (Novia / Novio) la llena el invitado al confirmar (si ya tenía algo, viene marcado y lo puede corregir). «Titular del pase» es el nombre de la invitación
+// «De parte de» (Novia / Novio) la llena el invitado al confirmar (si ya tenía algo, viene marcado y lo puede corregir).
 // e «Ingresaron» la escribe el panel de control en la entrada: las dos hacen falta para controlar los pases.
-const CREAR = { lado: 'De parte de', titular: 'Titular del pase', ingresaron: 'Ingresaron' };
+const CREAR = { lado: 'De parte de', ingresaron: 'Ingresaron' };
 // Columnas opcionales: si existen se usan para el formato, si no, no pasa nada.
 // «WhatsApp»: número del invitado, se vuelve un botón que abre el chat con la invitación escrita. «Idioma»: Chino / Español.
 // «Grupo»: de ella sale la pestaña «Lista por grupo» (la crea prepararGrupo_, junto a «Pases»).
@@ -140,7 +140,7 @@ function darFormato() {
   col(c.respondio).setNumberFormat('dd/mm/yyyy hh:mm');
   col(c.enlace).setFontColor('#8a8a8a');
   const anchos = { invitacion: 280, pases: 60, whatsapp: 140, estado: 95, asistiran: 85, respondio: 130,
-    codigo: 80, enlace: 170, lado: 105, titular: 200, ingresaron: 95, idioma: 90, grupo: 110 };
+    codigo: 80, enlace: 170, lado: 105, ingresaron: 95, idioma: 90, grupo: 110 };
   Object.keys(anchos).forEach(k => { if (c[k] >= 0) sh.setColumnWidth(c[k] + 1, anchos[k]); });
 
   // «Grupo» con lista desplegable (se puede escribir otro)
@@ -173,9 +173,8 @@ function doGet(e) {
   return json_(Object.assign({ ok: true }, publico_(r), { fotos: Object.assign(fotosEstado_(), { subidas: contarFotos_(r.codigo) }) }));
 }
 
-/* POST {i, asiste: true|false, pases, titular, lado} → guarda la respuesta (la última es la que vale).
+/* POST {i, asiste: true|false, pases, lado} → guarda la respuesta (la última es la que vale).
    - pases: cuántos de sus pases usará (1…los de su invitación).
-   - titular: ya no se usa; el pase va siempre a nombre de la invitación.
    - lado: 'Novia' o 'Novio', de parte de quién viene (lo indica el invitado al confirmar).
    Sin un código válido no se guarda nada. Otras acciones: {accion:'subir'} (fotos) y {accion:'control'} (panel). */
 function doPost(e) {
@@ -194,11 +193,10 @@ function doPost(e) {
     if (!r) return json_({ ok: false, error: 'codigo' });
     if (r.ingresaron > 0) return json_({ ok: false, error: 'ingreso' });   // ya entraron: no se cambia
     const asiste = d.asiste;
-    let cant = 0, titular = '';
+    let cant = 0;
     if (asiste) {
       cant = parseInt(d.pases, 10);
       if (!(cant >= 1 && cant <= r.pases)) return json_({ ok: false, error: 'pases', pases: r.pases });
-      titular = seguro_(r.nombre);
     }
     const lado = LADOS.indexOf(d.lado) >= 0 ? d.lado : r.lado;   // lo indica el invitado; si no lo manda, queda el de la hoja
     if (asiste && !lado) return json_({ ok: false, error: 'lado' });
@@ -208,10 +206,9 @@ function doPost(e) {
     v[r.c.estado] = asiste ? 'Sí' : 'No';
     v[r.c.asistiran] = cant;
     v[r.c.respondio] = ahora;
-    v[r.c.titular] = titular;
     v[r.c.lado] = lado;
     fila.setValues([v]);
-    historial_().appendRow([ahora, r.codigo, r.nombre, asiste ? 'Sí' : 'No', cant, r.pases, titular]);
+    anotar_(historial_(), { 'Fecha': ahora, 'Código': r.codigo, 'Invitación': r.nombre, '¿Asiste?': asiste ? 'Sí' : 'No', 'Personas': cant, 'Pases': r.pases });
     actualizarResumen();
     return json_(Object.assign({ ok: true }, publico_(buscar_(r.codigo))));
   } finally {
@@ -223,7 +220,7 @@ function doPost(e) {
 /* El QR dice «BODA.CÓDIGO.FIRMA». La firma es un HMAC-SHA256 del código con una clave secreta que se crea sola
    la primera vez y vive en las propiedades de este script (no está en el sitio ni en el repositorio). Sin esa
    clave nadie puede fabricar un QR válido aunque conozca los códigos. El QR no lleva datos personales: el
-   nombre, el titular y los pases se leen de la hoja en el momento de escanear. */
+   nombre y los pases se leen de la hoja en el momento de escanear. */
 function secreto_() {
   const props = PropertiesService.getScriptProperties();
   let s = props.getProperty('secretoQR');
@@ -272,7 +269,8 @@ function control_(d) {
       const total = r.ingresaron + cantidad;
       if (total < 0 || total > r.pases) return json_({ ok: false, error: 'cupo', invitacion: admin_(r) });
       r.sh.getRange(r.fila, r.c.ingresaron + 1).setValue(total);
-      hojaIngresos_().appendRow([new Date(), r.codigo, r.nombre, r.titular, cantidad, total, r.asistiran, r.pases]);
+      anotar_(hojaIngresos_(), { 'Fecha': new Date(), 'Código': r.codigo, 'Invitación': r.nombre, 'Personas': cantidad,
+        'Total ingresado': total, 'Confirmados': r.asistiran, 'Pases': r.pases });
       actualizarResumen();
       return json_({ ok: true, invitacion: admin_(buscar_(r.codigo)) });
     } finally {
@@ -284,7 +282,7 @@ function control_(d) {
 
 function admin_(r) {
   return { codigo: r.codigo, nombre: r.nombre, pases: r.pases, estado: r.estado, asistiran: r.asistiran,
-    titular: r.titular, lado: r.lado, ingresaron: r.ingresaron };
+    lado: r.lado, ingresaron: r.ingresaron };
 }
 
 function lista_() {
@@ -297,7 +295,7 @@ function hojaIngresos_() {
   let sh = libro.getSheetByName(INGRESOS);
   if (!sh) {
     sh = libro.insertSheet(INGRESOS);
-    sh.appendRow(['Fecha', 'Código', 'Invitación', 'Titular', 'Personas', 'Total ingresado', 'Confirmados', 'Pases']);
+    sh.appendRow(['Fecha', 'Código', 'Invitación', 'Personas', 'Total ingresado', 'Confirmados', 'Pases']);
     formatoPestanas_();
   }
   return sh;
@@ -425,17 +423,17 @@ function verCarpetaFotos() {
 }
 
 // ---------- Orden y formato de las pestañas ----------
-const ORDEN = ['codigo', 'invitacion', 'pases', 'grupo', 'lado', 'estado', 'asistiran', 'titular', 'ingresaron', 'respondio', 'enlace'];
-const SOBRAN = ['WhatsApp', 'Mensaje', 'Notas'];   // columnas de la versión anterior que ya no se controlan
+const ORDEN = ['codigo', 'invitacion', 'pases', 'grupo', 'lado', 'estado', 'asistiran', 'ingresaron', 'respondio', 'enlace'];
+const SOBRAN = ['WhatsApp', 'Mensaje', 'Notas', 'Titular del pase'];   // columnas de la versión anterior que ya no se controlan
 
 /* Menú Boda → Ordenar la hoja: deja «Invitados» solo con las columnas que se usan, en este orden:
-   Código · Invitación · Pases · Grupo · De parte de · Estado · Asistirán · Titular del pase · Ingresaron · Respondió el · Enlace
-   (más «Idioma» u otra columna propia, al final). Borra WhatsApp, Mensaje y Notas, y la pestaña «Sin enlace»,
+   Código · Invitación · Pases · Grupo · De parte de · Estado · Asistirán · Ingresaron · Respondió el · Enlace
+   (más «Idioma» u otra columna propia, al final). Borra WhatsApp, Mensaje, Notas y Titular del pase, y la pestaña «Sin enlace»,
    que ya no aplica. Códigos, enlaces y respuestas se conservan. */
 function ordenarHoja() {
   const ui = SpreadsheetApp.getUi();
   const r = ui.alert('Ordenar la hoja',
-    'Se ordenarán las columnas de «Invitados» y se BORRARÁN las que ya no se usan (WhatsApp, Mensaje y Notas) ' +
+    'Se ordenarán las columnas de «Invitados» y se BORRARÁN las que ya no se usan (WhatsApp, Mensaje, Notas y Titular del pase) ' +
     'y la pestaña «Sin enlace». Los códigos, enlaces y respuestas se conservan.\n\n' +
     'Para volver atrás solo queda Archivo → Historial de versiones. ¿Continuar?', ui.ButtonSet.OK_CANCEL);
   if (r !== ui.Button.OK) return;
@@ -458,6 +456,11 @@ function ordenarHoja() {
     const libro = SpreadsheetApp.getActive();
     const sin = libro.getSheetByName('Sin enlace');
     if (sin) libro.deleteSheet(sin);
+    [HISTORIAL, INGRESOS].forEach(nombre => {   // el titular repetía el nombre de la invitación
+      const hoja = libro.getSheetByName(nombre);
+      const i = hoja ? encabezados_(hoja).indexOf('Titular') : -1;
+      if (i >= 0) hoja.deleteColumn(i + 1);
+    });
   } finally {
     lock.releaseLock();
   }
@@ -465,10 +468,13 @@ function ordenarHoja() {
   rehacerTodo();
 }
 
+const ANCHOS = { 'Fecha': 140, 'Código': 80, 'Invitación': 280, '¿Asiste?': 85, 'Personas': 85, 'Pases': 70, 'Total ingresado': 120,
+  'Confirmados': 105, 'Archivo': 300, 'Tipo': 70, 'MB': 60, 'Enlace': 320 };
+const CENTRADAS = ['¿Asiste?', 'Personas', 'Pases', 'Total ingresado', 'Confirmados', 'Tipo', 'MB'];
+
 /* Mismo estilo de «Invitados» para las pestañas de registro: encabezado rojo suave fijo, filas alternadas, fechas legibles. */
-function formatoLista_(sh, anchos, centradas) {
-  const filas = sh.getMaxRows(), cols = anchos.length;
-  if (sh.getMaxColumns() < cols) sh.insertColumnsAfter(sh.getMaxColumns(), cols - sh.getMaxColumns());
+function formatoLista_(sh) {
+  const enc = encabezados_(sh), filas = sh.getMaxRows(), cols = enc.length;
   sh.getRange(1, 1, filas, cols).setFontFamily('Arial').setFontSize(11).setFontWeight('normal').setFontColor('#3c3c3c')
     .setVerticalAlignment('middle').setHorizontalAlignment('left');
   sh.setFrozenRows(1);
@@ -480,17 +486,14 @@ function formatoLista_(sh, anchos, centradas) {
       .setFirstRowColor('#ffffff').setSecondRowColor('#f3f3f3');
     sh.getRange(2, 1, filas - 1, 1).setNumberFormat('dd/mm/yyyy hh:mm').setHorizontalAlignment('center');   // la columna A siempre es la fecha
     sh.getRange(2, 2, filas - 1, 1).setFontFamily('Roboto Mono').setHorizontalAlignment('center');          // y la B, el código
-    (centradas || []).forEach(i => sh.getRange(2, i, filas - 1, 1).setHorizontalAlignment('center'));
+    enc.forEach((t, i) => { if (CENTRADAS.indexOf(t) >= 0) sh.getRange(2, i + 1, filas - 1, 1).setHorizontalAlignment('center'); });
   }
-  anchos.forEach((a, i) => sh.setColumnWidth(i + 1, a));
+  enc.forEach((t, i) => sh.setColumnWidth(i + 1, ANCHOS[t] || 120));
 }
 
 function formatoPestanas_() {
   const libro = SpreadsheetApp.getActive();
-  const dar = (nombre, anchos, centradas) => { const sh = libro.getSheetByName(nombre); if (sh) formatoLista_(sh, anchos, centradas); };
-  dar(HISTORIAL, [140, 80, 280, 85, 85, 70, 220], [4, 5, 6]);
-  dar(INGRESOS, [140, 80, 280, 220, 85, 120, 105, 70], [5, 6, 7, 8]);
-  dar(FOTOS, [140, 80, 260, 300, 70, 60, 320], [5, 6]);
+  [HISTORIAL, INGRESOS, FOTOS].forEach(nombre => { const sh = libro.getSheetByName(nombre); if (sh) formatoLista_(sh); });
 }
 
 // ---------- Lista por grupo ----------
@@ -754,7 +757,6 @@ function fila_(f, c) {
     estado: texto_(f[c.estado]) || 'Pendiente',
     asistiran: parseInt(f[c.asistiran], 10) || 0,
     lado: LADOS.indexOf(lado) >= 0 ? lado : '',
-    titular: texto_(f[c.titular]),
     ingresaron: parseInt(f[c.ingresaron], 10) || 0
   };
 }
@@ -762,7 +764,7 @@ function fila_(f, c) {
 /* Lo que ve el invitado de su propia invitación. El QR solo existe si confirmó que asiste. */
 function publico_(r) {
   return { nombre: r.nombre, pases: r.pases, estado: r.estado, asistiran: r.asistiran,
-    lado: r.lado, titular: r.titular, ingresaron: r.ingresaron, cerrado: cerrado_(),
+    lado: r.lado, ingresaron: r.ingresaron, cerrado: cerrado_(),
     qr: r.estado === 'Sí' ? qr_(r.codigo) : '' };
 }
 
@@ -771,13 +773,15 @@ function historial_() {
   let sh = libro.getSheetByName(HISTORIAL);
   if (!sh) {
     sh = libro.insertSheet(HISTORIAL);
-    sh.appendRow(['Fecha', 'Código', 'Invitación', '¿Asiste?', 'Personas', 'Pases', 'Titular']);
+    sh.appendRow(['Fecha', 'Código', 'Invitación', '¿Asiste?', 'Personas', 'Pases']);
     formatoPestanas_();
-  } else if (texto_(sh.getRange('G1').getValue()) === 'Mensaje') {
-    sh.getRange('G1').setValue('Titular');   // historial de la versión anterior: esa columna pasa a ser el titular
   }
   return sh;
 }
+
+/* Agrega una fila a un registro poniendo cada dato bajo su encabezado (así no importa si sobra o falta una columna). */
+function encabezados_(sh) { return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(t => texto_(t)); }
+function anotar_(sh, datos) { sh.appendRow(encabezados_(sh).map(t => (t in datos ? datos[t] : ''))); }
 
 function cerrado_() {
   return Utilities.formatDate(new Date(), ZONA, 'yyyy-MM-dd') > FECHA_LIMITE;
