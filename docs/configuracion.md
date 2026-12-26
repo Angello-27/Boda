@@ -15,7 +15,7 @@ Para cambiar textos, fechas, lugares o fotos no hace falta tocar código.
 | Campo | Qué es | Ejemplo |
 |-------|--------|---------|
 | `novios.el`, `novios.ella` | Nombres que se muestran en grande | `"Zhou"`, `"Abigail"` |
-| `novios.apellidoEl`, `novios.apellidoElla` | Apellidos (aparecen en el texto formal) | `"Qun Min"` |
+| `novios.completoEl`, `novios.completoElla` | Nombre completo (texto formal y página de confirmación) | `"Qunmin Zhou"` |
 | `fecha` | Fecha y hora de inicio, formato `AAAA-MM-DDTHH:MM` | `"2027-01-16T16:00"` |
 | `zonaHoraria` | Diferencia con UTC del lugar de la boda (Bolivia: `-04:00`) | `"-04:00"` |
 | `duracionHoras` | Duración del evento para «Agregar al calendario» | `9` |
@@ -99,12 +99,12 @@ invitación es de solo lectura. Otras opciones del enlace:
 
 - `fotos.sobre`: foto recortada (fondo transparente, `.webp` o `.png`) de los novios que sale del sobre.
 - `fotos.novios`: lista de fotos para la sección «Nosotros».
-- `fotos.carta`: foto de los novios que sale del sobre de la portada al abrirlo: `{ "src": "fotos/novios-atardecer.webp", "enfoque": "50% 0%" }`.
+- `fotos.carta`: foto de los novios que sale del sobre de la portada al abrirlo: `{ "src": "fotos/novios-caballo.webp", "enfoque": "50% 0%" }`.
   `enfoque` (opcional) es el punto de la foto que queda a la vista (horizontal y vertical, en %); ponlo sobre las caras.
   Con `src` vacío se muestra un espacio reservado.
 - **Fotos de los invitados**: el botón «Subir fotos» lleva a `/subir`, donde cada invitado sube fotos y videos con su código personal. Van a una carpeta privada del Drive de la boda; las fechas y el límite se configuran en el Apps Script (ver `docs/confirmaciones-y-hoja.md`, parte F).
 - `musica.src`: canción (p. ej. `"musica/cancion.mp3"` dentro de `public/`); `musica.titulo`: texto junto al botón. Vacío = sin música.
-- `soloAdultos`: `true` muestra el aviso de evento solo para adultos.
+- `soloAdultos`: `true` muestra el aviso de evento solo para adultos (en el cierre y en el formulario de confirmación).
 
 Todas las rutas de imágenes y audio son relativas a la carpeta `public/` y se escriben sin `/` inicial.
 
