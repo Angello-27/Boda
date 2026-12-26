@@ -140,7 +140,7 @@ function darFormato() {
   col(c.respondio).setNumberFormat('dd/mm/yyyy hh:mm');
   col(c.enlace).setFontColor('#8a8a8a');
   const anchos = { invitacion: 280, pases: 60, whatsapp: 140, estado: 95, asistiran: 85, respondio: 130,
-    codigo: 80, enlace: 170, lado: 105, ingresaron: 95, idioma: 90, grupo: 110 };
+    codigo: 80, enlace: 340, lado: 105, ingresaron: 95, idioma: 90, grupo: 110 };
   Object.keys(anchos).forEach(k => { if (c[k] >= 0) sh.setColumnWidth(c[k] + 1, anchos[k]); });
 
   // «Grupo» con lista desplegable (se puede escribir otro)
