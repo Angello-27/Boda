@@ -101,10 +101,10 @@ function Ficha({ inv, porQr, ocupado, error, alIngresar, alCerrar }) {
   const completo = si && inv.ingresaron >= inv.asistiran;
   let tono = 'ok', titulo = 'Pase válido';
   if (quedan <= 0) { tono = 'mal'; titulo = 'Pases agotados'; }
-  else if (completo) { tono = 'aviso'; titulo = 'Ya ingresaron todos los confirmados'; }
-  else if (inv.estado === 'No') { tono = 'aviso'; titulo = 'Avisó que NO asistiría'; }
-  else if (!si) { tono = 'aviso'; titulo = 'No confirmó su asistencia'; }
-  else if (inv.ingresaron > 0) { tono = 'aviso'; titulo = 'Pase ya usado en parte'; }
+  else if (completo) { tono = 'atento'; titulo = 'Ya ingresaron todos los confirmados'; }
+  else if (inv.estado === 'No') { tono = 'atento'; titulo = 'Avisó que NO asistiría'; }
+  else if (!si) { tono = 'atento'; titulo = 'No confirmó su asistencia'; }
+  else if (inv.ingresaron > 0) { tono = 'atento'; titulo = 'Pase ya usado en parte'; }
   else if (!porQr) titulo = 'Confirmó su asistencia';
 
   return (
