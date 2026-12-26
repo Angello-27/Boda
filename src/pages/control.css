@@ -58,7 +58,7 @@
 .ct-ficha.aviso .ct-veredicto { background: #a8690f; }
 .ct-ficha.mal .ct-veredicto { background: #a02020; }
 .ct-etq { font-size: .9rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oro-osc); }
-.ct-titular { font-weight: 600; font-size: 1.9rem; line-height: 1.15; color: var(--vino-osc); overflow-wrap: anywhere; }
+.ct-invitado { font-weight: 600; font-size: 1.9rem; line-height: 1.15; color: var(--vino-osc); overflow-wrap: anywhere; }
 .ct-ficha dl { display: grid; margin: 14px 0 0; padding: 2px 14px; border: 1.5px solid rgba(198, 164, 92, .55); border-radius: 16px; background: #fff; text-align: left; }
 .ct-ficha dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 0; }
 .ct-ficha dl div + div { border-top: 1px solid rgba(198, 164, 92, .3); }
@@ -92,7 +92,7 @@
   .ct-filtros { flex-wrap: wrap; overflow: visible; }
 
   .ct-lista { gap: 0; margin-top: 8px; border: 1.5px solid rgba(198, 164, 92, .5); border-radius: 16px; background: #fff; overflow: hidden; }
-  .ct-lista button, .ct-encabezado { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.7fr) minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, .9fr) minmax(0, .7fr); align-items: center; gap: 16px; padding: 10px 18px; }
+  .ct-lista button, .ct-encabezado { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, .9fr) minmax(0, 1.2fr) minmax(0, .9fr) minmax(0, .7fr); align-items: center; gap: 16px; padding: 10px 18px; }
   .ct-encabezado { background: var(--ciruelo-claro); font-weight: 600; font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; color: var(--vino-osc); }
   .ct-lista button { min-height: 52px; border-radius: 0; box-shadow: none; }
   .ct-lista li + li button { border-top: 1px solid rgba(198, 164, 92, .28); }

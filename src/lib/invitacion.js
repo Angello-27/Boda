@@ -23,7 +23,7 @@ let actual = { datos: consultar ? recordada() : null, estado: consultar ? 'carga
 const oyentes = new Set();
 function poner(cambios) {
   actual = { ...actual, ...cambios };
-  if (actual.datos) pedirHanzi(`${actual.datos.nombre}${actual.datos.titular || ''}`);
+  if (actual.datos) pedirHanzi(actual.datos.nombre);
   oyentes.forEach(f => f());
 }
 
@@ -45,7 +45,7 @@ export function consultarInvitacion(intento = 0) {
       else poner({ estado: 'red' });
     });
 }
-if (actual.datos) pedirHanzi(`${actual.datos.nombre}${actual.datos.titular || ''}`);
+if (actual.datos) pedirHanzi(actual.datos.nombre);
 consultarInvitacion();
 
 const suscribir = f => { oyentes.add(f); return () => oyentes.delete(f); };

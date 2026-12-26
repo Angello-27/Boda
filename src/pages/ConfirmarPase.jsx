@@ -84,7 +84,7 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
   const [asiste, setAsiste] = useState(asisteInicial);
   const [cuantos, setCuantos] = useState(datos.asistiran || pases);
   const [lado, setLado] = useState(datos.lado || '');
-  // El pase va a nombre de la invitación. La hoja pide 3 letras como mínimo: a un nombre más corto (王伟) se le suma el código.
+  // El script nuevo no usa el titular; se manda solo por si la hoja sigue con una versión anterior, que lo exige (3 letras o más).
   const titular = datos.nombre.length >= 3 ? datos.nombre : `${datos.nombre} (${invitado.codigo})`;
   const [estado, setEstado] = useState('listo');   // listo · enviando · error · cerrado · ingreso
 
