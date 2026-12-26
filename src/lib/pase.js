@@ -1,4 +1,4 @@
-/* Imagen del pase (PNG) para guardar en el teléfono: nombres, QR, titular y pases, con los colores de la invitación. */
+/* Imagen del pase (PNG) para guardar en el teléfono: nombres, QR, invitación y pases, con los colores de la invitación. */
 import { matrizQR } from '../components/CodigoQR';
 
 const ANCHO = 1080, ALTO = 1800;

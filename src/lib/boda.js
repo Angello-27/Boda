@@ -50,8 +50,8 @@ export const datosEn = idioma => (porIdioma[idioma] ||= idioma === 'es' ? C : un
 
 export const nombres = {
   el: C.novios.el, ella: C.novios.ella,
-  completoEl: `${C.novios.el} ${C.novios.apellidoEl}`.trim(),
-  completoElla: `${C.novios.ella} ${C.novios.apellidoElla}`.trim(),
+  completoEl: C.novios.completoEl || C.novios.el,
+  completoElla: C.novios.completoElla || C.novios.ella,
   pareja: `${C.novios.el} & ${C.novios.ella}`
 };
 
@@ -164,7 +164,7 @@ const json = r => { if (!r.ok) throw new Error('red'); return r.json(); };
 const enviar = cuerpo => fetch(scriptUrl, { method: 'POST', body: JSON.stringify(cuerpo) }).then(json);
 
 export const consultarCodigo = cod => fetch(`${scriptUrl}?i=${encodeURIComponent(cod)}`).then(json);
-/* Confirmación: {asiste, pases, titular, lado}. Devuelve la invitación actualizada (con su QR si asiste). */
+/* Confirmación: {asiste, pases, titular, lado}. El titular del pase es siempre el nombre de la invitación. Devuelve la invitación actualizada (con su QR si asiste). */
 export const enviarRespuesta = (cod, datos) => enviar({ i: cod, ...datos });
 /* Fotos de los invitados: van a una carpeta privada del Drive de los novios. */
 export const subirArchivo = ({ i, nombre, tipo, datos }) => enviar({ accion: 'subir', i, nombre, tipo, datos });

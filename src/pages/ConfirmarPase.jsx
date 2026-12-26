@@ -2,7 +2,7 @@
    Solo con el código personal del enlace (?i=K7P2Q). Tres pasos:
    1. Bienvenida: los datos de la boda y «Confirmo mi asistencia».
    2. Formulario: si asiste, cuántos de sus pases usará (los pases los fijan los novios en la hoja: aquí no se
-      agregan acompañantes), de parte de quién es la invitación y a nombre de quién va el pase.
+      agregan acompañantes) y de parte de quién viene. El pase va a nombre de la invitación.
    3. Pase: el código QR firmado por la hoja, para descargar y mostrar en la entrada (lo lee /control). */
 import { useEffect, useState } from 'react';
 import { invitado, nombres, hayHoja, instante, p2, enviarRespuesta, navegar, rutaInterna, whatsappMotivo } from '../lib/boda';
@@ -46,7 +46,7 @@ function Bienvenida({ datos, alConfirmar, alDeclinar }) {
     <div className="cp-dos">
       <div className="cp-col">
         <p className="cp-sup">{T.casamos}</p>
-        <h1 className="cp-nombres">{nombres.el} <span>&amp;</span> {nombres.ella}</h1>
+        <h1 className="cp-nombres">{nombres.completoEl} <span>&amp;</span> {nombres.completoElla}</h1>
         <p className="cp-para"><Rico texto={T.para(datos.nombre)} /></p>
         <p className="cp-texto">{no ? T.noVienes : T.invita}</p>
       </div>
@@ -78,22 +78,23 @@ function Bienvenida({ datos, alConfirmar, alDeclinar }) {
 
 /* Paso 2: la respuesta. */
 function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
-  const { t, fecha, whatsappUrl } = useIdioma();
+  const { C, t, fecha, whatsappUrl } = useIdioma();
   const T = t.confirmar;
   const { pases } = datos;
   const [asiste, setAsiste] = useState(asisteInicial);
   const [cuantos, setCuantos] = useState(datos.asistiran || pases);
   const [lado, setLado] = useState(datos.lado || '');
-  const [titular, setTitular] = useState(datos.titular || '');
+  // El pase va a nombre de la invitación. La hoja pide 3 letras como mínimo: a un nombre más corto (王伟) se le suma el código.
+  const titular = datos.nombre.length >= 3 ? datos.nombre : `${datos.nombre} (${invitado.codigo})`;
   const [estado, setEstado] = useState('listo');   // listo · enviando · error · cerrado · ingreso
 
-  const completo = asiste === false || (asiste === true && titular.trim().length >= 3 && !!lado);
+  const completo = asiste === false || (asiste === true && !!lado);
   async function enviar(e) {
     e.preventDefault();
     if (!completo) return;
     setEstado('enviando');
     try {
-      const r = await enviarRespuesta(invitado.codigo, { asiste, pases: asiste ? cuantos : 0, titular: titular.trim(), lado });
+      const r = await enviarRespuesta(invitado.codigo, { asiste, pases: asiste ? cuantos : 0, titular, lado });
       if (r.ok) { alGuardar(r); return; }
       if (r.error === 'pases' && r.pases) setCuantos(c => Math.min(c, r.pases));
       setEstado(['cerrado', 'ingreso'].includes(r.error) ? r.error : 'error');
@@ -108,10 +109,9 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
         <h1 className="cp-titulo">{T.titulo}</h1>
         <p className="cp-para"><Rico texto={T.para(datos.nombre)} /></p>
         <p className="ayuda cp-valida"><Rico texto={T.valida(T.personas(pases))} /></p>
+        {C.soloAdultos && <p className="cp-adultos">{T.adultos}</p>}
       </div>
 
-      <div className={`cp-dos arriba ${asiste ? '' : 'una'}`}>
-      <div className="cp-col">
       <fieldset>
         <legend>{T.podras}</legend>
         <div className="opciones">
@@ -137,28 +137,18 @@ function Formulario({ datos, asisteInicial, alGuardar, alVolver }) {
         </fieldset>
       )}
 
-      </div>
+      {/* Siempre lo indica el invitado; si la hoja ya lo tenía, viene marcado y lo puede corregir */}
       {asiste && (
-      <div className="cp-col">
-        {/* Siempre lo indica el invitado; si la hoja ya lo tenía, viene marcado y lo puede corregir */}
         <fieldset>
           <legend>{T.lado}</legend>
-          <div className="opciones cp-lados">
+          <div className="opciones">
             {LADOS.map(([valor, nombre]) => (
               <button type="button" key={valor} className={lado === valor ? 'elegida' : ''} aria-pressed={lado === valor}
                 onClick={() => setLado(valor)}>{nombre}</button>
             ))}
           </div>
         </fieldset>
-        <label className="campo">
-          <span>{T.titular}</span>
-          <input type="text" required minLength="3" maxLength="80" autoComplete="name" placeholder={T.titularEj}
-            value={titular} onChange={e => setTitular(e.target.value)} />
-          <small>{T.titularAyuda}</small>
-        </label>
-      </div>
       )}
-      </div>
 
       {estado === 'error' && <p className="rsvp-error" role="alert"><Rico texto={T.error(!!whatsappUrl)} href={whatsappUrl} /></p>}
       {estado === 'cerrado' && <p className="rsvp-error" role="alert"><Rico texto={T.cerrado(fecha.limite, !!whatsappUrl)} href={whatsappUrl} /></p>}
@@ -187,7 +177,7 @@ function Pase({ datos, alCambiar }) {
       const ev = C.eventos[0];
       const blob = await imagenPase({
         pareja: nombres.pareja, encabezado: T.paseImagen, fecha: T.fechaLarga(fecha), qr: datos.qr, codigo: invitado.codigo,
-        filas: [[T.fTitular, datos.titular], [T.fInvitacion, datos.nombre], [T.fCupo, T.personas(datos.asistiran)]],
+        filas: [[T.fInvitacion, datos.nombre], [T.fCupo, T.personas(datos.asistiran)]],
         pie: [`${ev.titulo} · ${ev.hora}`, ev.nombre || ev.direccion]
       });
       if (blob) await guardarImagen(blob, `pase-boda-${invitado.codigo}.png`);
@@ -204,8 +194,7 @@ function Pase({ datos, alCambiar }) {
       <div className="cp-dos">
       <div className="cp-col">
       <dl className="cp-ficha">
-        <div><dt>{T.fInvitacion}</dt><dd>{datos.nombre}</dd></div>
-        <div><dt>{T.fTitular}</dt><dd><b>{datos.titular}</b></dd></div>
+        <div><dt>{T.fInvitacion}</dt><dd><b>{datos.nombre}</b></dd></div>
         {lado && <div><dt>{T.fLado}</dt><dd>{lado}</dd></div>}
         <div><dt>{T.fCupo}</dt><dd>{T.cupo(datos.asistiran, datos.pases)}</dd></div>
         <div><dt>{T.fEstado}</dt><dd className={datos.ingresaron ? 'entro' : 'espera'}>{datos.ingresaron ? T.ingresaron(datos.ingresaron) : T.porIngresar}</dd></div>

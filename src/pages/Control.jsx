@@ -114,7 +114,7 @@ function Ficha({ inv, porQr, ocupado, error, alIngresar, alCerrar }) {
         <p className="ct-etq">Pase a nombre de</p>
         <p className="ct-titular">{inv.titular || '— sin titular —'}</p>
         <dl>
-          <div><dt>Invitación</dt><dd>{inv.nombre}</dd></div>
+          {inv.titular !== inv.nombre && <div><dt>Invitación</dt><dd>{inv.nombre}</dd></div>}
           <div><dt>De parte de</dt><dd>{LADO[inv.lado] ? `${LADO[inv.lado]} (${inv.lado.toLowerCase()})` : '—'}</dd></div>
           <div><dt>Confirmó</dt><dd>{si ? `${inv.asistiran} de ${inv.pases} pases` : inv.estado === 'No' ? 'No asistirá' : 'Sin respuesta'}</dd></div>
           {si && <div><dt>Usa todos los pases</dt><dd>{inv.asistiran >= inv.pases ? 'Sí' : `No, deja ${inv.pases - inv.asistiran} libre${inv.pases - inv.asistiran === 1 ? '' : 's'}`}</dd></div>}
@@ -282,7 +282,7 @@ export default function Control() {
         {visibles.map(i => (
           <li key={i.codigo}>
             <button type="button" onClick={() => { setErrorFicha(''); setFicha({ inv: i, porQr: false }); }}>
-              <span className="ct-nom"><b>{i.nombre}</b><small>{i.titular ? `Pase: ${i.titular}` : 'Sin titular'} · {i.codigo}</small></span>
+              <span className="ct-nom"><b>{i.nombre}</b><small>{i.titular && i.titular !== i.nombre ? `Pase: ${i.titular} · ` : ''}{i.codigo}</small></span>
               <span className="ct-col">{i.titular || '—'}</span>
               <span className="ct-col">{LADO[i.lado] || '—'}</span>
               <span className={`ct-col ${i.estado === 'Sí' ? 'si' : i.estado === 'No' ? 'no' : 'pend'}`}>

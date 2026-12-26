@@ -189,9 +189,13 @@ export default function SubirFotos() {
     );
   } else {
     cuerpo = (
-      <>
-        {info?.nombre && <p className="hola">{T.hola(info.nombre)}</p>}
-        <p className="intro">{T.intro}</p>
+      <div className="fotos-dos">
+        <div className="fotos-texto">
+          <h1>{T.titulo}</h1>
+          {info?.nombre && <p className="hola">{T.hola(info.nombre)}</p>}
+          <p className="intro">{T.intro}</p>
+        </div>
+        <div className="fotos-subida">
         <label className={`zona ${encima ? 'encima' : ''}`} onDragOver={e => { e.preventDefault(); setEncima(true); }}
           onDragLeave={() => setEncima(false)} onDrop={soltar}>
           <input type="file" accept="image/*,video/*" multiple onChange={elegir} />
@@ -205,12 +209,13 @@ export default function SubirFotos() {
         <Cola items={items} T={T}
           alReintentar={id => cambiar(id, { estado: 'espera', error: '' })}
           alQuitar={id => setItems(lista => lista.filter(it => it.id !== id))} />
-      </>
+        </div>
+      </div>
     );
   }
 
   return (
-    <div className={`subir-pag fotos-pag ${items.length ? 'con-cola' : ''}`}>
+    <div className={`subir-pag fotos-pag ${estado === 'lista' ? 'ancha' : ''} ${items.length ? 'con-cola' : ''}`}>
       {cancion.hay && (
         <button type="button" className={`musica-flotante ${cancion.sonando ? 'on' : ''}`} onClick={cancion.alternar}
           aria-label={cancion.sonando ? t.inicio.pausar : t.inicio.reproducir} aria-pressed={cancion.sonando}>
@@ -222,7 +227,7 @@ export default function SubirFotos() {
         <p className="pareja">{nombres.pareja}</p>
         <div className="papel subir-tarjeta">
           <Sello className="sello-suelto" />
-          <h1>{T.titulo}</h1>
+          {estado !== 'lista' && <h1>{T.titulo}</h1>}
           {cuerpo}
         </div>
         <a className="btn enlace volver" href={volver}

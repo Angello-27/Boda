@@ -1,5 +1,6 @@
 /* Código de vestimenta. Los tonos que no se recomiendan (vestimenta.evitar) van en círculos dentro del
    cuadro terracota: sobre el papel blanco el blanco, el marfil y el crema no se distinguirían. */
+import { Fragment } from 'react';
 import { useIdioma } from '../lib/idioma';
 import Icono from '../components/Iconos';
 import { RamaFoto } from '../components/Ciruelo';
@@ -34,7 +35,7 @@ export default function Vestimenta() {
           )}
         </div>
         <div className="fila">
-          <div className="placa rev zoom d1"><img src="/assets/placa.png" alt="" /><span>{T.placa.map((l, i) => <span key={i}>{i > 0 && <br />}{l}</span>)}</span></div>
+          <div className="placa rev zoom d1"><img src="/assets/placa.png" alt="" /><span>{T.placa.map((l, i) => <Fragment key={i}>{i > 0 && <br />}{l}</Fragment>)}</span></div>
           {v.nota && <div className="papel rev der d2"><p>{v.nota}</p></div>}
         </div>
       </div>

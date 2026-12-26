@@ -88,8 +88,7 @@ const es = {
     cuantas: '¿Cuántos pases usarán?',
     usaTodos: 'Usarán todos los pases de la invitación.', sobran: n => (n === 1 ? 'Quedará 1 pase sin usar.' : `Quedarán ${n} pases sin usar.`),
     lado: '¿De parte de quién vienes?',
-    titular: '¿A nombre de quién estará el pase?', titularEj: 'Nombre y apellido',
-    titularAyuda: 'Es la persona que mostrará el código QR en la entrada. El pase es personal: no lo compartas.',
+    adultos: 'Celebración exclusiva para adultos. Agradecemos tu comprensión.',
     error: wa => `No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo otra vez${wa ? ', o [escríbenos por WhatsApp]' : ''}.`,
     cerrado: (lim, wa) => `La confirmación cerró el ${lim}.${wa ? ' Si necesitas algo, [escríbenos por WhatsApp].' : ''}`,
     yaIngreso: 'Este pase ya se usó en la entrada: la respuesta ya no se puede cambiar.',
@@ -97,9 +96,9 @@ const es = {
     // Pase
     confirmada: 'Asistencia confirmada', tuPase: 'Tu pase de ingreso', teEsperamos: '¡Te esperamos!', paseImagen: 'Pase de ingreso',
     qrAlt: 'Código QR de tu pase',
-    fInvitacion: 'Invitación', fTitular: 'A nombre de', fLado: 'De parte de', fCupo: 'Pases', fEstado: 'Estado',
+    fInvitacion: 'Invitación', fLado: 'De parte de', fCupo: 'Pases', fEstado: 'Estado',
     cupo: (a, p) => `${a} de ${p}`, porIngresar: 'Pendiente de ingreso', ingresaron: n => `Ingresaron ${n}`,
-    paseAyuda: 'Guarda tu pase y muéstralo en la entrada. Vale solo para las personas confirmadas.',
+    paseAyuda: 'Guarda tu pase y muéstralo en la entrada. Es personal: vale solo para las personas confirmadas.',
     descargar: 'Descargar mi pase QR',
     graciasAvisar: '¡Gracias por avisarnos!', guardadaNo: 'Guardamos tu respuesta. Te llevaremos en el corazón ese día.',
     siCambia: lim => `Si algo cambia, puedes volver a esta página hasta el ${lim}.`,
@@ -108,8 +107,8 @@ const es = {
     reintentar: 'Reintentar', atras: 'Atrás'
   },
   cierre: {
-    soloAdultos: 'Solo adultos',
-    adultos: ['Queremos que esta noche sea para celebrar y bailar sin prisas. Por eso hemos decidido que esta celebración sea solo para adultos.', 'Gracias por tu comprensión.'],
+    soloAdultos: 'Solo para adultos',
+    adultos: ['Con todo el cariño que sentimos por los más pequeños, hemos preparado una celebración exclusivamente para adultos, por lo que no nos será posible recibir niños.', 'Agradecemos de corazón tu comprensión.'],
     teEsperamos: '¡Te esperamos!', dudas: '¿Tienes dudas? Escríbenos por WhatsApp'
   }
 };
@@ -197,15 +196,14 @@ const zh = {
     cuantas: '将使用几个席位？',
     usaTodos: '将使用请柬上的全部席位。', sobran: n => `将有${n}个席位空出。`,
     lado: '您是哪一方的宾客？',
-    titular: '入场券登记在谁的名下？', titularEj: '姓名',
-    titularAyuda: '即在入口出示二维码的人。入场券仅限本人使用，请勿转发。',
+    adultos: '本次婚礼仅限成人出席，感谢您的理解。',
     error: wa => `未能保存您的回复，请检查网络后重试${wa ? '，或[通过WhatsApp联系我们]' : ''}。`,
     cerrado: (lim, wa) => `回复已于${lim}截止。${wa ? '如有需要，请[通过WhatsApp联系我们]。' : ''}`,
     yaIngreso: '此入场券已在入口使用，回复不能再修改。',
     enviando: '保存中…', enviar: '提交回复', generar: '保存并生成入场二维码',
     confirmada: '已确认出席', tuPase: '您的入场券', teEsperamos: '期待您的光临！', paseImagen: '入场券',
     qrAlt: '您的入场二维码',
-    fInvitacion: '请柬', fTitular: '登记姓名', fLado: '宾客方', fCupo: '席位', fEstado: '状态',
+    fInvitacion: '请柬', fLado: '宾客方', fCupo: '席位', fEstado: '状态',
     cupo: (a, p) => `${a} / ${p}`, porIngresar: '尚未入场', ingresaron: n => `已入场${n}位`,
     paseAyuda: '请保存入场券，并在入口出示。仅限已确认的人数使用。',
     descargar: '下载我的入场二维码',
@@ -217,7 +215,7 @@ const zh = {
   },
   cierre: {
     soloAdultos: '仅限成人',
-    adultos: ['我们希望这一晚能尽情欢庆、尽兴起舞，因此本次婚宴仅限成人出席。', '感谢您的理解。'],
+    adultos: ['我们非常喜爱孩子们，但本次婚礼专为成人安排，恕不便接待儿童。', '衷心感谢您的理解。'],
     teEsperamos: '期待您的光临！', dudas: '有任何疑问？请通过WhatsApp联系我们'
   }
 };
